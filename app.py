@@ -6,9 +6,10 @@ import ultralytics
 
 app = Flask(__name__)
 
-# โหลดโมเดล
-model = 'Model/Yolov8.pt'
-model.eval()
+
+def load_model(model_path):
+    model = torch.load(model_path)
+    return model
 
 # Preprocessing ฟังก์ชัน
 def preprocess_image(image_path):
@@ -38,6 +39,12 @@ def predict():
         _, predicted_class = outputs.max(1) #  หา class ที่มีค่า accuracy สูงสุด
     
     return jsonify({'predicted_class': int(predicted_class.item())})
+
+
+
+# โหลดโมเดล
+model_path = 'Model/Yolov8.pt'
+model = load_model(model_path)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
