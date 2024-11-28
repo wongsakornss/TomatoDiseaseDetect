@@ -1,4 +1,6 @@
+/venv
+/env
 venv/
 env/
-venv/*
-env/*
+/env/Lib
+/env/Lib/site-packages/pip
