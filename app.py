@@ -1,11 +1,10 @@
-from flask import Flask, request, jsonify
+from flask import Flask, render_template, request, jsonify
 import torch
 from torchvision import transforms
 from PIL import Image
 import ultralytics
 
 app = Flask(__name__)
-
 
 def load_model(model_path):
     model = torch.load(model_path)
@@ -20,6 +19,10 @@ def preprocess_image(image_path):
     ])
     image = Image.open(image_path).convert('RGB')
     return transform(image).unsqueeze(0)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
 
 @app.route('/predict', methods=['POST'])
 def predict():
@@ -41,10 +44,9 @@ def predict():
     return jsonify({'predicted_class': int(predicted_class.item())})
 
 
-
 # โหลดโมเดล
 model_path = 'Model/Yolov8.pt'
 model = load_model(model_path)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    app.run()
