@@ -7,7 +7,7 @@ import os
 app = Flask(__name__)
 
 # โหลดโมเดล
-checkpoint = torch.load('Model/Yolov8.pt', weights_only=False)
+checkpoint = torch.load('static/models/best.pt', weights_only=False)
 model = checkpoint['model']
 model.eval() 
 
@@ -46,14 +46,15 @@ def result():
 
     with torch.no_grad():
         output = model(image_tensor)
-        print("Model output:", output)
         _, predicted = torch.max(output, 1)
     
     # Class names
     class_names = ['Bacterial_spot', 'Early_blight', 'Late_blight', 'Leaf_Mold', 'Septoria_leaf_spot', 'Spider_mites Spider_mites', 'Target_Spot', 'Tomato_Yellow_Leaf_Curl_Virus', 'Tomato_mosaic_virus', 'healthy', 'powdery_mildew']
 
     predicted_class = class_names[predicted.item()]
-
+    
+    print("Model output:", output)
+    print("Model class:", predicted_class)
     # Optionally, remove the uploaded image after processing
     os.remove(image_path)
 
