@@ -1,17 +1,18 @@
 from flask import Flask, request, render_template
-import torch
+import onnx
+import onnxruntime as ort
+import numpy as np
 from torchvision import transforms
 from PIL import Image
 import os
 
 app = Flask(__name__)
 
-# โหลดโมเดล
-checkpoint = torch.load('static/models/best.pt', weights_only=False)
-model = checkpoint['model']
-model.eval() 
+# Load ONNX model
+onnx_model_path = 'static/models/best.onnx'
+ort_session = ort.InferenceSession(onnx_model_path)
 
-# Image preprocessing func
+# Image preprocessing function
 def preprocess_image(image_path):
     image = Image.open(image_path)
     preprocess = transforms.Compose([
@@ -20,7 +21,8 @@ def preprocess_image(image_path):
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
     ])
     image = preprocess(image)
-    image = image.unsqueeze(0)  # Dimension
+    image = image.numpy()  # Convert to numpy array
+    image = np.expand_dims(image, axis=0)  # Add batch dimension
     return image
 
 @app.route('/')
@@ -42,12 +44,12 @@ def result():
     # Preprocess image and make a prediction
     image_tensor = preprocess_image(image_path)
 
-    image_tensor = image_tensor.half()  # Convert to HalfTensor
+    # Run inference with ONNX model
+    output = ort_session.run(None, {ort_session.get_inputs()[0].name: image_tensor})
 
-    with torch.no_grad():
-        output = model(image_tensor)
-        _, predicted = torch.max(output, 1)
-    
+    # Get the predicted class
+    predicted = np.argmax(output[0], axis=1)
+
     # Class names
     class_names = ['Bacterial_spot', 'Early_blight', 'Late_blight', 'Leaf_Mold', 'Septoria_leaf_spot', 'Spider_mites Spider_mites', 'Target_Spot', 'Tomato_Yellow_Leaf_Curl_Virus', 'Tomato_mosaic_virus', 'healthy', 'powdery_mildew']
 
