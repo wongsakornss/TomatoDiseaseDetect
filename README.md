@@ -1,3 +1,4 @@
-pip install flask
-pip install torch torchvision torchaudio
-pip install ultralytics
+- pip install flask
+- pip install torch torchvision torchaudio
+- pip install ultralytics
+- pip install onnx onnxruntime torchvision Pillow Flask
