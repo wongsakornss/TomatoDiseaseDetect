@@ -7,10 +7,15 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 <body>
-    <h1>Upload an Image for Prediction</h1>
-    <form action="/result" method="post" enctype="multipart/form-data">
-        <input type="file" name="file" accept="image/*" required>
-        <button type="submit">Upload</button>
-    </form>
+    <div class="container mt-5">
+        <h2>Tomato Leaf Disease Detection</h2>
+        <form action="/result" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="image_name">Upload Tomato Leaf Image:</label>
+                <input type="file" class="form-control-file" id="image_name" name="image_name" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Predict</button>
+        </form>
+    </div>
 </body>
 </html>

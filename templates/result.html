@@ -8,11 +8,11 @@
 </head>
 <body>
     <div class="container mt-5">
-        <h1 class="text-center">Prediction Result</h1>
-        <div class="text-center">
-            <p>The predicted class is: <strong>{{ prediction }}</strong></p>
-            <a href="/" class="btn btn-primary">Upload Another Image</a>
+        <h2>Prediction Result</h2>
+        <div class="alert alert-info" role="alert">
+            <strong>Prediction:</strong> {{ prediction }}
         </div>
+        <a href="/" class="btn btn-secondary">Back to Upload</a>
     </div>
 </body>
 </html>

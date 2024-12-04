@@ -1,66 +1,48 @@
-from flask import Flask, request, render_template
-import onnx
-import onnxruntime as ort
-import numpy as np
-from torchvision import transforms
-from PIL import Image
 import os
+import numpy as np
+import tensorflow as tf
+from flask import Flask, render_template, request
+from tensorflow.keras.preprocessing.image import load_img, img_to_array
 
 app = Flask(__name__)
 
-# Load ONNX model
-onnx_model_path = 'static/models/best.onnx'
-ort_session = ort.InferenceSession(onnx_model_path)
+BASE_PATH = os.getcwd()
+UPLOAD_PATH = os.path.join(BASE_PATH, 'static/temp')
 
-# Image preprocessing function
-def preprocess_image(image_path):
-    image = Image.open(image_path)
-    preprocess = transforms.Compose([
-        transforms.Resize((224, 224)),  # Resize
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-    ])
-    image = preprocess(image)
-    image = image.numpy()  # Convert to numpy array
-    image = np.expand_dims(image, axis=0)  # Add batch dimension
-    return image
-
-@app.route('/')
-def index():
-    return render_template('index.html')
+# Load the model
+model = tf.keras.models.load_model('./static/models/mobilenetv2_model.h5')
 
 @app.route('/result', methods=['POST'])
 def result():
-    if 'file' not in request.files:
-        return "No file", 400
-    file = request.files['file']
-    if file.filename == '':
-        return "No selected file", 400
-    
-    # Save uploaded image temporarily
-    image_path = os.path.join('/temp', file.filename)
-    file.save(image_path)
+    # Get uploaded file
+    upload_file = request.files['image_name']
+    filename = upload_file.filename
+    path_save = os.path.join(UPLOAD_PATH, filename)
+    upload_file.save(path_save)
 
-    # Preprocess image and make a prediction
-    image_tensor = preprocess_image(image_path)
+    # Read image
+    image = load_img(path_save, target_size=(224, 224))  # Resize Image
+    image_arr = img_to_array(image) / 255.0  # Normalize
+    image_arr = image_arr.reshape(1, 224, 224, 3)  # Reshape model input
 
-    # Run inference with ONNX model
-    output = ort_session.run(None, {ort_session.get_inputs()[0].name: image_tensor})
+    # Make predictions
+    predictions = model.predict(image_arr)
+    predicted_class = np.argmax(predictions, axis=1)  # Get Highest accuracy index
 
-    # Get the predicted class
-    predicted = np.argmax(output[0], axis=1)
+    # Class labels
+    class_labels = ['Bacterial Spot', 'Early Blight', 'Late Blight', 'Leaf Mold', 'Septoria Leaf Spot', 
+                    'Spider Mites', 'Target Spot', 'Tomato Yellow Leaf Curl Virus', 'Tomato Mosaic Virus', 
+                    'Healthy', 'Powdery Mildew']
+    predicted_label = class_labels[predicted_class[0]]
 
-    # Class names
-    class_names = ['Bacterial_spot', 'Early_blight', 'Late_blight', 'Leaf_Mold', 'Septoria_leaf_spot', 'Spider_mites Spider_mites', 'Target_Spot', 'Tomato_Yellow_Leaf_Curl_Virus', 'Tomato_mosaic_virus', 'healthy', 'powdery_mildew']
+    print(class_labels)
+    print(predicted_label)
 
-    predicted_class = class_names[predicted.item()]
-    
-    print("Model output:", output)
-    print("Model class:", predicted_class)
-    # Optionally, remove the uploaded image after processing
-    os.remove(image_path)
+    return render_template('result.html', prediction=predicted_label)
 
-    return render_template('result.html', prediction=predicted_class)
+@app.route('/', methods=['GET'])
+def application():
+    return render_template('index.html')
 
-if __name__ == '__main__':
-    app.run(debug=True)
+if __name__ == "__main__":
+    app.run()
