@@ -1,6 +1,7 @@
 import os
 import numpy as np
 import tensorflow as tf
+from PIL import Image
 from flask import Flask, render_template, request
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
 
@@ -16,12 +17,10 @@ model = tf.keras.models.load_model('./static/models/mobilenetv2_model.h5')
 def result():
     # Get uploaded file
     upload_file = request.files['image_name']
-    filename = upload_file.filename
-    path_save = os.path.join(UPLOAD_PATH, filename)
-    upload_file.save(path_save)
 
     # Read image
-    image = load_img(path_save, target_size=(224, 224))  # Resize Image
+    image = Image.open(upload_file.stream)
+    image = image.resize((224, 224))  # Resize Image
     image_arr = img_to_array(image) / 255.0  # Normalize
     image_arr = image_arr.reshape(1, 224, 224, 3)  # Reshape model input
 
@@ -35,7 +34,7 @@ def result():
                     'Healthy', 'Powdery Mildew']
     predicted_label = class_labels[predicted_class[0]]
 
-    print(class_labels)
+    print("Class index ", predicted_class)
     print(predicted_label)
 
     return render_template('result.html', prediction=predicted_label)
