@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Leaf Disease Detection</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script>
+        function previewImage(event) {
+            const imagePreview = document.getElementById('imagePreview');
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Tomato Leaf Disease Detection</h2>
+        <form action="/result" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="image_name">Upload Tomato Leaf Image:</label>
+                <input type="file" class="form-control-file" id="image_name" name="image_name" accept="image/*" onchange="previewImage(event)" required>
+                <br>
+                <img id="imagePreview" style="display:none; max-width:300px; max-height:300px;" alt="Image Preview">
+            </div>
+            <button type="submit" class="btn btn-primary">Predict</button>
+        </form>
+    </div>
+</body>
+</html>

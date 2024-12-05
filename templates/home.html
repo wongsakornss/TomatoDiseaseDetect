@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Box Menu Page</title>
+    <link rel="stylesheet" href="styles.css"> <!-- Link to an external CSS file -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background: #35424a;
+            color: #ffffff;
+            padding: 20px 0;
+            text-align: center;
+        }
+        .menu-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px;
+        }
+        .menu-box {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin: 10px;
+            padding: 20px;
+            text-align: center;
+            width: 200px;
+            transition: transform 0.2s;
+        }
+        .menu-box:hover {
+            transform: scale(1.05);
+        }
+        .menu-box a {
+            text-decoration: none;
+            color: #35424a;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Tomato Leaf Disease Detection Web Application</h1>
+</header>
+
+<div class="menu-container">
+    <div class="menu-box">
+        <h2><a href="/predict">ตรวจสอบโรค</a></h2>
+        <p>ตรวจสอบโรค.</p>
+    </div>
+    <div class="menu-box">
+        <h2><a href="/soil_sammple">ส่งตัวอย่างดิน</a></h2>
+        <p>ส่งตัวอย่างดิน.</p>
+    </div>
+    <div class="menu-box">
+        <h2><a href="/setting">ตั้งค่าบัญชี</a></h2>
+        <p>ตั้งค่าบัญชี.</p>
+    </div>
+    <div class="menu-box">
+        <h2><a href="/logout">ออกจากระบบ</a></h2>
+        <p>ออกจากระบบ.</p>
+    </div>
+</div>
+</body>
+</html>

@@ -5,12 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prediction Result</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script>
+        function previewImage(event) {
+            const imagePreview = document.getElementById('imagePreview');
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
 </head>
 <body>
     <div class="container mt-5">
         <h2>Prediction Result</h2>
+        <br>
+        <img src="{{ image_url }}" alt="Uploaded Image" style="max-width: 300px; max-height: 300px;">
+        <br>
+        <br>
         <div class="alert alert-info" role="alert">
-            <strong>Prediction:</strong> {{ prediction }}
+            <strong>Prediction:</strong> {{ prediction }}<br>
+            <strong>Confidence:</strong> {{ confidence }}
         </div>
         <a href="/" class="btn btn-secondary">Back to Upload</a>
     </div>

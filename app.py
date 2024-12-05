@@ -2,21 +2,37 @@ import os
 import numpy as np
 import tensorflow as tf
 from PIL import Image
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, url_for
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
 BASE_PATH = os.getcwd()
-UPLOAD_PATH = os.path.join(BASE_PATH, 'static/temp')
+
+# Directory to save uploaded images
+UPLOAD_FOLDER = 'static/uploads'
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+# Ensure the upload directory exists
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # Load the model
 model = tf.keras.models.load_model('./static/models/mobilenetv2_model.h5')
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route('/result', methods=['POST'])
 def result():
     # Get uploaded file
     upload_file = request.files['image_name']
+    filename = secure_filename(upload_file.filename)
+    file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    
+    # Save the file to the upload folder
+    upload_file.save(file_path)
 
     # Read image
     image = Image.open(upload_file.stream)
@@ -27,6 +43,7 @@ def result():
     # Make predictions
     predictions = model.predict(image_arr)
     predicted_class = np.argmax(predictions, axis=1)  # Get Highest accuracy index
+    confidence = np.max(predictions) * 100  # Calculate confidence percentage
 
     # Class labels
     class_labels = ['Bacterial Spot', 'Early Blight', 'Late Blight', 'Leaf Mold', 'Septoria Leaf Spot', 
@@ -37,11 +54,15 @@ def result():
     print("Class index ", predicted_class)
     print(predicted_label)
 
-    return render_template('result.html', prediction=predicted_label)
+    return render_template('result.html', prediction=predicted_label,confidence=f"{confidence:.2f}%", image_url=url_for('static', filename=f'uploads/{filename}'))
 
-@app.route('/', methods=['GET'])
+@app.route('/predict', methods=['GET'])
 def application():
-    return render_template('index.html')
+    return render_template('predict.html')
+
+@app.route('/')
+def test():
+    return render_template('home.html')
 
 if __name__ == "__main__":
     app.run()
