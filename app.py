@@ -9,7 +9,6 @@ from werkzeug.utils import secure_filename
 app = Flask(__name__)
 
 BASE_PATH = os.getcwd()
-UPLOAD_PATH = os.path.join(BASE_PATH, 'static/temp')
 
 # Directory to save uploaded images
 UPLOAD_FOLDER = 'static/uploads'
@@ -57,13 +56,13 @@ def result():
 
     return render_template('result.html', prediction=predicted_label,confidence=f"{confidence:.2f}%", image_url=url_for('static', filename=f'uploads/{filename}'))
 
-@app.route('/', methods=['GET'])
+@app.route('/predict', methods=['GET'])
 def application():
-    return render_template('index.html')
+    return render_template('predict.html')
 
-@app.route('/test')
-def test():
-    return render_template('test.html')
+@app.route('/')
+def home():
+    return render_template('home.html')
 
 if __name__ == "__main__":
     app.run()
