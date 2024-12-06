@@ -66,20 +66,20 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
           <div class="navbar-nav">
-            <a class="nav-item nav-link active" href="/">Home <span class="sr-only">(current)</span></a>
+            <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
           </div>
         </div>
       </nav>
     <div class="container mt-5">
         <div class="rounded-box">
-        <h2>Prediction Result</h2>
+        <h2>ผลการทำนาย</h2>
         <br>
         <img src="{{ image_url }}" alt="Uploaded Image" style="max-width: 300px; max-height: 300px;">
         <br>
         <br>
         <div class="alert alert-info" role="alert">
-            <strong>Prediction:</strong> {{ prediction }}<br>
-            <strong>Confidence:</strong> {{ confidence }}
+            <strong>ผลการทำนาย:</strong> {{ prediction }}<br>  <!-- Prediction -->
+            <strong>จากการทำนายของเราแม่นยำ: </strong> {{ confidence }}      <!-- Confidence rate -->
         </div>
         <a href="/predict" class="btn btn-secondary">Back to Upload</a>
         </div>

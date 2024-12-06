@@ -46,9 +46,19 @@ def result():
     confidence = np.max(predictions) * 100  # Calculate confidence percentage
 
     # Class labels
-    class_labels = ['Bacterial Spot', 'Early Blight', 'Late Blight', 'Leaf Mold', 'Septoria Leaf Spot', 
-                    'Spider Mites', 'Target Spot', 'Tomato Yellow Leaf Curl Virus', 'Tomato Mosaic Virus', 
-                    'Healthy', 'Powdery Mildew']
+    class_labels = [
+                        'โรคแผลจุดแบคทีเรีย (Bacterial Spot)',
+                        'โรคใบจุดแห้ง (Early Blight)',
+                        'โรคใบไหม้ (Late Blight)',
+                        'โรคใบรา (Leaf Mold)',
+                        'โรคใบจุด (Septoria Leaf Spot)',
+                        'ไรแดง (Spider Mites)',
+                        'โรคใบจุดวงแหวน (Target Spot)',
+                        'ไวรัสใบม้วนเหลือง (Tomato Yellow Leaf Curl Virus)',
+                        'ไวรัสโมเสค (Tomato Mosaic Virus)',
+                        'ใบมะเขือเทศของคุณไม่มีโรค (Healthy)',
+                        'โรคราแป้ง (Powdery Mildew)'
+                    ]
     predicted_label = class_labels[predicted_class[0]]
 
     print("Class index ", predicted_class)
