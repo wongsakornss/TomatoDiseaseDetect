@@ -2,7 +2,9 @@ import os
 import numpy as np
 import tensorflow as tf
 from PIL import Image
-from flask import Flask, render_template, request, url_for
+from flask import Flask, render_template, request, url_for, redirect,session
+from flask_sqlalchemy import SQLAlchemy
+import bcrypt
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
 from werkzeug.utils import secure_filename
 
@@ -73,6 +75,35 @@ def application():
 @app.route('/')
 def home():
     return render_template('home.html')
+
+@app.route('/register',methods=['GET','POST'])
+def register():
+    if request.method == 'POST':
+        # handle request
+        name = request.form['name']
+        email = request.form['email']
+        password = request.form['password']
+
+        new_user = User(name=name,email=email,password=password)
+        db.session.add(new_user)
+        db.session.commit()
+        return redirect('/login')
+
+@app.route('/login',methods=['GET','POST'])
+def login():
+    if request.method == 'POST':
+        email = request.form['email']
+        password = request.form['password']
+
+        user = User.query.filter_by(email=email).first()
+        
+        if user and user.check_password(password):
+            session['email'] = user.email
+            return redirect('/dashboard')
+        else:
+            return render_template('login.html',error='Invalid user')
+
+    return render_template('login.html')
 
 if __name__ == "__main__":
     app.run()
