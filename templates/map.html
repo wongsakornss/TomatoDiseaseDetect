@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ปักหมุดสวนของท่านลงบนแผนที่</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+        }
+    </style>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let markers = [];
+
+        function initMap() {
+            map = L.map('map').setView([13.7563, 100.5018], 8);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+            }).addTo(map);
+
+            map.on('click', function(e) {
+                const name = prompt("กรุณาใส่ชื่อสถานที่:");
+                if (name) {
+                    placeMarker(e.latlng, name);
+                }
+            });
+        }
+
+        function placeMarker(location, name) {
+            const marker = L.marker(location).addTo(map)
+                .bindPopup(name)
+                .on('click', function() {
+                    if (confirm("คุณต้องการลบหมุดนี้หรือไม่?")) {
+                        map.removeLayer(marker);
+                        markers = markers.filter(m => m !== marker);
+                    }
+                });
+            markers.push(marker);
+        }
+
+        function loadAmphoe(province) {
+            fetch('/get_amphoe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ province: province })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const amphoeSelect = document.getElementById('amphoe');
+                amphoeSelect.innerHTML = '<option value="">เลือกอำเภอ</option>';
+                data.amphoe.forEach(amphoe => {
+                    amphoeSelect.innerHTML += `<option value="${amphoe}">${amphoe}</option>`;
+                });
+            });
+        }
+
+        function loadTambon(amphoe) {
+            const province = document.getElementById ('province').value;
+            fetch('/get_tambon', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ province: province, amphoe: amphoe })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const tambonSelect = document.getElementById('tambon');
+                tambonSelect.innerHTML = '<option value="">เลือกตำบล</option>';
+                data.tambon.forEach(tambon => {
+                    tambonSelect.innerHTML += `<option value="${tambon}">${tambon}</option>`;
+                });
+            });
+        }
+    </script>
+</head>
+<body onload="initMap()">
+    <h1>แผนที่สวน</h1>
+    
+    <label for="province">จังหวัด:</label>
+    <select id="province" onchange="loadAmphoe(this.value)">
+        <option value="">เลือกจังหวัด</option>
+        <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
+        <option value="เชียงใหม่">เชียงใหม่</option>
+        <option value="ภูเก็ต">ภูเก็ต</option>
+        <!-- เพิ่มจังหวัดอื่น -->
+    </select>
+
+    <label for="amphoe">อำเภอ:</label>
+    <select id="amphoe" onchange="loadTambon(this.value)">
+        <option value="">เลือกอำเภอ</option>
+        <!-- อำเภอ -->
+    </select>
+
+    <label for="tambon">ตำบล:</label>
+    <select id="tambon">
+        <option value="">เลือกตำบล</option>
+        <!-- ตำบล -->
+    </select>
+
+    <div id="map"></div>
+</body>
+</html>

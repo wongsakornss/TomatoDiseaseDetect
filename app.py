@@ -2,10 +2,11 @@ import os
 import numpy as np
 import tensorflow as tf
 from PIL import Image
-from flask import Flask, render_template, request, url_for, redirect,session
+from flask import Flask, render_template, request, url_for, redirect,session, jsonify
 from flask_sqlalchemy import SQLAlchemy
 import bcrypt
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
+import folium
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -30,7 +31,6 @@ class User(db.Model):
 
 with app.app_context():
     db.create_all()
-
 
 
 BASE_PATH = os.getcwd()
@@ -127,6 +127,13 @@ def login():
             return render_template('login.html',error='Invalid user')
 
     return render_template('login.html')
+
+# ข้อมูลจังหวัด อำเภอ ตำบล
+
+# แสดงหน้าแผนที่
+@app.route('/map',methods=['GET','POST'])
+def map():
+    return render_template('map.html')
 
 if __name__ == "__main__":
     app.run()
