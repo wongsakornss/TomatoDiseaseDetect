@@ -29,8 +29,33 @@ class User(db.Model):
     def check_password(self,password):
         return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
 
-with app.app_context():
-    db.create_all()
+class Province(db.Model):
+    __tablename__ = 'provinces'
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.Integer, unique=True, nullable=False)
+    name_in_thai = db.Column(db.String(150), nullable=False)
+    name_in_english = db.Column(db.String(150), nullable=False)
+
+class District(db.Model):
+    __tablename__ = 'districts'
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.Integer, unique=True, nullable=False)
+    name_in_thai = db.Column(db.String(150), nullable=False)
+    name_in_english = db.Column(db.String(150), nullable=False)
+    province_id = db.Column(db.Integer, db.ForeignKey('provinces.id'), nullable=False)
+
+class Subdistrict(db.Model):
+    __tablename__ = 'subdistricts'
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.Integer, unique=True, nullable=False)
+    name_in_thai = db.Column(db.String(150), nullable=False)
+    name_in_english = db.Column(db.String(150))
+    latitude = db.Column(db.Numeric(6, 3), nullable=False)
+    longitude = db.Column(db.Numeric(6, 3), nullable=False)
+    district_id = db.Column(db.Integer, db.ForeignKey('districts.id'), nullable=False)
+
+
+############### APP ROUTES #########################
 
 
 BASE_PATH = os.getcwd()
@@ -39,10 +64,9 @@ BASE_PATH = os.getcwd()
 UPLOAD_FOLDER = 'static/uploads'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
-# Ensure the upload directory exists
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# Load the model
+# Load model
 model = tf.keras.models.load_model('./static/models/mobilenetv2_model.h5')
 
 def allowed_file(filename):
@@ -56,7 +80,7 @@ def result():
     filename = secure_filename(upload_file.filename)
     file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
     
-    # Save the file to the upload folder
+    # Save file to upload folder
     upload_file.save(file_path)
 
     # Read image
@@ -102,7 +126,6 @@ def home():
 @app.route('/register',methods=['GET','POST'])
 def register():
     if request.method == 'POST':
-        # handle request
         name = request.form['name']
         email = request.form['email']
         password = request.form['password']
@@ -129,6 +152,22 @@ def login():
     return render_template('login.html')
 
 # ข้อมูลจังหวัด อำเภอ ตำบล
+@app.route('/get_provinces', methods=['GET'])
+def get_provinces():
+    provinces = Province.query.all()
+    return jsonify({'provinces': [{'id': province.id, 'name': province.name_in_thai} for province in provinces]})
+
+@app.route('/get_districts', methods=['POST'])
+def get_districts():
+    province_id = request.json['province_id']
+    districts = District.query.filter_by(province_id=province_id).all()
+    return jsonify({'districts': [{'id': district.id, 'name': district.name_in_thai} for district in districts]})
+
+@app.route('/get_subdistricts', methods=['POST'])
+def get_subdistricts():
+    district_id = request.json['district_id']
+    subdistricts = Subdistrict.query.filter_by(district_id=district_id).all()
+    return jsonify({'subdistricts': [{'id': subdistrict.id, 'name': subdistrict.name_in_thai, 'latitude': str(subdistrict.latitude), 'longitude': str(subdistrict.longitude)} for subdistrict in subdistricts]})
 
 # แสดงหน้าแผนที่
 @app.route('/map',methods=['GET','POST'])

@@ -7,8 +7,11 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
     <style>
         #map {
-            height: 500px;
+            height: 50vh; /* 50% of the viewport height */
             width: 100%;
+        }
+        .dropdown {
+            margin: 20px;
         }
     </style>
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
@@ -24,12 +27,25 @@
             }).addTo(map);
 
             map.on('click', function(e) {
-                const name = prompt("กรุณาใส่ชื่อสถานที่:");
+                const name = prompt("กรุณาใส่ชื่อสวนของท่าน:");
                 if (name) {
                     placeMarker(e.latlng, name);
                 }
             });
-        }
+            
+            loadProvinces();
+
+            document.getElementById('subdistrict').addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const lat = selectedOption.getAttribute('data-lat');
+                const lng = selectedOption.getAttribute('data-lng');
+                if (lat && lng) {
+                    map.setView([lat, lng], 15); // Move the map to the selected subdistrict
+                }                                //  1-5: World view (very zoomed out)
+            });                                  //  6-10: Country or regional view
+        }                                        //  11-15: City or neighborhood view
+                                                 //  16-19: Street level view (very zoomed in) 
+                
 
         function placeMarker(location, name) {
             const marker = L.marker(location).addTo(map)
@@ -43,68 +59,77 @@
             markers.push(marker);
         }
 
-        function loadAmphoe(province) {
-            fetch('/get_amphoe', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ province: province })
-            })
+        function loadProvinces() {
+            fetch('/get_provinces')
             .then(response => response.json())
             .then(data => {
-                const amphoeSelect = document.getElementById('amphoe');
-                amphoeSelect.innerHTML = '<option value="">เลือกอำเภอ</option>';
-                data.amphoe.forEach(amphoe => {
-                    amphoeSelect.innerHTML += `<option value="${amphoe}">${amphoe}</option>`;
+                const provinceSelect = document.getElementById('province');
+                provinceSelect.innerHTML = '<option value="">เลือกจังหวัด</option>';
+                data.provinces.forEach(province => {
+                    provinceSelect.innerHTML += `<option value="${province.id}">${province.name}</option>`;
                 });
             });
         }
 
-        function loadTambon(amphoe) {
-            const province = document.getElementById ('province').value;
-            fetch('/get_tambon', {
+        function loadDistricts() {
+            const provinceId = document.getElementById('province').value;
+            fetch('/get_districts', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ province: province, amphoe: amphoe })
+                body: JSON.stringify({ province_id: provinceId })
             })
             .then(response => response.json())
             .then(data => {
-                const tambonSelect = document.getElementById('tambon');
-                tambonSelect.innerHTML = '<option value="">เลือกตำบล</option>';
-                data.tambon.forEach(tambon => {
-                    tambonSelect.innerHTML += `<option value="${tambon}">${tambon}</option>`;
+                const districtSelect = document.getElementById('district');
+                districtSelect.innerHTML = '<option value="">เลือกอำเภอ</option>';
+                data.districts.forEach(district => {
+                    districtSelect.innerHTML += `<option value="${district.id}">${district.name}</option>`;
                 });
             });
         }
+
+        function loadSubdistricts() {
+            const districtId = document.getElementById('district').value;
+            fetch('/get_subdistricts', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ district_id: districtId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const subdistrictSelect = document.getElementById('subdistrict');
+                subdistrictSelect.innerHTML = '<option value="">เลือกตำบล</option>';
+                data.subdistricts.forEach(subdistrict => {
+                    subdistrictSelect.innerHTML += `<option value="${subdistrict.id}" data-lat="${subdistrict.latitude}" data-lng="${subdistrict.longitude}">${subdistrict.name}</option>`;
+                });
+            });
+        }
+
     </script>
 </head>
 <body onload="initMap()">
-    <h1>แผนที่สวน</h1>
-    
-    <label for="province">จังหวัด:</label>
-    <select id="province" onchange="loadAmphoe(this.value)">
-        <option value="">เลือกจังหวัด</option>
-        <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
-        <option value="เชียงใหม่">เชียงใหม่</option>
-        <option value="ภูเก็ต">ภูเก็ต</option>
-        <!-- เพิ่มจังหวัดอื่น -->
-    </select>
-
-    <label for="amphoe">อำเภอ:</label>
-    <select id="amphoe" onchange="loadTambon(this.value)">
-        <option value="">เลือกอำเภอ</option>
-        <!-- อำเภอ -->
-    </select>
-
-    <label for="tambon">ตำบล:</label>
-    <select id="tambon">
-        <option value="">เลือกตำบล</option>
-        <!-- ตำบล -->
-    </select>
-
+    <div class="dropdown">
+        <label for="province">จังหวัด:</label>
+        <select id="province" onchange="loadDistricts()">
+            <option value="">เลือกจังหวัด</option>
+        </select>
+    </div>
+    <div class="dropdown">
+        <label for="district">อำเภอ:</label>
+        <select id="district" onchange="loadSubdistricts()">
+            <option value="">เลือกอำเภอ</option>
+        </select>
+    </div>
+    <div class="dropdown">
+        <label for="subdistrict">ตำบล:</label>
+        <select id="subdistrict">
+            <option value="">เลือกตำบล</option>
+        </select>
+    </div>
     <div id="map"></div>
 </body>
 </html>
