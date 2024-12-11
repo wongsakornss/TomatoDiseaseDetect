@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Leaf Disease Detection Web Application</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    
+    <style>
+        .details {
+            display: none; /* ซ่อนรายละเอียดเริ่มต้น */
+        }
+    </style>
+
+    <script>
+        function toggleDetails(row) {
+            var details = row.nextElementSibling; // หารายละเอียดถัดไป
+            if (details.style.display === "none") {
+                details.style.display = "table-row"; // แสดงรายละเอียด
+            } else {
+                details.style.display = "none"; // ซ่อนรายละเอียด
+            }
+        }
+    </script>
+
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <a class="navbar-brand" href="#">Navbar</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <div class="navbar-nav">
+        <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
+      </div>
+    </div>
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
+        </button>
+        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+            <a class="dropdown-item" href="/profile">Profile</a>
+            <a class="dropdown-item" href="/settings">Settings</a>
+            <a class="dropdown-item" href="/logout">Logout</a>
+        </div>
+    </div>
+  </nav>
+
+    <header>
+        <h1>ประวัติการใช้สารเคมี</h1>
+    </header>
+
+    <div class="container mt-4">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>ว/ด/ป</th>
+                    <th>ชื่อสวน</th>
+                    <th>ที่ตั้งสวน</th>
+                    <th>หมายเหตุ</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr onclick="toggleDetails(this)">
+                    <td>01/01/2023</td>                 ต้อง สร้าง DB แล้วดึงมาแสดง 
+                    <td>สวนมะเขือเทศ</td>
+                    <td>ตำบลสวนใหญ่</td>
+                    <td>ใช้สารเคมีเพื่อเร่งผลผลิต</td>
+                </tr>
+                <tr class="details">
+                    <td>รายละเอียดเพิ่มเติม...</td>
+                </tr>
+            </tbody>
+        </table>
+</div>
+</body>
+</html>

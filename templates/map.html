@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ปักหมุดสวนของท่านลงบนแผนที่</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <style>
         #map {
             height: 50vh; /* 50% of the viewport height */
@@ -30,6 +36,27 @@
                 const name = prompt("กรุณาใส่ชื่อสวนของท่าน:");
                 if (name) {
                     placeMarker(e.latlng, name);
+                    
+                    fetch('/add_farm', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            farm_name: name,
+                            location: e.latlng,
+                            lat: e.latlng.lat,
+                            lng: e.latlng.lng
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Success:', data);
+                        loadFarms(); // Reload the farms after adding a new one
+                    })
+                    .catch((error) => {
+                        console.error('Error:', error);
+                    });
                 }
             });
             
@@ -41,11 +68,9 @@
                 const lng = selectedOption.getAttribute('data-lng');
                 if (lat && lng) {
                     map.setView([lat, lng], 15); // Move the map to the selected subdistrict
-                }                                //  1-5: World view (very zoomed out)
-            });                                  //  6-10: Country or regional view
-        }                                        //  11-15: City or neighborhood view
-                                                 //  16-19: Street level view (very zoomed in) 
-                
+                }
+            });
+        }
 
         function placeMarker(location, name) {
             const marker = L.marker(location).addTo(map)
@@ -54,6 +79,7 @@
                     if (confirm("คุณต้องการลบหมุดนี้หรือไม่?")) {
                         map.removeLayer(marker);
                         markers = markers.filter(m => m !== marker);
+                        deleteFarm(name); // Call the delete function
                     }
                 });
             markers.push(marker);
@@ -109,8 +135,67 @@
             });
         }
 
+        function loadFarms() {
+            fetch('/get_farms')
+            .then(response => response.json())
+            .then(data => {
+                const farmsTableBody = document.getElementById('farms-table-body');
+                farmsTableBody.innerHTML = '';
+
+                data.farms.forEach(farm => {
+                    const row = `
+                        <tr>
+                            <td>${farm.FarmName}</td>
+                            <td>${farm.Location}</td>
+                            <td>${farm.Lat} / ${farm.Lng}</td>
+                            <td><button class="btn btn-danger btn-sm" onclick="deleteFarm(${farm.FarmID})">ลบ</button></td>
+                        </tr>
+                    `;
+                    farmsTableBody.innerHTML += row;
+                });
+            });
+        }
+
+        function deleteFarm(farmId) {
+            fetch(`/delete_farm/${farmId}`, {
+                method: 'DELETE',
+            })
+            .then(response => {
+                if (response.ok) {
+                    loadFarms(); // Reload the farms after deletion
+                } else {
+                    console.error('Failed to delete farm');
+                }
+            });
+        }
+
+        // Call loadFarms on page load
+        document.addEventListener('DOMContentLoaded', loadFarms);
     </script>
 </head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="#">Navbar</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+          <div class="navbar-nav">
+            <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
+          </div>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <a class="dropdown-item" href="/profile">Profile</a>
+                <a class="dropdown-item" href="/settings">Settings</a>
+                <a class="dropdown-item" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+</body>
 <body onload="initMap()">
     <div class="dropdown">
         <label for="province">จังหวัด:</label>
@@ -131,5 +216,19 @@
         </select>
     </div>
     <div id="map"></div>
+
+    <table class="table table-bordered mt-4">
+        <thead>
+            <tr>
+                <th>ชื่อสวน</th>
+                <th>ที่ตั้ง</th>
+                <th>ละติจูด / ลองจิจูด</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+        <tbody id="farms-table-body">
+            
+        </tbody>
+    </table>
 </body>
 </html>

@@ -2,7 +2,7 @@ import os
 import numpy as np
 import tensorflow as tf
 from PIL import Image
-from flask import Flask, render_template, request, url_for, redirect,session, jsonify
+from flask import Flask, render_template, request, url_for, redirect,session, jsonify, flash
 from flask_sqlalchemy import SQLAlchemy
 import bcrypt
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
@@ -15,20 +15,26 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/detecti
 db = SQLAlchemy(app)
 app.secret_key = 'secret_key'
 
+# บัญชีผู้ใช้
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(100), unique=True)
-    password = db.Column(db.String(100))
+    fname = db.Column(db.String(100), nullable=False)
+    lname = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), unique=True, nullable=False)
+    password = db.Column(db.String(100), nullable=False)
+    phone = db.Column(db.String(10), nullable=False) 
 
-    def __init__(self,email,password,name):
-        self.name = name
+    def __init__(self,fname,lname,email,password,phone):
+        self.fname = fname
+        self.lname = lname
         self.email = email
         self.password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        self.phone = phone
     
     def check_password(self,password):
         return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
 
+# จังหวัด อำเภอ ตำบล
 class Province(db.Model):
     __tablename__ = 'provinces'
     id = db.Column(db.Integer, primary_key=True)
@@ -54,6 +60,14 @@ class Subdistrict(db.Model):
     longitude = db.Column(db.Numeric(6, 3), nullable=False)
     district_id = db.Column(db.Integer, db.ForeignKey('districts.id'), nullable=False)
 
+# ที่ตั้งสวน
+class Farms(db.Model):
+    FarmID = db.Column(db.Integer, primary_key=True)
+    FarmName = db.Column(db.String(255), nullable=False)  # ชื่อฟาร์ม
+    Location = db.Column(db.String(255), nullable=False)  # ที่ตั้ง
+    Lat = db.Column(db.Numeric(10, 8), nullable=False)  # ละติจูด
+    Lng = db.Column(db.Numeric(11, 8), nullable=False)  # ลองจิจูด
+    OwnerID = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # เจ้าของฟาร์ม
 
 ############### APP ROUTES #########################
 
@@ -119,37 +133,62 @@ def result():
 def application():
     return render_template('predict.html')
 
+# Context processor ให้ fname และ lname สามารถเข้าถึงได้ในทุก template
+@app.context_processor
+def inject_user():
+    return dict(uid=session.get('user_id'), fname=session.get('user_fname'), lname=session.get('user_lname'))
+
+# หน้าหลัก
 @app.route('/')
 def home():
     return render_template('home.html')
 
-@app.route('/register',methods=['GET','POST'])
+# หน้าสมัครสมาชิก
+@app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        name = request.form['name']
+        fname = request.form['fname']
+        lname = request.form['lname']
         email = request.form['email']
         password = request.form['password']
-
-        new_user = User(name=name,email=email,password=password)
+        phone = request.form['phone']
+        
+        # สร้างผู้ใช้งานใหม่
+        new_user = User(fname=fname, lname=lname, email=email, password=password, phone=phone)
+        
+        # เพิ่มผู้ใช้งานลงในฐานข้อมูล
         db.session.add(new_user)
         db.session.commit()
-        return redirect('/login')
+        
+        return redirect(url_for('login'))  # Redirect ไปยังหน้าเข้าสู่ระบบหลังจากลงทะเบียน
 
-@app.route('/login',methods=['GET','POST'])
+    return render_template('register.html')
+
+@app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        email = request.form['email']
+        login_input = request.form['login_input']
         password = request.form['password']
 
-        user = User.query.filter_by(email=email).first()
+       # ค้นหาผู้ใช้ตามอีเมลหรือหมายเลขโทรศัพท์
+        user = User.query.filter((User .email == login_input) | (User .phone == login_input)).first()
         
-        if user and user.check_password(password):
-            session['email'] = user.email
-            return redirect('/dashboard')
+        if user and bcrypt.checkpw(password.encode('utf-8'), user.password.encode('utf-8')):  # ตรวจสอบรหัสผ่าน
+            session['user_id'] = user.id  # เก็บ ID ของผู้ใช้ใน session
+            session['user_fname'] = user.fname  # เก็บชื่อของผู้ใช้ใน session
+            session['user_lname'] = user.lname  # เก็บนามสกุลของผู้ใช้ใน session
+            flash('Login successful!', 'success')  # แสดงข้อความ login สำเร็จ
+            return redirect(url_for('home'))  # Redirect ไปยังหน้า Home
         else:
-            return render_template('login.html',error='Invalid user')
+            flash('Invalid email or password')
 
     return render_template('login.html')
+
+@app.route('/logout')
+def logout():
+    session.clear()  # Clear the session
+    flash('You have been logged out successfully.', 'success')  # Optional: Flash a message
+    return redirect(url_for('login'))
 
 # ข้อมูลจังหวัด อำเภอ ตำบล
 @app.route('/get_provinces', methods=['GET'])
@@ -170,9 +209,45 @@ def get_subdistricts():
     return jsonify({'subdistricts': [{'id': subdistrict.id, 'name': subdistrict.name_in_thai, 'latitude': str(subdistrict.latitude), 'longitude': str(subdistrict.longitude)} for subdistrict in subdistricts]})
 
 # แสดงหน้าแผนที่
-@app.route('/map',methods=['GET','POST'])
+@app.route('/map', methods=['GET', 'POST'])
 def map():
-    return render_template('map.html')
+    if request.method == 'POST':
+        data = request.get_json()
+        farm_name = data.get('farm_name')
+        location = data.get('location')
+        lat = data.get('lat')
+        lng = data.get('lng')
+        owner_id = session.get('user_id')  # ID ผู้ใช้งานที่ล็อกอิน
+
+        if owner_id is None:
+            return jsonify({'message': 'กรุณาทำการเข้าสู่ระบบก่อนใช้ฟังก์ชันนี้!'}), 403
+
+        if not all([farm_name, location, lat, lng]):
+            return jsonify({'message': 'กรุณากรอกข้อมูลให้ครบถ้วน!'}), 400
+
+        try:
+            new_farm = Farms(
+                FarmName=farm_name,
+                Location=str(location),
+                Lat=float(lat),
+                Lng=float(lng),
+                OwnerID=owner_id
+            )
+            db.session.add(new_farm)
+            db.session.commit()
+            return jsonify({'message': 'เพิ่มข้อมูลฟาร์มสำเร็จ!'}), 201
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({'message': f'เกิดข้อผิดพลาด: {str(e)}'}), 500
+    else:
+        farms = Farms.query.filter_by(OwnerID=session.get('user_id')).all()
+    
+    return render_template('map.html', farms=farms)
+
+# บันทึกการใช้สารเคมี
+@app.route('/chem_record',methods=['GET','POST'])
+def chem_record():
+    return render_template('chem_record.html')
 
 if __name__ == "__main__":
     app.run()
