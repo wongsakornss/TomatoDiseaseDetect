@@ -17,6 +17,7 @@ app.secret_key = 'secret_key'
 
 # บัญชีผู้ใช้
 class User(db.Model):
+    __tablename__ = 'user'
     id = db.Column(db.Integer, primary_key=True)
     fname = db.Column(db.String(100), nullable=False)
     lname = db.Column(db.String(100), nullable=False)
@@ -62,12 +63,16 @@ class Subdistrict(db.Model):
 
 # ที่ตั้งสวน
 class Farms(db.Model):
+    __tablename__ = 'farms'
     FarmID = db.Column(db.Integer, primary_key=True)
     FarmName = db.Column(db.String(255), nullable=False)  # ชื่อฟาร์ม
     Location = db.Column(db.String(255), nullable=False)  # ที่ตั้ง
     Lat = db.Column(db.Numeric(10, 8), nullable=False)  # ละติจูด
     Lng = db.Column(db.Numeric(11, 8), nullable=False)  # ลองจิจูด
     OwnerID = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # เจ้าของฟาร์ม
+    province_id = db.Column(db.Integer, db.ForeignKey('provinces.id'), nullable=False) #จังหวัด อำเภอ ตำบล
+    district_id = db.Column(db.Integer, db.ForeignKey('districts.id'), nullable=False)
+    subdistrict_id = db.Column(db.Integer, db.ForeignKey('subdistricts.id'), nullable=False)
 
 ############### APP ROUTES #########################
 
@@ -187,62 +192,156 @@ def login():
 @app.route('/logout')
 def logout():
     session.clear()  # Clear the session
-    flash('You have been logged out successfully.', 'success')  # Optional: Flash a message
+    flash('You have been logged out successfully.', 'success') 
     return redirect(url_for('login'))
 
 # ข้อมูลจังหวัด อำเภอ ตำบล
 @app.route('/get_provinces', methods=['GET'])
 def get_provinces():
-    provinces = Province.query.all()
-    return jsonify({'provinces': [{'id': province.id, 'name': province.name_in_thai} for province in provinces]})
+    try:
+        provinces = Province.query.all()
+        result = [{'id': province.id, 'name': province.name_in_thai} for province in provinces]
+        return jsonify({'provinces': result})
+    except Exception as e:
+        print(f"Error fetching provinces: {e}")
+        return jsonify({'error': 'Unable to fetch provinces'}), 500
 
 @app.route('/get_districts', methods=['POST'])
 def get_districts():
-    province_id = request.json['province_id']
-    districts = District.query.filter_by(province_id=province_id).all()
-    return jsonify({'districts': [{'id': district.id, 'name': district.name_in_thai} for district in districts]})
+    try:
+        data = request.json
+        province_id = data.get('province_id')
+
+        if not province_id:
+            return jsonify({'error': 'province_id is required'}), 400
+
+        districts = District.query.filter_by(province_id=province_id).all()
+        result = [{'id': district.id, 'name': district.name_in_thai} for district in districts]
+        return jsonify({'districts': result})
+    except Exception as e:
+        print(f"Error fetching districts: {e}")
+        return jsonify({'error': 'Unable to fetch districts'}), 500
 
 @app.route('/get_subdistricts', methods=['POST'])
 def get_subdistricts():
-    district_id = request.json['district_id']
-    subdistricts = Subdistrict.query.filter_by(district_id=district_id).all()
-    return jsonify({'subdistricts': [{'id': subdistrict.id, 'name': subdistrict.name_in_thai, 'latitude': str(subdistrict.latitude), 'longitude': str(subdistrict.longitude)} for subdistrict in subdistricts]})
+    try:
+        data = request.json
+        district_id = data.get('district_id')
+
+        if not district_id:
+            return jsonify({'error': 'district_id is required'}), 400
+
+        subdistricts = Subdistrict.query.filter_by(district_id=district_id).all()
+        result = [
+            {
+                'id': subdistrict.id,
+                'name': subdistrict.name_in_thai,
+                'latitude': float(subdistrict.latitude),
+                'longitude': float(subdistrict.longitude),
+            }
+            for subdistrict in subdistricts
+        ]
+        return jsonify({'subdistricts': result})
+    except Exception as e:
+        print(f"Error fetching subdistricts: {e}")
+        return jsonify({'error': 'Unable to fetch subdistricts'}), 500
+
 
 # แสดงหน้าแผนที่
 @app.route('/map', methods=['GET', 'POST'])
 def map():
-    if request.method == 'POST':
-        data = request.get_json()
-        farm_name = data.get('farm_name')
-        location = data.get('location')
-        lat = data.get('lat')
-        lng = data.get('lng')
-        owner_id = session.get('user_id')  # ID ผู้ใช้งานที่ล็อกอิน
+    return render_template('map.html')
 
-        if owner_id is None:
-            return jsonify({'message': 'กรุณาทำการเข้าสู่ระบบก่อนใช้ฟังก์ชันนี้!'}), 403
+# ดึงข้อมูลสวน
+@app.route('/get_farms', methods=['POST'])
+def get_farms():
+    data = request.get_json()
+    province_id = data.get('provinces_id')
+    district_id = data.get('districts_id')
+    subdistrict_id = data.get('subdistricts_id')
 
-        if not all([farm_name, location, lat, lng]):
-            return jsonify({'message': 'กรุณากรอกข้อมูลให้ครบถ้วน!'}), 400
+    query = Farms.query
+    if province_id:
+        query = query.filter_by(province_id=province_id)
+    if district_id:
+        query = query.filter_by(district_id=district_id)
+    if subdistrict_id:
+        query = query.filter_by(subdistrict_id=subdistrict_id)
 
-        try:
-            new_farm = Farms(
-                FarmName=farm_name,
-                Location=str(location),
-                Lat=float(lat),
-                Lng=float(lng),
-                OwnerID=owner_id
-            )
-            db.session.add(new_farm)
-            db.session.commit()
-            return jsonify({'message': 'เพิ่มข้อมูลฟาร์มสำเร็จ!'}), 201
-        except Exception as e:
-            db.session.rollback()
-            return jsonify({'message': f'เกิดข้อผิดพลาด: {str(e)}'}), 500
-    else:
-        farms = Farms.query.filter_by(OwnerID=session.get('user_id')).all()
-    
-    return render_template('map.html', farms=farms)
+    farms = query.all()
+
+    return jsonify({
+        'farms': [farm.to_dict() for farm in farms]
+    })
+
+# เพิ่มที่อยู่สวน
+@app.route('/add_farm', methods=['POST'])
+def add_farm():
+    data = request.get_json()
+    farm_name = data.get('farm_name')
+    province_id = data.get('provinces_id')
+    district_id = data.get('districts_id')
+    subdistrict_id = data.get('subdistricts_id')
+    lat = data.get('lat')
+    lng = data.get('lng')
+    owner_id = session.get('user_id')
+
+    if not owner_id:
+        return jsonify({'error': 'Please log in to use this function!'}), 403
+
+    if not all([farm_name, province_id, district_id, subdistrict_id, lat, lng]):
+        return jsonify({'error': 'Please fill in all required fields!'}), 400
+
+    try:
+        province = Province.query.get(province_id)
+        district = District.query.filter_by(id=district_id, province_id=province_id).first()
+        subdistrict = Subdistrict.query.filter_by(id=subdistrict_id, district_id=district_id).first()
+
+        if not province or not district or not subdistrict:
+            return jsonify({'error': 'Invalid province, district, or subdistrict'}), 404
+
+        location = f"{province.name_in_thai}, {district.name_in_thai}, {subdistrict.name_in_thai}"
+
+        new_farm = Farms(
+            FarmName=farm_name,
+            Location=location,
+            Lat=float(lat),
+            Lng=float(lng),
+            OwnerID=owner_id,
+            province_id=province_id,
+            district_id=district_id,
+            subdistrict_id=subdistrict_id
+        )
+        db.session.add(new_farm)
+        db.session.commit()
+
+        return jsonify({'message': 'Farm added successfully!'}), 201
+
+    except Exception as e:
+        db.session.rollback()
+        print(f"Error adding farm: {e}")
+        return jsonify({'error': 'Unable to add farm'}), 500
+
+
+# ลบสวน
+@app.route('/delete_farm/<int:farm_id>', methods=['DELETE'])
+def delete_farm(farm_id):
+    owner_id = session.get('user_id')
+    if owner_id is None:
+        return jsonify({'message': 'Unauthorized access'}), 403
+
+    farm = Farms.query.filter_by(FarmID=farm_id, OwnerID=owner_id).first()
+    if not farm:
+        return jsonify({'message': 'Farm not found'}), 404
+
+    try:
+        db.session.delete(farm)
+        db.session.commit()
+        return jsonify({'message': 'Farm deleted successfully'}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'message': f'Error: {str(e)}'}), 500
+
 
 # บันทึกการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])
@@ -250,4 +349,4 @@ def chem_record():
     return render_template('chem_record.html')
 
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=False)
