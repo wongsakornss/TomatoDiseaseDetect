@@ -3,8 +3,11 @@ import numpy as np
 import tensorflow as tf
 from PIL import Image
 from flask import Flask, render_template, request, url_for, redirect,session, jsonify, flash
+from flask_cors import CORS
+
 from flask_sqlalchemy import SQLAlchemy
 import bcrypt
+import requests
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
 import folium
 from werkzeug.utils import secure_filename
@@ -141,7 +144,7 @@ def application():
 # Context processor ให้ fname และ lname สามารถเข้าถึงได้ในทุก template
 @app.context_processor
 def inject_user():
-    return dict(uid=session.get('user_id'), fname=session.get('user_fname'), lname=session.get('user_lname'))
+    return dict(user_id=session.get('user_id'), fname=session.get('user_fname'), lname=session.get('user_lname'))
 
 # หน้าหลัก
 @app.route('/')
@@ -183,6 +186,7 @@ def login():
             session['user_fname'] = user.fname  # เก็บชื่อของผู้ใช้ใน session
             session['user_lname'] = user.lname  # เก็บนามสกุลของผู้ใช้ใน session
             flash('Login successful!', 'success')  # แสดงข้อความ login สำเร็จ
+            print('Session :', session)
             return redirect(url_for('home'))  # Redirect ไปยังหน้า Home
         else:
             flash('Invalid email or password')
@@ -195,155 +199,85 @@ def logout():
     flash('You have been logged out successfully.', 'success') 
     return redirect(url_for('login'))
 
-# ข้อมูลจังหวัด อำเภอ ตำบล
-@app.route('/get_provinces', methods=['GET'])
+# API ดึงจังหวัด
+@app.route('/api/provinces', methods=['GET'])
 def get_provinces():
-    try:
-        provinces = Province.query.all()
-        result = [{'id': province.id, 'name': province.name_in_thai} for province in provinces]
-        return jsonify({'provinces': result})
-    except Exception as e:
-        print(f"Error fetching provinces: {e}")
-        return jsonify({'error': 'Unable to fetch provinces'}), 500
+    provinces = Province.query.all()
+    return jsonify([{'id': p.id, 'name': p.name_in_thai} for p in provinces])
 
-@app.route('/get_districts', methods=['POST'])
-def get_districts():
-    try:
-        data = request.json
-        province_id = data.get('province_id')
+# API ดึงอำเภอตามจังหวัด
+@app.route('/api/districts/<int:province_id>', methods=['GET'])
+def get_districts(province_id):
+    districts = District.query.filter_by(province_id=province_id).all()
+    return jsonify([{'id': d.id, 'name': d.name_in_thai} for d in districts])
 
-        if not province_id:
-            return jsonify({'error': 'province_id is required'}), 400
+# API ดึงตำบลตามอำเภอ
+@app.route('/api/subdistricts/<int:district_id>', methods=['GET'])
+def get_subdistricts(district_id):
+    subdistricts = Subdistrict.query.filter_by(district_id=district_id).all()
+    return jsonify([{'id': s.id, 'name': s.name_in_thai, 'latitude': float(s.latitude), 'longitude': float(s.longitude)} for s in subdistricts])
 
-        districts = District.query.filter_by(province_id=province_id).all()
-        result = [{'id': district.id, 'name': district.name_in_thai} for district in districts]
-        return jsonify({'districts': result})
-    except Exception as e:
-        print(f"Error fetching districts: {e}")
-        return jsonify({'error': 'Unable to fetch districts'}), 500
+# API บันทึกตำแหน่งฟาร์ม
+@app.route('/api/farms', methods=['POST'])
+def save_farm():
+    data = request.json
+    OwnerID = session.get('user_id')
+    print("Session Data:", session)
+    print("OwnerID:", OwnerID)
+    print("Received data:", data)  # แสดงข้อมูลที่ได้รับจากฟอร์ม
+    print("Province ID:", data['province_id'])  # ID ของ province
+    print("District ID:", data['district_id'])  # ID ของ district
+    print("Subdistrict ID:", data['subdistrict_id'])  # ID ของ subdistrict
 
-@app.route('/get_subdistricts', methods=['POST'])
-def get_subdistricts():
-    try:
-        data = request.json
-        district_id = data.get('district_id')
+    # Retrieve the IDs from the database
+    province = Province.query.get(data['province_id'])
+    print("Province:", province)  # พิมพ์รายละเอียดของ province จากฐานข้อมูล
+    district = District.query.filter_by(id=data['district_id'], province_id=data['province_id']).first()
+    print("District:", district)  # พิมพ์รายละเอียดของ district จากฐานข้อมูล
+    subdistrict = Subdistrict.query.filter_by(id=data['subdistrict_id'], district_id=data['district_id']).first()
+    print("Subdistrict:", subdistrict)  # พิมพ์รายละเอียดของ subdistrict จากฐานข้อมูล
 
-        if not district_id:
-            return jsonify({'error': 'district_id is required'}), 400
+    if not province or not district or not subdistrict:
+        return jsonify({'error': 'Invalid province, district, or subdistrict'}), 404
 
-        subdistricts = Subdistrict.query.filter_by(district_id=district_id).all()
-        result = [
-            {
-                'id': subdistrict.id,
-                'name': subdistrict.name_in_thai,
-                'latitude': float(subdistrict.latitude),
-                'longitude': float(subdistrict.longitude),
-            }
-            for subdistrict in subdistricts
-        ]
-        return jsonify({'subdistricts': result})
-    except Exception as e:
-        print(f"Error fetching subdistricts: {e}")
-        return jsonify({'error': 'Unable to fetch subdistricts'}), 500
+    new_farm = Farms(
+        FarmName=data['FarmName'],
+        Location=f"{province.name_in_thai}, {district.name_in_thai}, {subdistrict.name_in_thai}",
+        Lat=data['latitude'],
+        Lng=data['longitude'],
+        OwnerID=OwnerID,
+        province_id=data['province_id'],
+        district_id=data['district_id'],
+        subdistrict_id=data['subdistrict_id']
+    )
+
+    db.session.add(new_farm)
+    db.session.commit()
+
+    return jsonify({'message': 'Farm location saved successfully!'}), 201
 
 
-# แสดงหน้าแผนที่
+
+# Route สำหรับแสดงหน้า map.html
 @app.route('/map', methods=['GET', 'POST'])
-def map():
+def map_page():
+    if request.method == 'POST':
+        data = request.form
+        OwnerID = session.get('user_id')
+        farm_data = {
+            'FarmName': data.get('FarmName'),
+            'location' : f"{data.get('province_name')}, {data.get('district_name')}, {data.get('subdistrict_name')}",
+            'latitude': data.get('latitude'),
+            'longitude': data.get('longitude'),
+            'OwnerID': OwnerID,
+            'province_id': data.get('province_id'),
+            'district_id': data.get('district_id'),
+            'subdistrict_id': data.get('subdistrict_id'),
+        }
+        # Call API to save farm data
+        response = requests.post('http://localhost:5000/api/farms', json=farm_data)
+        return render_template('map.html', message=response.json().get('message', ''))
     return render_template('map.html')
-
-# ดึงข้อมูลสวน
-@app.route('/get_farms', methods=['POST'])
-def get_farms():
-    data = request.get_json()
-    province_id = data.get('provinces_id')
-    district_id = data.get('districts_id')
-    subdistrict_id = data.get('subdistricts_id')
-
-    query = Farms.query
-    if province_id:
-        query = query.filter_by(province_id=province_id)
-    if district_id:
-        query = query.filter_by(district_id=district_id)
-    if subdistrict_id:
-        query = query.filter_by(subdistrict_id=subdistrict_id)
-
-    farms = query.all()
-
-    return jsonify({
-        'farms': [farm.to_dict() for farm in farms]
-    })
-
-# เพิ่มที่อยู่สวน
-@app.route('/add_farm', methods=['POST'])
-def add_farm():
-    data = request.get_json()
-    farm_name = data.get('farm_name')
-    province_id = data.get('provinces_id')
-    district_id = data.get('districts_id')
-    subdistrict_id = data.get('subdistricts_id')
-    lat = data.get('lat')
-    lng = data.get('lng')
-    owner_id = session.get('user_id')
-
-    print(f"Received data: farm_name={farm_name}, province_id={province_id}, district_id={district_id}, subdistrict_id={subdistrict_id}, lat={lat}, lng={lng}")
-
-    if not owner_id:
-        return jsonify({'error': 'Please log in to use this function!'}), 403
-
-    if not all([farm_name, province_id, district_id, subdistrict_id, lat, lng]):
-        return jsonify({'error': 'Please fill in all required fields!'}), 400
-
-    try:
-        province = Province.query.get(province_id)
-        district = District.query.filter_by(id=district_id, province_id=province_id).first()
-        subdistrict = Subdistrict.query.filter_by(id=subdistrict_id, district_id=district_id).first()
-
-        if not province or not district or not subdistrict:
-            return jsonify({'error': 'Invalid province, district, or subdistrict'}), 404
-
-        location = f"{province.name_in_thai}, {district.name_in_thai}, {subdistrict.name_in_thai}"
-
-        new_farm = Farms(
-            FarmName=farm_name,
-            Location=location,
-            Lat=float(lat),
-            Lng=float(lng),
-            OwnerID=owner_id,
-            province_id=province_id,
-            district_id=district_id,
-            subdistrict_id=subdistrict_id
-        )
-        db.session.add(new_farm)
-        db.session.commit()
-
-        return jsonify({'message': 'Farm added successfully!'}), 201
-
-    except Exception as e:
-        db.session.rollback()
-        print(f"Error adding farm: {e}")
-        return jsonify({'error': 'Unable to add farm'}), 500
-
-
-
-# ลบสวน
-@app.route('/delete_farm/<int:farm_id>', methods=['DELETE'])
-def delete_farm(farm_id):
-    owner_id = session.get('user_id')
-    if owner_id is None:
-        return jsonify({'message': 'Unauthorized access'}), 403
-
-    farm = Farms.query.filter_by(FarmID=farm_id, OwnerID=owner_id).first()
-    if not farm:
-        return jsonify({'message': 'Farm not found'}), 404
-
-    try:
-        db.session.delete(farm)
-        db.session.commit()
-        return jsonify({'message': 'Farm deleted successfully'}), 200
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'message': f'Error: {str(e)}'}), 500
 
 
 # บันทึกการใช้สารเคมี
@@ -352,4 +286,5 @@ def chem_record():
     return render_template('chem_record.html')
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    CORS(app)
+    app.run(debug=True)

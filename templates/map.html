@@ -1,294 +1,191 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ปักหมุดสวนของท่านลงบนแผนที่</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <style>
-        #map {
-            height: 50vh; /* 50% of the viewport height */
-            width: 100%;
-        }
-        .dropdown {
-            margin: 20px;
-        }
-    </style>
+    <title>Map with Province, District, Subdistrict</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 500px; width: 100%; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>เลือกตำแหน่งบนแผนที่</h1>
+
+    <form id="farm-form">
+        <label for="FarmName">ชื่อฟาร์ม:</label>
+        <input type="text" id="FarmName" name="FarmName" required>
+
+        <label for="province">จังหวัด:</label>
+        <select id="province" onchange="loadDistricts()" required>
+            <option value="">-- เลือกจังหวัด --</option>
+        </select>
+
+        <label for="district">อำเภอ:</label>
+        <select id="district" onchange="loadSubdistricts()" required>
+            <option value="">-- เลือกอำเภอ --</option>
+        </select>
+
+        <label for="subdistrict">ตำบล:</label>
+        <select id="subdistrict" required>
+            <option value="">-- เลือกตำบล --</option>
+        </select>
+
+        <label for="latitude">Latitude:</label>
+        <input type="text" id="latitude" name="latitude" readonly>
+
+        <label for="longitude">Longitude:</label>
+        <input type="text" id="longitude" name="longitude" readonly>
+
+        <input type="hidden" id="province_name" name="province_name">
+        <input type="hidden" id="district_name" name="district_name">
+        <input type="hidden" id="subdistrict_name" name="subdistrict_name">
+        <input type="hidden" name="OwnerID" value="{{ session.get('user_id') }}">
+
+
+        <button type="submit">บันทึก</button>
+    </form>
+
+    <div id="map"></div>
+
     <script>
+        const provinceSelect = document.getElementById('province');
+        const districtSelect = document.getElementById('district');
+        const subdistrictSelect = document.getElementById('subdistrict');
         let map;
-        let markers = [];
+        let marker = [];
 
+        // Initialize map
         function initMap() {
-            map = L.map('map').setView([13.7563, 100.5018], 8);
-
+            map = L.map('map').setView([13.736717, 100.523186], 8); // Default center: Bangkok
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
             }).addTo(map);
 
+            // Listen to map click event
             map.on('click', function(e) {
-                const name = prompt("กรุณาใส่ชื่อสวนของท่าน:");
-                if (name) {
-                    placeMarker(e.latlng, name);
-                    addFarm();
-                }
+                if (marker) map.removeLayer(marker);
+                marker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map);
+                document.getElementById('latitude').value = e.latlng.lat.toFixed(6);
+                document.getElementById('longitude').value = e.latlng.lng.toFixed(6);
+                document.getElementById('province_name').value = provinceSelect.options[provinceSelect.selectedIndex].text;
+                document.getElementById('district_name').value = districtSelect.options[districtSelect.selectedIndex].text;
+                document.getElementById('subdistrict_name').value = subdistrictSelect.options[subdistrictSelect.selectedIndex].text;
             });
-            
-            function addFarm() {
-                const selectedProvince = document.getElementById('province').value;
-                const selectedDistrict = document.getElementById('district').value;
-                const selectedSubdistrict = document.getElementById('subdistrict').value;
+        }
 
-                if (!selectedProvince || !selectedDistrict || !selectedSubdistrict === '') {
-                    alert('กรุณาเลือก จังหวัด อำเภอ ตำบล ของท่าน ก่อนทำการปักหมุด');
-                    alert(selectedProvince, selectedDistrict, selectedSubdistrict);
-                    return;
-                }
+            // Load provinces
+        async function loadProvinces() {
+            const response = await axios.get('/api/provinces');
+            response.data.forEach(province => {
+                const option = document.createElement('option');
+                option.value = province.id;
+                option.textContent = province.name;
+                provinceSelect.appendChild(option);
+            });
+        }
 
-                const marker = markers[markers.length - 1]; // เอา marker ที่เพิ่งวาง
-                const latLng = marker.getLatLng(); // ตำแหน่งที่แท้จริงของหมุด
-
-                const farmData = { 
-                    province_id: selectedProvince,
-                    district_id: selectedDistrict,
-                    subdistrict_id: selectedSubdistrict,
-                    lat: latLng.lat,
-                    lng: latLng.lng
-                };
-
-                fetch('/add_farm', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(farmData)
-                })
-                .then(response => response.json())
-                .then(data => {
-                    alert(data.message);
-                    loadFarms(); // โหลดฟาร์มใหม่หลังจากเพิ่ม
-                })
-                .catch(error => {
-                    console.error('Error:', error);
+        // Load districts based on selected province
+        async function loadDistricts() {
+            districtSelect.innerHTML = '<option value="">-- เลือกอำเภอ --</option>';
+            subdistrictSelect.innerHTML = '<option value="">-- เลือกตำบล --</option>';
+            const provinceId = provinceSelect.value;
+            if (provinceId) {
+                const response = await axios.get(`/api/districts/${provinceId}`);
+                response.data.forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district.id;
+                    option.textContent = district.name;
+                    districtSelect.appendChild(option);
                 });
             }
+            updateMap(); // Update map when province is selected
+        }
 
+        // Load subdistricts based on selected district
+        async function loadSubdistricts() {
+            subdistrictSelect.innerHTML = '<option value="">-- เลือกตำบล --</option>';
+            const districtId = districtSelect.value;
+            if (districtId) {
+                const response = await axios.get(`/api/subdistricts/${districtId}`);
+                response.data.forEach(subdistrict => {
+                    const option = document.createElement('option');
+                    option.value = subdistrict.id;
+                    option.textContent = subdistrict.name;
+                    option.dataset.lat = subdistrict.latitude;
+                    option.dataset.lng = subdistrict.longitude;
+                    subdistrictSelect.appendChild(option);
+                });
+            }
+            updateMap(); // Update map when district is selected
+        }
 
-
-
-            loadProvinces();
-
+        // Update map based on selected subdistrict
+        function updateMap() {
             document.getElementById('subdistrict').addEventListener('change', function() {
                 const selectedOption = this.options[this.selectedIndex];
                 const lat = selectedOption.getAttribute('data-lat');
                 const lng = selectedOption.getAttribute('data-lng');
                 if (lat && lng) {
-                    map.setView([lat, lng], 16); // Move the map to the selected subdistrict
+                    map.setView([lat, lng], 16); // Set the zoom level as necessary
                 }
             });
         }
 
-        function placeMarker(location, name) {
-            const marker = L.marker(location).addTo(map)
-                .bindPopup(name)
-                .on('click', function() {
-                    if (confirm("คุณต้องการลบหมุดนี้หรือไม่?")) {
-                        map.removeLayer(marker);
-                        markers = markers.filter(m => m !== marker);
-                        deleteFarm(name); // Call the delete function
+        function submitFarmForm() {
+            const farmForm = document.getElementById('farm-form');
+
+            farmForm.addEventListener('submit', async function(e) {
+                e.preventDefault();  // Prevent default form submission behavior
+                const farmData = {
+                    FarmName: document.getElementById('FarmName').value,
+                    location: document.getElementById('province').options[document.getElementById('province').selectedIndex].text + ', ' +
+                            document.getElementById('district').options[document.getElementById('district').selectedIndex].text + ', ' +
+                            document.getElementById('subdistrict').options[document.getElementById('subdistrict').selectedIndex].text,
+                    latitude: document.getElementById('latitude').value,
+                    longitude: document.getElementById('longitude').value,
+                    OwnerID: document.querySelector('input[name="OwnerID"]').value,
+                    province_id: document.getElementById('province').value, 
+                    district_id: document.getElementById('district').value,
+                    subdistrict_id: document.getElementById('subdistrict').value
+                };
+
+                try {
+                    const response = await fetch('http://localhost:5000/api/farms', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(farmData),
+                    });
+
+                    const result = await response.json();
+
+                    if (response.status === 201) {
+                        alert(result.message);  // Show success message
+                        farmForm.reset();  // Reset form fields after submission
+                    } else {
+                        alert('Failed to save farm location. Please try again.');
                     }
-                });
-            markers.push(marker);
-        }
-
-        function loadProvinces() {
-            fetch('/get_provinces')
-                .then(response => response.json())
-                .then(data => {
-                    const provinceSelect = document.getElementById('province');
-                    provinceSelect.innerHTML = '<option value="">เลือกจังหวัด</option>';
-                    data.provinces.forEach(province => {
-                        provinceSelect.innerHTML += `<option value="${province.id}">${province.name}</option>`;
-                    });
-                })
-                .catch(error => {
-                    console.error('Error fetching provinces:', error);
-                    alert('เกิดข้อผิดพลาดในการโหลดข้อมูลจังหวัด');
-                });
-        }
-
-        function loadDistricts() {
-        const provinceId = document.getElementById('province').value;
-
-        if (!provinceId) {
-            document.getElementById('district').innerHTML = '<option value="">เลือกอำเภอ</option>';
-            document.getElementById('subdistrict').innerHTML = '<option value="">เลือกตำบล</option>';
-            return;
-        }
-
-        fetch('/get_districts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ province_id: provinceId })
-        })
-            .then(response => response.json())
-            .then(data => {
-                const districtSelect = document.getElementById('district');
-                districtSelect.innerHTML = '<option value="">เลือกอำเภอ</option>';
-                data.districts.forEach(district => {
-                    districtSelect.innerHTML += `<option value="${district.id}">${district.name}</option>`;
-                });
-
-                // Reset subdistricts
-                document.getElementById('subdistrict').innerHTML = '<option value="">เลือกตำบล</option>';
-            })
-            .catch(error => {
-                console.error('Error fetching districts:', error);
-                alert('เกิดข้อผิดพลาดในการโหลดข้อมูลอำเภอ');
-            });
-    }
-        function loadSubdistricts() {
-            const districtId = document.getElementById('district').value;
-
-            if (!districtId) {
-                document.getElementById('subdistrict').innerHTML = '<option value="">เลือกตำบล</option>';
-                return;
-            }
-
-            fetch('/get_subdistricts', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ district_id: districtId })
-            })
-                .then(response => response.json())
-                .then(data => {
-                    const subdistrictSelect = document.getElementById('subdistrict');
-                    subdistrictSelect.innerHTML = '<option value="">เลือกตำบล</option>';
-                    data.subdistricts.forEach(subdistrict => {
-                        subdistrictSelect.innerHTML += `<option value="${subdistrict.id}" data-lat="${subdistrict.latitude}" data-lng="${subdistrict.longitude}">${subdistrict.name}</option>`;
-                    });
-                })
-                .catch(error => {
-                    console.error('Error fetching subdistricts:', error);
-                    alert('เกิดข้อผิดพลาดในการโหลดข้อมูลตำบล');
-                });
-        }
-
-        function loadFarms() {
-            const provinceId = document.getElementById('province').value;
-            const districtId = document.getElementById('district').value;
-            const subdistrictId = document.getElementById('subdistrict').value;
-
-            fetch('/get_farms', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ province_id: provinceId, district_id: districtId, subdistrict_id: subdistrictId })
-            })
-            .then(response => response.json())
-            .then(data => {
-                const farmsTableBody = document.getElementById('farms-table-body');
-                farmsTableBody.innerHTML = '';
-
-                data.farms.forEach(farm => {
-                    const row = `
-                        <tr>
-                            <td>${farm.FarmName}</td>
-                            <td>${farm.Location}</td>
-                            <td>${farm.Lat} / ${farm.Lng}</td>
-                            <td><button class="btn btn-danger btn-sm" onclick="deleteFarm(${farm.FarmID})">ลบ</button></td>
-                        </tr>
-                    `;
-                    farmsTableBody.innerHTML += row;
-                });
-
-                data.farms.forEach(farm => {
-                    placeMarker([farm.Lat, farm.Lng], farm.FarmName);
-                });
-            })
-            .catch(error => console.error('Error:', error));
-        }
-
-        function deleteFarm(farmId) {
-            fetch(`/delete_farm/${farmId}`, {
-                method: 'DELETE',
-            })
-            .then(response => {
-                if (response.ok) {
-                    loadFarms();
-                } else {
-                    console.error('Failed to delete farm');
+                } catch (error) {
+                    console.error('Error saving farm:', error);
+                    alert('An error occurred while saving the farm. Please try again.');
                 }
             });
         }
 
-        document.addEventListener('DOMContentLoaded', loadProvinces);
-        document.addEventListener('DOMContentLoaded', loadFarms);
-    </script>
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="#">Navbar</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-          <div class="navbar-nav">
-            <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
-          </div>
-        </div>
-        <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
-            </button>
-            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                <a class="dropdown-item" href="/profile">Profile</a>
-                <a class="dropdown-item" href="/settings">Settings</a>
-                <a class="dropdown-item" href="/logout">Logout</a>
-            </div>
-        </div>
-    </nav>
-</body>
-<body onload="initMap()">
-    <div class="dropdown">
-        <label for="province">จังหวัด:</label>
-        <select id="province" onchange="loadDistricts()">
-            <option value="">เลือกจังหวัด</option>
-        </select>
-    </div>
-    <div class="dropdown">
-        <label for="district">อำเภอ:</label>
-        <select id="district" onchange="loadSubdistricts()">
-            <option value="">เลือกอำเภอ</option>
-        </select>
-    </div>
-    <div class="dropdown">
-        <label for="subdistrict">ตำบล:</label>
-        <select id="subdistrict">
-            <option value="">เลือกตำบล</option>
-        </select>
-    </div>
-    <div id="map"></div>
+        // Initialize the submitFarmForm function when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', submitFarmForm);
 
-    <table class="table table-bordered mt-4">
-        <thead>
-            <tr>
-                <th>ชื่อสวน</th>
-                <th>ที่ตั้ง</th>
-                <th>ละติจูด / ลองจิจูด</th>
-                <th>จัดการ</th>
-            </tr>
-        </thead>
-        <tbody id="farms-table-body">
-            
-        </tbody>
-    </table>
+
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            loadProvinces();
+        });
+    </script>
 </body>
 </html>
