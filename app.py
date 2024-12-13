@@ -286,6 +286,8 @@ def add_farm():
     lng = data.get('lng')
     owner_id = session.get('user_id')
 
+    print(f"Received data: farm_name={farm_name}, province_id={province_id}, district_id={district_id}, subdistrict_id={subdistrict_id}, lat={lat}, lng={lng}")
+
     if not owner_id:
         return jsonify({'error': 'Please log in to use this function!'}), 403
 
@@ -321,6 +323,7 @@ def add_farm():
         db.session.rollback()
         print(f"Error adding farm: {e}")
         return jsonify({'error': 'Unable to add farm'}), 500
+
 
 
 # ลบสวน
