@@ -4,20 +4,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Map with Province, District, Subdistrict</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
     <style>
         #map { height: 500px; width: 100%; margin-top: 20px; }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            }
+
+        nav {
+            margin-bottom: 20px;
+            }
     </style>
 </head>
 <body>
-    <h1>เลือกตำแหน่งบนแผนที่</h1>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="#">Navbar</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+          <div class="navbar-nav">
+            <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
+          </div>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <a class="dropdown-item" href="/profile">Profile</a>
+                <a class="dropdown-item" href="/settings">Settings</a>
+                <a class="dropdown-item" href="/logout">Logout</a>
+            </div>
+        </div>
+      </nav>
+
+    <h5>เลือกตำแหน่งบนแผนที่</h5>
 
     <form id="farm-form">
         <label for="FarmName">ชื่อฟาร์ม:</label>
         <input type="text" id="FarmName" name="FarmName" required>
-
+        &ensp;
         <label for="province">จังหวัด:</label>
         <select id="province" onchange="loadDistricts()" required>
             <option value="">-- เลือกจังหวัด --</option>
@@ -32,7 +73,7 @@
         <select id="subdistrict" required>
             <option value="">-- เลือกตำบล --</option>
         </select>
-
+        &emsp;
         <label for="latitude">Latitude:</label>
         <input type="text" id="latitude" name="latitude" readonly>
 
@@ -42,13 +83,19 @@
         <input type="hidden" id="province_name" name="province_name">
         <input type="hidden" id="district_name" name="district_name">
         <input type="hidden" id="subdistrict_name" name="subdistrict_name">
-        <input type="hidden" name="OwnerID" value="{{ session.get('user_id') }}">
+        
+        {% if session.get('user_id') %}
+            <input type="hidden" name="OwnerID" value="{{ session.get('user_id') }}">
+        {% else %}
+            <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชันนี้.</p>
+        {% endif %} 
 
 
         <button type="submit">บันทึก</button>
     </form>
 
     <div id="map"></div>
+
 
     <script>
         const provinceSelect = document.getElementById('province');
@@ -146,7 +193,7 @@
                             document.getElementById('subdistrict').options[document.getElementById('subdistrict').selectedIndex].text,
                     latitude: document.getElementById('latitude').value,
                     longitude: document.getElementById('longitude').value,
-                    OwnerID: document.querySelector('input[name="OwnerID"]').value,
+                    OwnerID: document.querySelector('input[name="OwnerID"]').value,     //////// NULL
                     province_id: document.getElementById('province').value, 
                     district_id: document.getElementById('district').value,
                     subdistrict_id: document.getElementById('subdistrict').value
@@ -176,10 +223,9 @@
             });
         }
 
+
         // Initialize the submitFarmForm function when DOM is fully loaded
         document.addEventListener('DOMContentLoaded', submitFarmForm);
-
-
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {

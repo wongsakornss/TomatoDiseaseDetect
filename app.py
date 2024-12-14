@@ -196,6 +196,7 @@ def login():
 @app.route('/logout')
 def logout():
     session.clear()  # Clear the session
+    session['user_id'] = None
     flash('You have been logged out successfully.', 'success') 
     return redirect(url_for('login'))
 
@@ -221,7 +222,7 @@ def get_subdistricts(district_id):
 @app.route('/api/farms', methods=['POST'])
 def save_farm():
     data = request.json
-    OwnerID = session.get('user_id')
+    OwnerID = data.get('OwnerID')
     print("Session Data:", session)
     print("OwnerID:", OwnerID)
     print("Received data:", data)  # แสดงข้อมูลที่ได้รับจากฟอร์ม
