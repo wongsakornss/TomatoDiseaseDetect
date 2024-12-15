@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Map with Province, District, Subdistrict</title>
+    <title>ปักหมุดพื้นที่สวน</title>
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -95,6 +95,22 @@
     </form>
 
     <div id="map"></div>
+        <br>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>ชื่อฟาร์ม</th>
+                    <th>ที่ตั้ง</th>
+                    <th>ละติจูด</th>
+                    <th>ลองจิจูด</th>
+                    <th>จัดการฟาร์ม</th>
+                </tr>
+            </thead>
+            <tbody id="farm-table-body">
+                <!-- ตารางแสดงสวน จาก user_id -->
+            </tbody>
+        </table>
+
 
 
     <script>
@@ -213,6 +229,7 @@
                     if (response.status === 201) {
                         alert(result.message);  // Show success message
                         farmForm.reset();  // Reset form fields after submission
+                        window.location.reload();
                     } else {
                         alert('Failed to save farm location. Please try again.');
                     }
@@ -223,8 +240,89 @@
             });
         }
 
+        let farmMarkers = []; // Array to store markers
 
-        // Initialize the submitFarmForm function when DOM is fully loaded
+        async function loadUserFarms() {
+            try {
+                const response = await axios.get('/api/user_farms');
+                if (response.status === 200) {
+                    const farms = response.data;
+                    const tableBody = document.getElementById('farm-table-body');
+
+                    // Clear existing rows and markers
+                    tableBody.innerHTML = '';
+                    farmMarkers.forEach(marker => map.removeLayer(marker));
+                    farmMarkers = [];
+
+                    // Populate table and map with farm data
+                    farms.forEach((farm, index) => {
+                        // Add row to table
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${farm.FarmName}</td>
+                            <td>${farm.location}</td>
+                            <td>${farm.latitude}</td>
+                            <td>${farm.longitude}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="goToMarker(${index})">ค้นหา</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteFarm(${farm.FarmID})">ลบ</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+
+                        // Add marker to map
+                        const marker = L.marker([farm.latitude, farm.longitude]).addTo(map)
+                            .bindPopup(`<b>${farm.FarmName}</b><br>${farm.location}`);
+                        farmMarkers.push(marker);
+                    });
+                } else {
+                    console.error('Failed to load farms');
+                }
+            } catch (error) {
+                console.error('Error loading user farms:', error);
+            }
+        }
+
+        // ปุ่มค้นหา ไปยังตำแหน่งฟาร์ม
+        function goToMarker(index) {
+            if (farmMarkers[index]) {
+                const marker = farmMarkers[index];
+                const { lat, lng } = marker.getLatLng();
+
+                map.setView([lat, lng], 17);
+
+                marker.openPopup();
+            } else {
+                console.error('Marker not found at index:', index);
+            }
+        }
+        // ลบฟาร์ม
+        async function deleteFarm(farmId) {
+            try {
+                const response = await axios.delete(`/api/farms/${farmId}`);
+                if (response.status === 200) {
+                    alert(response.data.message);
+                    loadUserFarms();  // รีเฟรชข้อมูลฟาร์ม
+                } else {
+                    alert('เกิดข้อผิดพลาด กรุณาลองใหม่.');
+                }
+            } catch (error) {
+                console.error('Error deleting farm:', error);
+                alert('เกิดข้อผิดพลาด.');
+            }
+        }
+
+
+
+        // Call this function when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            loadProvinces();
+            loadUserFarms(); // Load farms and show markers
+        });
+
+
+        // Initialize the submitFarmForm
         document.addEventListener('DOMContentLoaded', submitFarmForm);
 
         // Initialize
@@ -232,6 +330,7 @@
             initMap();
             loadProvinces();
         });
+
     </script>
 </body>
 </html>

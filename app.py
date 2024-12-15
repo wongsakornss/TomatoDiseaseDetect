@@ -257,6 +257,22 @@ def save_farm():
 
     return jsonify({'message': 'Farm location saved successfully!'}), 201
 
+# ดึง Tbale จาก user id มาแสดง
+@app.route('/api/user_farms', methods=['GET'])
+def get_user_farms():
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    farms = Farms.query.filter_by(OwnerID=user_id).all()
+    farm_list = [{
+        'FarmName': farm.FarmName,
+        'location': farm.Location,
+        'latitude': float(farm.Lat),
+        'longitude': float(farm.Lng)
+    } for farm in farms]
+
+    return jsonify(farm_list)
 
 
 # Route สำหรับแสดงหน้า map.html
@@ -279,6 +295,22 @@ def map_page():
         response = requests.post('http://localhost:5000/api/farms', json=farm_data)
         return render_template('map.html', message=response.json().get('message', ''))
     return render_template('map.html')
+
+# DELETE FARM
+@app.route('/api/farms/<int:farm_id>', methods=['DELETE'])
+def delete_farm(farm_id):
+    user_id = session.get('user_id')
+    print('\n FarmID',farm_id,'\nUser id: ', user_id)
+    if not user_id:
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    farm = Farms.query.filter_by(FarmID=farm_id, OwnerID=user_id).first()
+    if not farm:
+        return jsonify({'error': 'Farm not found or unauthorized access'}), 404
+
+    db.session.delete(farm)
+    db.session.commit()
+    return jsonify({'message': 'Farm deleted successfully!'})
 
 
 # บันทึกการใช้สารเคมี
