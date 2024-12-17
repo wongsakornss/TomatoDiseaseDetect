@@ -257,7 +257,7 @@ def save_farm():
 
     return jsonify({'message': 'Farm location saved successfully!'}), 201
 
-# ดึง Tbale จาก user id มาแสดง
+# ดึง Table จาก user id มาแสดง
 @app.route('/api/user_farms', methods=['GET'])
 def get_user_farms():
     user_id = session.get('user_id')
@@ -266,6 +266,7 @@ def get_user_farms():
 
     farms = Farms.query.filter_by(OwnerID=user_id).all()
     farm_list = [{
+        'FarmID': farm.FarmID,
         'FarmName': farm.FarmName,
         'location': farm.Location,
         'latitude': float(farm.Lat),

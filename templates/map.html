@@ -99,6 +99,7 @@
         <table class="table table-bordered">
             <thead>
                 <tr>
+                    <th>ID</th>
                     <th>ชื่อฟาร์ม</th>
                     <th>ที่ตั้ง</th>
                     <th>ละติจูด</th>
@@ -245,6 +246,7 @@
         async function loadUserFarms() {
             try {
                 const response = await axios.get('/api/user_farms');
+                console.log(response.data); // ดูโครงสร้างข้อมูล
                 if (response.status === 200) {
                     const farms = response.data;
                     const tableBody = document.getElementById('farm-table-body');
@@ -257,8 +259,10 @@
                     // Populate table and map with farm data
                     farms.forEach((farm, index) => {
                         // Add row to table
+                        console.log(farm.FarmID); // ตรวจสอบค่า FarmID
                         const row = document.createElement('tr');
                         row.innerHTML = `
+                            <td>${farm.FarmID}</td>
                             <td>${farm.FarmName}</td>
                             <td>${farm.location}</td>
                             <td>${farm.latitude}</td>
@@ -302,7 +306,7 @@
                 const response = await axios.delete(`/api/farms/${farmId}`);
                 if (response.status === 200) {
                     alert(response.data.message);
-                    loadUserFarms();  // รีเฟรชข้อมูลฟาร์ม
+                    loadUserFarms();  // Refresh farm data
                 } else {
                     alert('เกิดข้อผิดพลาด กรุณาลองใหม่.');
                 }
