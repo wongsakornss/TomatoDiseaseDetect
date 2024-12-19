@@ -37,6 +37,20 @@ class User(db.Model):
     
     def check_password(self,password):
         return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
+    
+# บัญชี Admin
+class Admin(db.Model):
+    __tablename__ = 'admin'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String, unique=True, nullable=False)
+    password = db.Column(db.String(100), nullable=False)
+
+    def __init__(self, username, password):
+        self.username = username
+        self.password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+    def check_password(self,password):
+        return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
 
 # จังหวัด อำเภอ ตำบล
 class Province(db.Model):
@@ -146,6 +160,10 @@ def application():
 def inject_user():
     return dict(user_id=session.get('user_id'), fname=session.get('user_fname'), lname=session.get('user_lname'))
 
+@app.context_processor
+def inject_admin():
+    return dict(admin_id=session.get('admin_id'), username=session.get('admin_username'))
+
 # หน้าหลัก
 @app.route('/')
 def home():
@@ -192,6 +210,30 @@ def login():
             flash('Invalid email or password')
 
     return render_template('login.html')
+
+# AdminLogin
+@app.route('/login_admin', methods=['GET', 'POST'])
+def login_admin():
+    if request.method == 'POST':
+        login_admin = request.form['login_admin']
+        password = request.form['password']
+
+       # ค้นหา Admin username
+        admin = Admin.query.filter((Admin .username == login_admin)).first()
+
+        if admin and bcrypt.checkpw(password.encode('utf-8'), admin.password.encode('utf-8')):  # ตรวจสอบรหัสผ่าน
+            session['admin_username'] = admin.username
+            flash('Login successful!', 'success')
+            print('Session :', session)
+            return redirect(url_for('home_admin'))  # Redirect ไปยังหน้า Home
+        else:
+            flash('Invalid username or password')
+
+    return render_template('login_admin.html')
+
+@app.route('/home_admin')
+def home_admin():
+    return render_template('home_admin.html')
 
 @app.route('/logout')
 def logout():

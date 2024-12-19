@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Leaf Disease Detection Web Application</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <a class="navbar-brand" href="#">Navbar</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <div class="navbar-nav">
+        <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
+      </div>
+    </div>
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fa fa-fw fa-user"></i> {{ username }}
+        </button>
+        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+            <a class="dropdown-item" href="/profile">Profile</a>
+            <a class="dropdown-item" href="/settings">Settings</a>
+            <a class="dropdown-item" href="/logout">Logout</a>
+        </div>
+    </div>
+  </nav>
+
+    <header>
+        <h1>เว็บแอปพลิเคชันสำหรับตรวจจับโรคบนใบมะเขือเทศ</h1>
+    </header>
+
+<div class="menu-container">
+    <a href="/predict">
+        <div class="menu-box">
+            <h3>ตรวจสอบโรค</h3>
+            <p>ตรวจสอบโรค</p>
+        </div>
+    </a>
+    <a href="/map">
+        <div class="menu-box">
+            <h3>สวนมะเขือเทศ</h3>
+            <p>ค้นหาสวนมะเขือเทศของเกษตรกรในระบบ</p>
+        </div>
+    </a>
+    <a href="/">
+        <div class="menu-box">
+            <h3>Not Available</h3>
+            <p>ฟังก์ชันยังไม่พร้อมใช้งาน</p>
+        </div>
+    </a>
+    <a href="/chem_record">
+        <div class="menu-box">
+            <h3>บันทึกการใช้สารเคมี</h3>
+            <p>บันทึกการใช้สารเคมี ประวัติการใช้สารเคมี</p>
+        </div>
+    </a>
+    <a href="/">
+        <div class="menu-box">
+            <h3>Not Available</h3>
+            <p>ฟังก์ชันยังไม่พร้อมใช้งาน</p>
+        </div>
+    </a>
+
+</div>
+</body>
+</html>
