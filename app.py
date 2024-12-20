@@ -83,6 +83,11 @@ class Farms(db.Model):
     __tablename__ = 'farms'
     FarmID = db.Column(db.Integer, primary_key=True)
     FarmName = db.Column(db.String(255), nullable=False)  # ชื่อฟาร์ม
+    village = db.Column(db.String(255), nullable=False)
+    home_no = db.Column(db.String(8), nullable=False)
+    moo = db.Column(db.String(4), nullable=False)
+    street = db.Column(db.String(255), nullable=True)
+    soi = db.Column(db.String(255), nullable=True)
     Location = db.Column(db.String(255), nullable=False)  # ที่ตั้ง
     Lat = db.Column(db.Numeric(10, 8), nullable=False)  # ละติจูด
     Lng = db.Column(db.Numeric(11, 8), nullable=False)  # ลองจิจูด
@@ -285,7 +290,12 @@ def save_farm():
 
     new_farm = Farms(
         FarmName=data['FarmName'],
-        Location=f"{province.name_in_thai}, {district.name_in_thai}, {subdistrict.name_in_thai}",
+        village=data['village'],
+        home_no=data['home_no'],
+        moo=data['moo'],
+        street=data['street'],
+        soi=data['soi'],
+        Location= f"{province.name_in_thai}, {district.name_in_thai}, {subdistrict.name_in_thai}",   
         Lat=data['latitude'],
         Lng=data['longitude'],
         OwnerID=OwnerID,
@@ -310,8 +320,13 @@ def get_user_farms():
     farm_list = [{
         'FarmID': farm.FarmID,
         'FarmName': farm.FarmName,
+        'village' : farm.village,
+        'home_no' : farm.home_no,
+        'moo' :     farm.moo,
+        'street' : farm.street,
+        'soi' :     farm.soi,
         'location': farm.Location,
-        'latitude': float(farm.Lat),
+        'latitude': float(farm.Lat), 
         'longitude': float(farm.Lng)
     } for farm in farms]
 
@@ -326,6 +341,10 @@ def map_page():
         OwnerID = session.get('user_id')
         farm_data = {
             'FarmName': data.get('FarmName'),
+            'village': data.get('village'),
+            'home_no' : data.get('home_no'),
+            'street' : data.get('street'),
+            'soi'   : data.get('soi'),
             'location' : f"{data.get('province_name')}, {data.get('district_name')}, {data.get('subdistrict_name')}",
             'latitude': data.get('latitude'),
             'longitude': data.get('longitude'),
