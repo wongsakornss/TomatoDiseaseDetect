@@ -37,6 +37,20 @@ class User(db.Model):
     
     def check_password(self,password):
         return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
+    
+# บัญชี Admin
+class Admin(db.Model):
+    __tablename__ = 'admin'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String, unique=True, nullable=False)
+    password = db.Column(db.String(100), nullable=False)
+
+    def __init__(self, username, password):
+        self.username = username
+        self.password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+    def check_password(self,password):
+        return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
 
 # บัญชี Admin
 class Admin(db.Model):
@@ -202,6 +216,10 @@ def application():
 @app.context_processor
 def inject_user():
     return dict(user_id=session.get('user_id'), fname=session.get('user_fname'), lname=session.get('user_lname'))
+
+@app.context_processor
+def inject_admin():
+    return dict(admin_id=session.get('admin_id'), username=session.get('admin_username'))
 
 # หน้าหลัก
 @app.route('/')
