@@ -7,3 +7,6 @@
 #ควรสร้าง requirements.txt ก่อนจะ push ทุกครั้ง
 - pip freeze > requirements.txt
 - pip install -r requirements.txt
+  
+#Query ข้อมูลโรคลง DB ใช้ไฟล์ diseasedata.py
+- py diseasedata.py
