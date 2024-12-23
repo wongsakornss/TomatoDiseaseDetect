@@ -80,18 +80,28 @@
             </div>
         </div>
       </nav>
-    <div class="container mt-5">
+      <div class="container mt-5">
         <div class="rounded-box">
-        <h2>ผลการทำนาย</h2>
-        <br>
-        <img src="{{ image_url }}" alt="Uploaded Image" style="max-width: 300px; max-height: 300px;">
-        <br>
-        <br>
-        <div class="alert alert-info" role="alert">
-            <strong>ผลการทำนาย:</strong> {{ prediction }}<br>  <!-- Prediction -->
-            <strong>ค่าความเชื่อมั่น: </strong> {{ confidence }}      <!-- Confidence rate -->
-        </div>
-        <a href="/predict" class="btn btn-secondary">Back to Upload</a>
+            <h2>ผลการทำนาย</h2>
+            <br>
+            <img src="{{ image_url }}" alt="Uploaded Image" style="max-width: 300px; max-height: 300px;">
+            <br>
+            <br>
+            <div class="alert alert-info" role="alert">
+                <strong>ผลการทำนาย:</strong> {{ prediction }}<br>  <!-- Prediction -->
+                <strong>ค่าความเชื่อมั่น: </strong> {{ confidence }}<br>      <!-- Confidence rate -->
+                {% if disease_description %}
+                    <strong>รายละเอียด:</strong> {{ disease_description }}<br> 
+                    <strong>อาการ:</strong> {{ disease_symptoms }}<br> 
+                    <strong>วิธีป้องกัน:</strong> {{ disease_prevention }}<br> 
+                    <strong>วิธีรักษา:</strong> {{ disease_treatment }}
+                {% else %}
+                    <div class="alert alert-warning" role="alert">
+                        <strong>ไม่พบข้อมูลในฐานข้อมูล</strong>
+                    </div>
+                {% endif %}
+            </div>  
+            <a href="/predict" class="btn btn-secondary">Back to Upload</a>
         </div>
     </div>
 </body>

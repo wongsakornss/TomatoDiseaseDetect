@@ -95,6 +95,16 @@ class Farms(db.Model):
     province_id = db.Column(db.Integer, db.ForeignKey('provinces.id'), nullable=False) #จังหวัด อำเภอ ตำบล
     district_id = db.Column(db.Integer, db.ForeignKey('districts.id'), nullable=False)
     subdistrict_id = db.Column(db.Integer, db.ForeignKey('subdistricts.id'), nullable=False)
+    
+class DiseaseInfo(db.Model):
+    __tablename__ = 'diseaseinfo'
+    diseaseID = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    symptoms = db.Column(db.Text, nullable=False)
+    prevention = db.Column(db.Text, nullable=False)
+    treatment = db.Column(db.Text, nullable=False)
+    image_url = db.Column(db.String(255), nullable=False)
 
 ############### APP ROUTES #########################
 
@@ -145,7 +155,7 @@ def result():
                         'ไรแดง (Spider Mites)',
                         'โรคใบจุดวงแหวน (Target Spot)',
                         'ไวรัสใบม้วนเหลือง (Tomato Yellow Leaf Curl Virus)',
-                        'ไวรัสโมเสค (Tomato Mosaic Virus)',
+                        'ไวรัสโมเสก (Tomato Mosaic Virus)',
                         'ใบมะเขือเทศของคุณไม่มีโรค (Healthy)',
                         'โรคราแป้ง (Powdery Mildew)'
                     ]
@@ -153,8 +163,36 @@ def result():
 
     print("Class index ", predicted_class)
     print(predicted_label)
+    
+    # Query disease information from the database
+    disease_info = DiseaseInfo.query.filter_by(name=predicted_label).first()
 
-    return render_template('result.html', prediction=predicted_label,confidence=f"{confidence:.2f}%", image_url=url_for('static', filename=f'uploads/{filename}'))
+    if disease_info:
+        # Pass disease information to the result page
+        return render_template(
+            'result.html',
+            prediction=predicted_label,
+            confidence=f"{confidence:.2f}%",
+            image_url=url_for('static', filename=f'uploads/{filename}'),
+            disease_description=disease_info.description,
+            disease_symptoms=disease_info.symptoms,
+            disease_prevention=disease_info.prevention,
+            disease_treatment=disease_info.treatment,
+            disease_image_url=disease_info.image_url
+        )
+    else:
+        # Handle the case where no disease information is found
+        return render_template(
+            'result.html',
+            prediction=predicted_label,
+            confidence=f"{confidence:.2f}%",
+            image_url=url_for('static', filename=f'uploads/{filename}'),
+            disease_description="ไม่พบข้อมูลในฐานข้อมูล",
+            disease_symptoms="-",
+            disease_prevention="-",
+            disease_treatment="-",
+            disease_image_url=None
+        )
 
 @app.route('/predict', methods=['GET'])
 def application():
@@ -410,16 +448,48 @@ def delete_farm(farm_id):
     db.session.commit()
     return jsonify({'message': 'Farm deleted successfully!'})
 
-# ส่งตัวอย่างดิน User
+# ADMIN ตรวจดิน 
 @app.route('/soil_analyze')
 def soil_admin():
     return render_template('soil_admin.html')
+
+# Map Admin
+@app.route('/api/map_admin/<int:farm_id>')
+def map_admin(farm_id):
+    return render_template('map_admin.html', farm_id=farm_id)
 
 
 # บันทึกการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])
 def chem_record():
     return render_template('chem_record.html')
+
+#โรคและแมลงศัตรูพืชสำคัญ
+@app.route("/diseasesinfo")
+def disease_list():
+    diseases = DiseaseInfo.query.all()
+    return render_template("diseasesinfo.html", diseases=diseases)
+
+# API สำหรับดึงข้อมูลโรค
+@app.route('/api/diseasesinfo/<int:diseaseID>', methods=['GET'])    
+def get_disease(diseaseID):
+    disease = DiseaseInfo.query.get(diseaseID)
+    if not disease:
+        return jsonify({"error": "Disease not found"}), 404
+    return jsonify({
+        "diseaseID": disease.diseaseID,    
+        "name": disease.name,
+        "description": disease.description,
+        "symptoms": disease.symptoms,
+        "prevention": disease.prevention,
+        "treatment": disease.treatment,
+        "image_url": disease.image_url
+    })
+    
+# ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ
+@app.route('/generalinfo')
+def generalinfo():
+    return render_template('generalinfo.html')
 
 if __name__ == "__main__":
     CORS(app)

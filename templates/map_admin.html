@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตวรจสอบสวนของเกษตรกร</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    
+
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 500px; width: 100%; margin-top: 20px; }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            }
+
+        nav {
+            margin-bottom: 20px;
+            }
+    </style>
+</head>
+<body>
+
+<body class="bg-gray-100">
+    <div class="flex flex-col lg:flex-row h-screen">
+        <!-- Sidebar -->
+        <div class="w-full lg:w-1/6 bg-white shadow-lg">
+            <div class="flex flex-col items-center py-8">
+                <img alt="User avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
+                <h2 class="text-lg font-semibold"> {{ username }}</h2>
+            </div>
+            <nav class="mt-3">
+                <ul>
+                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500">บันทึกการเก็บตัวอย่างดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">เข้าถึงประวัติการใช้สารเคมี</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกเหตุการณ์</li>
+                </ul>
+            </nav>
+        </div>
+
+            <div class="flex-1 flex flex-col">
+
+                <header class="bg-blue-600 text-white flex items-center justify-between px-6 py-4">
+                    <h1 class="text-xl font-semibold">Tomato Disease Detection System</h1>
+                </header>
+                <br>
+                
+                <main class="p-6">
+                    <h2 class="text-2xl font-semibold mb-6">สวนของเกษตรกร</h2>
+                    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                        <table class="min-w-full bg-white">
+                            <thead>
+                                <tr class="w-full bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal">
+                                    <th class="py-4 px-4">ชื่อเจ้าของฟาร์ม</th>
+                                    <th class="py-4 px-4">ชื่อฟาร์ม</th>
+                                    <th class="py-4 px-4">ที่อยู่ของฟาร์ม</th>
+                                    <th class="py-4 px-4">อีเมล์</th>
+                                    <th class="py-4 px-4">เบอร์โทรติดต่อ</th>
+                                    <th class="py-4 px-4"> ละติจูด,  ลองจิจูด</th>
+                                    <th class="py-4 px-4"></th> 
+                                </tr>
+                            </thead>
+                            <tbody id="farm-data-table-body" class="bg-green-100">
+                                    <!-- ตารางแสดงสวนของ user -->
+                            </tbody>
+                        </table>
+                        <div id="map"></div>   
+                    </div>
+                </main>
+            </div>
+        </div>
+
+
+    <script>
+
+        function initMap() {
+            map = L.map('map').setView([farm.lat, farm.lng], 14); // Default center: Bangkok
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+            }).addTo(map);
+        }
+
+        function navigateToMap(farmId) {
+            if (farmId) {
+                window.location.href = `/api/map_admin/${farmId}`; // Ensure the URL is correct
+            } else {
+                console.error('Farm ID is undefined');
+            }
+        }
+
+        async function fetchFarmData() {
+            try {
+                const response = await axios.get('/api/user_data');
+                const farmsData = response.data.farms_data;
+
+                let farmRows = '';
+                farmsData.forEach(user => {
+                    user.farms.forEach(farm => {
+                        farmRows += `
+                            <tr>
+                                <td class="py-4 px-4">${user.fname} ${user.lname}</td>
+                                <td class="py-4 px-4">${farm.FarmName}</td>
+                                <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
+                                <td class="py-4 px-4">${user.email}</td>
+                                <td class="py-4 px-4">${user.phone}</td>
+                                <td class="py-4 px-4">${farm.latitude}, ${farm.longitude}</td>
+                            </tr>
+                        `;
+                    });
+                });
+
+                document.getElementById('farm-data-table-body').innerHTML = farmRows;
+            } catch (error) {
+                console.error('Error fetching farm data:', error);
+            }
+        }
+
+        function navigateToMap(farmId) {
+            if (farmId) {
+                window.location.href = `/api/map_admin/${farmId}`; // ส่งไปยัง URL แผนที่ของฟาร์ม
+            } else {
+                console.error('Farm ID is undefined');
+            }
+        }
+
+        fetchFarmData();
+
+    </script>
+</body>
+</html>
