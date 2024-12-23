@@ -309,6 +309,42 @@ def save_farm():
 
     return jsonify({'message': 'Farm location saved successfully!'}), 201
 
+# API USER DATA for Admin
+@app.route('/api/user_data', methods=['GET'])
+def get_user_data():
+    # Retrieve all users from database
+    users = User.query.all()
+    user_list = [{
+        'id': user.id,
+        'fname': user.fname,
+        'lname': user.lname,
+        'email': user.email,
+        'phone': user.phone
+    } for user in users]
+
+    # Retrieve all farms for each user
+    farms_data = []
+    for user in users:
+        farms = Farms.query.filter_by(OwnerID=user.id).all()
+        farm_list = [{
+            'FarmID': farm.FarmID,
+            'FarmName': farm.FarmName,
+            'village': farm.village,
+            'home_no': farm.home_no,
+            'moo': farm.moo,
+            'street': farm.street,
+            'soi': farm.soi,
+            'location': farm.Location,
+            'latitude': float(farm.Lat),
+            'longitude': float(farm.Lng)
+        } for farm in farms]
+        farms_data.append({
+            'user_id': user.id,
+            'farms': farm_list
+        })
+
+    return jsonify({'users': user_list, 'farms_data': farms_data})
+
 # ดึง Table จาก user id มาแสดง
 @app.route('/api/user_farms', methods=['GET'])
 def get_user_farms():
@@ -373,6 +409,11 @@ def delete_farm(farm_id):
     db.session.delete(farm)
     db.session.commit()
     return jsonify({'message': 'Farm deleted successfully!'})
+
+# ส่งตัวอย่างดิน User
+@app.route('/soil_analyze')
+def soil_admin():
+    return render_template('soil_admin.html')
 
 
 # บันทึกการใช้สารเคมี

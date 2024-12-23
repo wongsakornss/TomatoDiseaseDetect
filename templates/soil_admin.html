@@ -1,0 +1,142 @@
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Disease Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="flex flex-col lg:flex-row h-screen">
+        <!-- Sidebar -->
+        <div class="w-full lg:w-1/5 bg-white shadow-lg">
+            <div class="flex flex-col items-center py-8">
+                <img alt="User avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
+                <h2 class="text-lg font-semibold">Smith Lopez</h2>
+            </div>
+            <nav class="mt-5">
+                <ul>
+                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500">บันทึกการเก็บตัวอย่างดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">เข้าถึงประวัติการใช้สารเคมี</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกเหตุการณ์</li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+
+            <header class="bg-blue-600 text-white flex items-center justify-between px-6 py-4">
+                <h1 class="text-xl font-semibold">Tomato Disease Detection System</h1>
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-bell"></i>
+                    <img alt="User avatar" class="rounded-full" height="40" src="https://placehold.co/40x40" width="40"/>
+                </div>
+            </header>
+            <br>
+            <div class="mb-4">
+                <input type="text" id="searchInput" placeholder="ค้นหาจากชื่อหรือชื่อสวน" class="py-4 px-10 text-left border rounded p-3 w-full" onkeyup="searchTable()">
+            </div>
+            
+            <main class="p-6">
+                <h2 class="text-2xl font-semibold mb-6">บันทึกการเก็บตัวอย่างดิน</h2>
+                <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                    <table class="min-w-full bg-white">
+                        <thead>
+                            <tr class="w-full bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal">
+                                <th class="py-4 px-4">ชื่อเจ้าของสวน</th>
+                                <th class="py-4 px-4">ที่อยู่ของสวน</th>
+                                <th class="py-4 px-4">สถานที่</th>
+                                <th class="py-4 px-4">อีเมล์</th>
+                                <th class="py-4 px-4">เบอร์โทรติดต่อ</th>
+                                <th class="py-4 px-4">วันที่</th>
+                                <th class="py-4 px-4"></th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody id="user-farm-table-body" class="bg-green-100">
+                                <!-- ตารางแสดงสวนของ user -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+<script>
+
+async function fetchData() {
+    try {
+        const response = await axios.get('/api/user_data');
+        if (response.status === 200) {
+            const users = response.data.users; // Access the users array
+            const farmsData = response.data.farms_data; // Access the farms data
+
+            const tableBody = document.getElementById('user-farm-table-body');
+            tableBody.innerHTML = ''; // Clear existing rows
+
+            users.forEach((user) => {
+                // Find farms for the current user
+                const userFarms = farmsData.find(farmData => farmData.user_id === user.id);
+                
+                if (userFarms && userFarms.farms.length > 0) {
+                    userFarms.farms.forEach((farm) => {
+                        // Add row to table for each farm of the user
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td class="py-4 px-4">${user.fname} ${user.lname}</td>
+                            <td class="py-4 px-4">${farm.FarmName}</td>
+                            <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
+                            <td class="py-4 px-4">${user.email}</td>
+                            <td class="py-4 px-4">${user.phone}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                } else {
+                    // If the user has no farms, still create a row with user info
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="py-4 px-4">${user.fname} ${user.lname}</td>
+                        <td class="py-4 px-4">N/A</td> <!-- No farm available -->
+                        <td class="py-4 px-4">N/A</td> <!-- No address available -->
+                        <td class="py-4 px-4">${user.email}</td>
+                        <td class="py-4 px-4">${user.phone}</td>
+                    `;
+                    tableBody.appendChild(row);
+                }
+            });
+        } else {
+            console.error('Failed to load user data');
+        }
+    } catch (error) {
+        console.error('Error fetching data:', error);
+    }
+}
+function searchTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const tableBody = document.getElementById('user-farm-table-body');
+            const rows = tableBody.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName('td');
+                let rowVisible = false;
+
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j]) {
+                        const cellValue = cells[j].textContent || cells[j].innerText;
+                        if (cellValue.toLowerCase().indexOf(filter) > -1) {
+                            rowVisible = true;
+                            break;
+                        }
+                    }
+                }
+                rows[i].style.display = rowVisible ? '' : 'none';
+            }
+        }
+
+        window.onload = fetchData;
+</script>
+</body>
+</html>
