@@ -73,6 +73,19 @@
         <select id="subdistrict" required>
             <option value="">-- เลือกตำบล --</option>
         </select>
+
+        <br>
+        <label for="village">ชื่อหมู่บ้าน</label>
+        <input type="text" id="village" name="village" required>
+        <label for="home_no">บ้านเลขที่</label>
+        <input type="text" id="home_no" name="home_no" required pattern="\d+" title="กรุณาระบุตัวเลขเท่านั้น">
+        <label for="moo">หมู่ที่</label>
+        <input type="text" id="moo" name="moo" required pattern="\d+" title="กรุณาระบุตัวเลขเท่านั้น">
+        <label for="street">ถนน</label>
+        <input type="text" id="street" name="street">
+        <label for="soi">ซอย</label>
+        <input type="text" id="soi" name="soi">        
+
         &emsp;
         <label for="latitude">Latitude:</label>
         <input type="text" id="latitude" name="latitude" readonly>
@@ -101,7 +114,7 @@
                 <tr>
                     <th>ID</th>
                     <th>ชื่อฟาร์ม</th>
-                    <th>ที่ตั้ง</th>
+                    <th>ที่ตั้ง (ชื่อหมู่บ้าน, หมู่ที่, บ้านเลขที่, ถนน, ซอย, จังหวัด, อำเภอ, ตำบล)</th>
                     <th>ละติจูด</th>
                     <th>ลองจิจูด</th>
                     <th>จัดการฟาร์ม</th>
@@ -205,12 +218,17 @@
                 e.preventDefault();  // Prevent default form submission behavior
                 const farmData = {
                     FarmName: document.getElementById('FarmName').value,
-                    location: document.getElementById('province').options[document.getElementById('province').selectedIndex].text + ', ' +
+                    village: document.getElementById('village').value,
+                    home_no: document.getElementById('home_no').value,
+                    moo: document.getElementById('moo').value,
+                    street: document.getElementById('street').value,
+                    soi: document.getElementById('soi').value,
+                    location: document.getElementById('subdistrict').options[document.getElementById('subdistrict').selectedIndex].text + ', ' +
                             document.getElementById('district').options[document.getElementById('district').selectedIndex].text + ', ' +
-                            document.getElementById('subdistrict').options[document.getElementById('subdistrict').selectedIndex].text,
+                            document.getElementById('province').options[document.getElementById('province').selectedIndex].text,
                     latitude: document.getElementById('latitude').value,
                     longitude: document.getElementById('longitude').value,
-                    OwnerID: document.querySelector('input[name="OwnerID"]').value,     //////// NULL
+                    OwnerID: document.querySelector('input[name="OwnerID"]').value,
                     province_id: document.getElementById('province').value, 
                     district_id: document.getElementById('district').value,
                     subdistrict_id: document.getElementById('subdistrict').value
@@ -264,7 +282,7 @@
                         row.innerHTML = `
                             <td>${farm.FarmID}</td>
                             <td>${farm.FarmName}</td>
-                            <td>${farm.location}</td>
+                            <td>${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
                             <td>${farm.latitude}</td>
                             <td>${farm.longitude}</td>
                             <td>
