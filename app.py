@@ -38,6 +38,20 @@ class User(db.Model):
     def check_password(self,password):
         return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
 
+# บัญชี Admin
+class Admin(db.Model):
+    __tablename__ = 'admin'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String, unique=True, nullable=False)
+    password = db.Column(db.String(100), nullable=False)
+
+    def __init__(self, username, password):
+        self.username = username
+        self.password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+    def check_password(self,password):
+        return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
+
 # จังหวัด อำเภอ ตำบล
 class Province(db.Model):
     __tablename__ = 'provinces'
@@ -69,6 +83,11 @@ class Farms(db.Model):
     __tablename__ = 'farms'
     FarmID = db.Column(db.Integer, primary_key=True)
     FarmName = db.Column(db.String(255), nullable=False)  # ชื่อฟาร์ม
+    village = db.Column(db.String(255), nullable=False)
+    home_no = db.Column(db.String(8), nullable=False)
+    moo = db.Column(db.String(4), nullable=False)
+    street = db.Column(db.String(255), nullable=True)
+    soi = db.Column(db.String(255), nullable=True)
     Location = db.Column(db.String(255), nullable=False)  # ที่ตั้ง
     Lat = db.Column(db.Numeric(10, 8), nullable=False)  # ละติจูด
     Lng = db.Column(db.Numeric(11, 8), nullable=False)  # ลองจิจูด
@@ -76,6 +95,16 @@ class Farms(db.Model):
     province_id = db.Column(db.Integer, db.ForeignKey('provinces.id'), nullable=False) #จังหวัด อำเภอ ตำบล
     district_id = db.Column(db.Integer, db.ForeignKey('districts.id'), nullable=False)
     subdistrict_id = db.Column(db.Integer, db.ForeignKey('subdistricts.id'), nullable=False)
+    
+class DiseaseInfo(db.Model):
+    __tablename__ = 'diseaseinfo'
+    diseaseID = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    symptoms = db.Column(db.Text, nullable=False)
+    prevention = db.Column(db.Text, nullable=False)
+    treatment = db.Column(db.Text, nullable=False)
+    image_url = db.Column(db.String(255), nullable=False)
 
 ############### APP ROUTES #########################
 
@@ -126,7 +155,7 @@ def result():
                         'ไรแดง (Spider Mites)',
                         'โรคใบจุดวงแหวน (Target Spot)',
                         'ไวรัสใบม้วนเหลือง (Tomato Yellow Leaf Curl Virus)',
-                        'ไวรัสโมเสค (Tomato Mosaic Virus)',
+                        'ไวรัสโมเสก (Tomato Mosaic Virus)',
                         'ใบมะเขือเทศของคุณไม่มีโรค (Healthy)',
                         'โรคราแป้ง (Powdery Mildew)'
                     ]
@@ -134,8 +163,36 @@ def result():
 
     print("Class index ", predicted_class)
     print(predicted_label)
+    
+    # Query disease information from the database
+    disease_info = DiseaseInfo.query.filter_by(name=predicted_label).first()
 
-    return render_template('result.html', prediction=predicted_label,confidence=f"{confidence:.2f}%", image_url=url_for('static', filename=f'uploads/{filename}'))
+    if disease_info:
+        # Pass disease information to the result page
+        return render_template(
+            'result.html',
+            prediction=predicted_label,
+            confidence=f"{confidence:.2f}%",
+            image_url=url_for('static', filename=f'uploads/{filename}'),
+            disease_description=disease_info.description,
+            disease_symptoms=disease_info.symptoms,
+            disease_prevention=disease_info.prevention,
+            disease_treatment=disease_info.treatment,
+            disease_image_url=disease_info.image_url
+        )
+    else:
+        # Handle the case where no disease information is found
+        return render_template(
+            'result.html',
+            prediction=predicted_label,
+            confidence=f"{confidence:.2f}%",
+            image_url=url_for('static', filename=f'uploads/{filename}'),
+            disease_description="ไม่พบข้อมูลในฐานข้อมูล",
+            disease_symptoms="-",
+            disease_prevention="-",
+            disease_treatment="-",
+            disease_image_url=None
+        )
 
 @app.route('/predict', methods=['GET'])
 def application():
@@ -193,6 +250,30 @@ def login():
 
     return render_template('login.html')
 
+# AdminLogin
+@app.route('/login_admin', methods=['GET', 'POST'])
+def login_admin():
+    if request.method == 'POST':
+        login_admin = request.form['login_admin']
+        password = request.form['password']
+
+       # ค้นหา Admin username
+        admin = Admin.query.filter((Admin .username == login_admin)).first()
+
+        if admin and bcrypt.checkpw(password.encode('utf-8'), admin.password.encode('utf-8')):  # ตรวจสอบรหัสผ่าน
+            session['admin_username'] = admin.username
+            flash('Login successful!', 'success')
+            print('Session :', session)
+            return redirect(url_for('home_admin'))  # Redirect ไปยังหน้า Home
+        else:
+            flash('Invalid username or password')
+
+    return render_template('login_admin.html')
+
+@app.route('/home_admin')
+def home_admin():
+    return render_template('home_admin.html')
+
 @app.route('/logout')
 def logout():
     session.clear()  # Clear the session
@@ -243,7 +324,12 @@ def save_farm():
 
     new_farm = Farms(
         FarmName=data['FarmName'],
-        Location=f"{province.name_in_thai}, {district.name_in_thai}, {subdistrict.name_in_thai}",
+        village=data['village'],
+        home_no=data['home_no'],
+        moo=data['moo'],
+        street=data['street'],
+        soi=data['soi'],
+        Location= f"{province.name_in_thai}, {district.name_in_thai}, {subdistrict.name_in_thai}",   
         Lat=data['latitude'],
         Lng=data['longitude'],
         OwnerID=OwnerID,
@@ -268,8 +354,13 @@ def get_user_farms():
     farm_list = [{
         'FarmID': farm.FarmID,
         'FarmName': farm.FarmName,
+        'village' : farm.village,
+        'home_no' : farm.home_no,
+        'moo' :     farm.moo,
+        'street' : farm.street,
+        'soi' :     farm.soi,
         'location': farm.Location,
-        'latitude': float(farm.Lat),
+        'latitude': float(farm.Lat), 
         'longitude': float(farm.Lng)
     } for farm in farms]
 
@@ -284,6 +375,10 @@ def map_page():
         OwnerID = session.get('user_id')
         farm_data = {
             'FarmName': data.get('FarmName'),
+            'village': data.get('village'),
+            'home_no' : data.get('home_no'),
+            'street' : data.get('street'),
+            'soi'   : data.get('soi'),
             'location' : f"{data.get('province_name')}, {data.get('district_name')}, {data.get('subdistrict_name')}",
             'latitude': data.get('latitude'),
             'longitude': data.get('longitude'),
@@ -318,6 +413,33 @@ def delete_farm(farm_id):
 @app.route('/chem_record',methods=['GET','POST'])
 def chem_record():
     return render_template('chem_record.html')
+
+#โรคและแมลงศัตรูพืชสำคัญ
+@app.route("/diseasesinfo")
+def disease_list():
+    diseases = DiseaseInfo.query.all()
+    return render_template("diseasesinfo.html", diseases=diseases)
+
+# API สำหรับดึงข้อมูลโรค
+@app.route('/api/diseasesinfo/<int:diseaseID>', methods=['GET'])    
+def get_disease(diseaseID):
+    disease = DiseaseInfo.query.get(diseaseID)
+    if not disease:
+        return jsonify({"error": "Disease not found"}), 404
+    return jsonify({
+        "diseaseID": disease.diseaseID,    
+        "name": disease.name,
+        "description": disease.description,
+        "symptoms": disease.symptoms,
+        "prevention": disease.prevention,
+        "treatment": disease.treatment,
+        "image_url": disease.image_url
+    })
+    
+# ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ
+@app.route('/generalinfo')
+def generalinfo():
+    return render_template('generalinfo.html')
 
 if __name__ == "__main__":
     CORS(app)
