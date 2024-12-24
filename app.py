@@ -456,7 +456,7 @@ def soil_admin():
 # Map Admin
 @app.route('/api/map_admin/<int:farm_id>')
 def map_admin(farm_id):
-    return render_template('map_admin.html', farm_id=farm_id)
+    return render_template('map_admin.html', farm=farm_id)
 
 
 # บันทึกการใช้สารเคมี
