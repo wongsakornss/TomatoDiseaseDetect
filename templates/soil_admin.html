@@ -64,7 +64,7 @@
 
 async function fetchData() {
     try {
-        const response = await axios.get('/api/user_data');
+        const response = await axios.get('/api/user_data_soil');
         if (response.status === 200) {
             const users = response.data.users; // Access the users array
             const farmsData = response.data.farms_data; // Access the farms data

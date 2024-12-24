@@ -88,7 +88,7 @@
     
         async function fetchFarmData() {
             try {
-                const response = await axios.get('/api/user_data');
+                const response = await axios.get('/api/user_data_map');
                 const farmsData = response.data.farms_data;
     
                 let farmRows = '';
