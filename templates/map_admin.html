@@ -67,29 +67,36 @@
                             <!-- ตารางแสดงสวนของ user -->
                         </tbody>
                     </table>
-                    <div id="map"></div>   
+                    <div class="bg-white shadow-md rounded-lg overflow-hidden mt-6">
+                        <h3 class="text-lg font-bold text-gray-800 px-6 py-4 border-b">แผนที่สวนของเกษตรกร</h3>
+                        <div id="map" class="rounded-b-lg"></div>
+                    </div>   
                 </div>
             </main>
         </div>
     </div>
 
     <script>
-        
+        let map;
+    
         function initMap() {
-            map = L.map('map').setView([13.736717, 100.523186], 8); // Default center: Bangkok
+            map = L.map('map').setView([13.736717, 100.523186], 6); // Default center: Bangkok
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
             }).addTo(map);
         }
-
+    
         async function fetchFarmData() {
             try {
                 const response = await axios.get('/api/user_data');
                 const farmsData = response.data.farms_data;
-
+    
                 let farmRows = '';
                 farmsData.forEach(user => {
                     user.farms.forEach(farm => {
+                        const { latitude, longitude } = farm;
+    
+                        // Add rows to the table
                         farmRows += `
                             <tr>
                                 <td class="py-4 px-4">${user.fname} ${user.lname}</td>
@@ -97,23 +104,28 @@
                                 <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
                                 <td class="py-4 px-4">${user.email}</td>
                                 <td class="py-4 px-4">${user.phone}</td>
-                                <td class="py-4 px-4">${farm.latitude}, ${farm.longitude}</td>
+                                <td class="py-4 px-4">${latitude}, ${longitude}</td>
                             </tr>
                         `;
-                        // Initialize the map with the first farm's coordinates
-                        if (farmRows.length === 0) {
-                            initMap(farm.latitude, farm.longitude);
+    
+                        // Add a marker to the map for each farm
+                        if (latitude && longitude) {
+                            L.marker([latitude, longitude])
+                                .addTo(map)
+                                .bindPopup(`<strong>${farm.FarmName}</strong><br>${farm.village} ${farm.home_no}`);
                         }
                     });
                 });
-
+    
                 document.getElementById('farm-data-table-body').innerHTML = farmRows;
             } catch (error) {
                 console.error('Error fetching farm data:', error);
             }
         }
+    
         initMap();
         fetchFarmData();
     </script>
+    
 </body>
 </html>
