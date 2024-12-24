@@ -377,7 +377,11 @@ def get_user_data():
             'longitude': float(farm.Lng)
         } for farm in farms]
         farms_data.append({
-            'user_id': user.id,
+            'id': user.id,
+            'fname': user.fname,
+            'lname': user.lname,
+            'email': user.email,
+            'phone': user.phone,
             'farms': farm_list
         })
 
@@ -456,7 +460,9 @@ def soil_admin():
 # Map Admin
 @app.route('/api/map_admin/<int:farm_id>')
 def map_admin(farm_id):
-    return render_template('map_admin.html', farm=farm_id)
+    farm = Farms.query.get(farm_id)
+    user = User.query.get(farm.OwnerID)
+    return render_template('map_admin.html', farm=farm_id, user=user)
 
 
 # บันทึกการใช้สารเคมี
