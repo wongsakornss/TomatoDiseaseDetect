@@ -536,6 +536,11 @@ def generalinfo():
 def tomatochar():
     return render_template('tomatochar.html')
 
+# วิะีการเพาะปลูกมะเขือเทศ
+@app.route('/howtogrow')
+def howtogrow():
+    return render_template('howtogrow.html')
+
 if __name__ == "__main__":
     CORS(app)
     app.run(debug=True)
