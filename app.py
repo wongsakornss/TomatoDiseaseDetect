@@ -531,6 +531,11 @@ def get_disease(diseaseID):
 def generalinfo():
     return render_template('generalinfo.html')
 
+# ลักษณะของมะเขือเทศ
+@app.route('/tomatochar')
+def tomatochar():
+    return render_template('tomatochar.html')
+
 if __name__ == "__main__":
     CORS(app)
     app.run(debug=True)
