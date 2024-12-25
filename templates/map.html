@@ -27,12 +27,27 @@
         nav {
             margin-bottom: 20px;
             }
+
+        .submit-btn {
+            background-color: #007bff;
+            color: #fff;
+            padding: 0.35rem 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .submit-btn:hover {
+            background-color: #0056b3;
+        }
     </style>
 </head>
 <body>
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="#">Navbar</a>
+        <a class="navbar-brand" href="/">Navbar</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -53,59 +68,72 @@
         </div>
       </nav>
 
-    <h5>เลือกตำแหน่งบนแผนที่</h5>
+      <h4>ปักหมุดตำแหน่งสวนของท่านลงบนแผนที่</h4>
+      <br>
+      <form id="farm-form" class="form-container">
+          <div class="form-group">
+              <label for="FarmName">ชื่อฟาร์ม:</label>
+              <input type="text" id="FarmName" name="FarmName" required>
+          </div>
+      
+          <div class="form-group">
+              <label for="province">จังหวัด:</label>
+              <select id="province" onchange="loadDistricts()" required>
+                  <option value="">-- เลือกจังหวัด --</option>
+              </select>
 
-    <form id="farm-form">
-        <label for="FarmName">ชื่อฟาร์ม:</label>
-        <input type="text" id="FarmName" name="FarmName" required>
-        &ensp;
-        <label for="province">จังหวัด:</label>
-        <select id="province" onchange="loadDistricts()" required>
-            <option value="">-- เลือกจังหวัด --</option>
-        </select>
+              <label for="district">อำเภอ:</label>
+              <select id="district" onchange="loadSubdistricts()" required>
+                  <option value="">-- เลือกอำเภอ --</option>
+              </select>
 
-        <label for="district">อำเภอ:</label>
-        <select id="district" onchange="loadSubdistricts()" required>
-            <option value="">-- เลือกอำเภอ --</option>
-        </select>
-
-        <label for="subdistrict">ตำบล:</label>
-        <select id="subdistrict" required>
-            <option value="">-- เลือกตำบล --</option>
-        </select>
-
-        <br>
-        <label for="village">ชื่อหมู่บ้าน</label>
-        <input type="text" id="village" name="village" required>
-        <label for="home_no">บ้านเลขที่</label>
-        <input type="text" id="home_no" name="home_no" required pattern="\d+" title="กรุณาระบุตัวเลขเท่านั้น">
-        <label for="moo">หมู่ที่</label>
-        <input type="text" id="moo" name="moo" required pattern="\d+" title="กรุณาระบุตัวเลขเท่านั้น">
-        <label for="street">ถนน</label>
-        <input type="text" id="street" name="street">
-        <label for="soi">ซอย</label>
-        <input type="text" id="soi" name="soi">        
-
-        &emsp;
-        <label for="latitude">Latitude:</label>
-        <input type="text" id="latitude" name="latitude" readonly>
-
-        <label for="longitude">Longitude:</label>
-        <input type="text" id="longitude" name="longitude" readonly>
-
-        <input type="hidden" id="province_name" name="province_name">
-        <input type="hidden" id="district_name" name="district_name">
-        <input type="hidden" id="subdistrict_name" name="subdistrict_name">
-        
-        {% if session.get('user_id') %}
-            <input type="hidden" name="OwnerID" value="{{ session.get('user_id') }}">
-        {% else %}
-            <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชันนี้.</p>
-        {% endif %} 
-
-
-        <button type="submit">บันทึก</button>
-    </form>
+              <label for="subdistrict">ตำบล:</label>
+              <select id="subdistrict" required>
+                  <option value="">-- เลือกตำบล --</option>
+              </select>
+          </div>
+      
+          <div class="form-group ">
+              <label for="village">ชื่อหมู่บ้าน:</label>
+              <input type="text" id="village" name="village" required>
+            &emsp;
+              <label for="home_no">บ้านเลขที่:</label>
+              <input type="text" id="home_no" name="home_no" required pattern="\d+" title="กรุณาระบุตัวเลขเท่านั้น">
+            &emsp;
+              <label for="moo">หมู่ที่:</label>
+              <input type="text" id="moo" name="moo" required pattern="\d+" title="กรุณาระบุตัวเลขเท่านั้น">
+            &emsp;
+              <label for="street">ถนน:</label>
+              <input type="text" id="street" name="street">
+            &emsp;
+              <label for="soi">ซอย:</label>
+              <input type="text" id="soi" name="soi">
+          </div>
+      
+          <h5 class="text-sm font-semibold">## ตรวจสอบพิกัดของสวน ##</h5>
+          <div class="form-group">
+              <label for="latitude">Latitude:</label>
+              <input type="text" id="latitude" name="latitude" readonly>
+              &emsp;
+              <label for="longitude">Longitude:</label>
+              <input type="text" id="longitude" name="longitude" readonly>
+            &emsp;
+              <button type="submit" class="submit-btn">บันทึก</button>
+          </div>
+      
+          <input type="hidden" id="province_name" name="province_name">
+          <input type="hidden" id="district_name" name="district_name">
+          <input type="hidden" id="subdistrict_name" name="subdistrict_name">
+      
+          {% if session.get('user_id') %}
+              <input type="hidden" name="OwnerID" value="{{ session.get('user_id') }}">
+          {% else %}
+              <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชันนี้.</p>
+          {% endif %} 
+      
+          
+      </form>
+      
 
     <div id="map"></div>
         <br>
