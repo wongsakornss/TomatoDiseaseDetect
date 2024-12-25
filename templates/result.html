@@ -5,24 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prediction Result</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
     <style>
         body {
-            color: #fff; /* สีข้อความ */
+            background-color: #f8f9fa; 
+            color: #333; 
             font-family: Arial, sans-serif;
         }
 
         .rounded-box {
-            background-color: #D3F1DF; /* สีของกล่อง */
-            border-radius: 15px; /* มุมมน */
-            padding: 20px;
-            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* เงา */
-            color: #333; /* สีข้อความในกล่อง */
+            background-color: #ffffff; 
+            border-radius: 15px; 
+            padding: 30px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); 
+            margin-top: 20px; 
         }
 
         h2 {
             text-align: center;
             margin-bottom: 20px;
+            color: #5A6C57;
         }
 
         #imagePreview {
@@ -35,12 +36,17 @@
         }
 
         button {
-            background-color: #5A6C57;
+            background-color: #5A6C57; 
             border: none;
+            color: white; 
         }
 
         button:hover {
-            background-color: #4d5b49;
+            background-color: #4d5b49; 
+        }
+
+        .alert {
+            margin-top: 20px; 
         }
     </style>
     <script>
@@ -62,14 +68,14 @@
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <a class="navbar-brand" href="#">Navbar</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
+            <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-          <div class="navbar-nav">
-            <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
-          </div>
+            <div class="navbar-nav">
+                <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
+            </div>
         </div>
-        <div class="dropdown">
+        <div class="dropdown ml-auto">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
             </button>
@@ -79,15 +85,12 @@
                 <a class="dropdown-item" href="/logout">Logout</a>
             </div>
         </div>
-      </nav>
-      <div class="container mt-5">
+    </nav>
+    <div class="container mt-5">
         <div class="rounded-box">
             <h2>ผลการทำนาย</h2>
-            <br>
-            <img src="{{ image_url }}" alt="Uploaded Image" style="max-width: 300px; max-height: 300px;">
-            <br>
-            <br>
-            <div class="alert alert-info" role="alert">
+            <img src="{{ image_url }}" alt="Uploaded Image" style="max-width: 300px; max-height: 300px; display: block; margin: 0 auto;">
+            <div class="alert alert-info mt-4" role="alert">
                 <strong>ผลการทำนาย:</strong> {{ prediction }}<br>  <!-- Prediction -->
                 <strong>ค่าความเชื่อมั่น: </strong> {{ confidence }}<br>      <!-- Confidence rate -->
                 {% if disease_description %}
@@ -101,7 +104,7 @@
                     </div>
                 {% endif %}
             </div>  
-            <a href="/predict" class="btn btn-secondary">Back to Upload</a>
+            <a href="/predict" class="btn btn-secondary btn-block">Back to Upload</a>
         </div>
     </div>
 </body>

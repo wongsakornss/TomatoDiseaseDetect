@@ -487,7 +487,7 @@ def delete_farm(farm_id):
     return jsonify({'message': 'Farm deleted successfully!'})
 
 # ADMIN ตรวจดิน 
-@app.route('/soil_analyze')
+@app.route('/soil_admin')
 def soil_admin():
     return render_template('soil_admin.html')
 

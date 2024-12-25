@@ -23,6 +23,10 @@
                     <li class="px-6 py-4 hover:bg-gray-200">บันทึกเหตุการณ์</li>
                 </ul>
             </nav>
+            <br style = "line-height:10;">
+            <nav class="mt3">
+                <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToHome()">ย้อนกลับ</li></ul>
+            </nav>
         </div>
 
         <div class="flex-1 flex flex-col">
@@ -138,6 +142,10 @@ function searchTable() {
                 }
                 rows[i].style.display = rowVisible ? '' : 'none';
             }
+        }
+
+        function navigateToHome() {
+            window.location.href = `/home_admin`;
         }
 
         function navigateToMap(farmId) {
