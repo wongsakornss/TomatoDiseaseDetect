@@ -42,7 +42,7 @@
             </nav>
             <br style = "line-height:10;">
             <nav class="mt3">
-                <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToHome()">ย้อนกลับ</li></ul>
+                <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ย้อนกลับ</li></ul>
             </nav>
         </div>
 
@@ -125,10 +125,6 @@
             } catch (error) {
                 console.error('Error fetching farm data:', error);
             }
-        }
-
-        function navigateToHome() {
-            window.location.href = `/home_admin`;
         }
 
         function navigateToSoil() {
