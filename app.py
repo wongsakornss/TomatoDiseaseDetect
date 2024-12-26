@@ -4,7 +4,6 @@ import tensorflow as tf
 from PIL import Image
 from flask import Flask, render_template, request, url_for, redirect,session, jsonify, flash
 from flask_cors import CORS
-
 from flask_sqlalchemy import SQLAlchemy
 import bcrypt
 import requests
@@ -210,7 +209,9 @@ def inject_admin():
 # หน้าหลัก
 @app.route('/')
 def home():
-    return render_template('home.html')
+        logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+        return render_template("home.html", logged_in=logged_in)
+
 
 # หน้าสมัครสมาชิก
 @app.route('/register', methods=['GET', 'POST'])
@@ -246,6 +247,7 @@ def login():
             session['user_id'] = user.id  # เก็บ ID ของผู้ใช้ใน session
             session['user_fname'] = user.fname  # เก็บชื่อของผู้ใช้ใน session
             session['user_lname'] = user.lname  # เก็บนามสกุลของผู้ใช้ใน session
+            session["logged_in"] = True
             flash('Login successful!', 'success')  # แสดงข้อความ login สำเร็จ
             print('Session :', session)
             return redirect(url_for('home'))  # Redirect ไปยังหน้า Home
@@ -448,6 +450,10 @@ def get_user_farms():
 # Route สำหรับแสดงหน้า map.html
 @app.route('/map', methods=['GET', 'POST'])
 def map_page():
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    # ตรวจสอบว่าผู้ใช้ล็อกอินแล้วหรือยัง
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))  # หากยังไม่ได้ล็อกอิน ให้เปลี่ยนไปหน้าล็อกอิน
     if request.method == 'POST':
         data = request.form
         OwnerID = session.get('user_id')
@@ -468,7 +474,7 @@ def map_page():
         # Call API to save farm data
         response = requests.post('http://localhost:5000/api/farms', json=farm_data)
         return render_template('map.html', message=response.json().get('message', ''))
-    return render_template('map.html')
+    return render_template('map.html',logged_in=logged_in)
 
 # DELETE FARM
 @app.route('/api/farms/<int:farm_id>', methods=['DELETE'])
@@ -502,6 +508,9 @@ def map_admin(farm_id):
 # บันทึกการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])
 def chem_record():
+    # ตรวจสอบว่าผู้ใช้ล็อกอินแล้วหรือยัง
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))  # หากยังไม่ได้ล็อกอิน ให้เปลี่ยนไปหน้าล็อกอิน
     return render_template('chem_record.html')
 
 #โรคและแมลงศัตรูพืชสำคัญ

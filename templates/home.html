@@ -20,7 +20,33 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
       <div class="navbar-nav">
-        <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
+        <ul class="navbar-nav mr-auto">
+            <li class="nav-item active">
+                <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/predict">ตรวจสอบโรค</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/chem_record">บันทึกการใช้สารเคมี</a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  ข้อมูลทั่วไป
+                </a>
+                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <a class="dropdown-item" href="/howtogrow">วิธีการเพาะปลูก</a>
+                  <div class="dropdown-divider"></div>
+                  <a class="dropdown-item" href="/tomatochar">ลักษณะของมะเขือเทศ</a>
+                  <div class="dropdown-divider"></div>
+                  <a class="dropdown-item" href="/diseasesinfo">โรคและแมลงศัตรู</a>
+                  <div class="dropdown-divider"></div>
+                </div>
+              </li>
+        </ul>
       </div>
     </div>
     <div class="dropdown">
@@ -28,9 +54,12 @@
             <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
         </button>
         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-            <a class="dropdown-item" href="/profile">Profile</a>
-            <a class="dropdown-item" href="/settings">Settings</a>
-            <a class="dropdown-item" href="/logout">Logout</a>
+            {% if logged_in %}
+                <a class="dropdown-item" href="/profile">Profile</a>
+                <a class="dropdown-item" href="/logout">Logout</a>
+            {% else %}
+                <a class="dropdown-item" href="/login">Login</a>
+            {% endif %}
         </div>
     </div>
   </nav>
@@ -50,9 +79,16 @@
         <a href="/map">
             <div class="menu-box">
                 <h3>ปักหมุดแผนที่</h3>
-                <p>ปักหมุดสวนของท่านลงบนแผนที่ เพื่อใช้งานฟังก์ชั่นอื่น</p>
+                <p>ปักหมุดสวนของท่านลงบนแผนที่ เพื่อใช้งานฟังก์ชันอื่น</p>
             </div>
         </a>
+        {% else %}
+            <div class="menu-box disabled">
+                <h3>ปักหมุดแผนที่</h3>
+                <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
+            </div>
+        {% endif %}
+        {% if logged_in %}
         <a href="/chem_record">
             <div class="menu-box">
                 <h3>บันทึกการใช้สารเคมี</h3>
@@ -61,12 +97,8 @@
         </a>
         {% else %}
         <div class="menu-box disabled">
-            <h3>ปักหมุดแผนที่</h3>
-            <p>กรุณาเข้าสู่ระบบเพื่อใช้งานฟังก์ชันนี้</p>
-        </div>
-        <div class="menu-box disabled">
             <h3>บันทึกการใช้สารเคมี</h3>
-            <p>กรุณาเข้าสู่ระบบเพื่อใช้งานฟังก์ชันนี้</p>
+            <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
         {% endif %}
         <a href="/generalinfo">
@@ -75,14 +107,7 @@
                 <p>ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ</p>
             </div>
         </a>
-        <a href="/">
-            <div class="menu-box">
-                <h3>เกี่ยวกับมะเขือเทศ</h3>
-                <p>สามารถตรวจสอบข้อมูลต่างๆเกี่ยวกับมะเขือเทศได้ที่นี่</p>
-            </div>
-        </a>
-    </div>    
-    </a>
+    </div>   
 
 </div>
 </body>
