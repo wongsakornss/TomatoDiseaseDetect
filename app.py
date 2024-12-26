@@ -504,6 +504,11 @@ def map_admin(farm_id):
     user = User.query.get(farm.OwnerID)
     return render_template('map_admin.html', farm=farm_id, user=user)
 
+# Admin ส่งคำขอลงพื้นที่เก็บตัวอย่างดิน
+@app.route('/collect_soil_admin')
+def soil_sample_request():
+    return render_template('collect_soil_admin.html')
+
 
 # บันทึกการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])

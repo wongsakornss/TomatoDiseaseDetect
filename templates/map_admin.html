@@ -36,8 +36,8 @@
                 <ul>
                     <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ค้นหาสวนของเกษตรกร</li>
                     <li class="px-6 py-4 hover:bg-gray-200">เข้าถึงประวัติการใช้สารเคมี</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
                     <li class="px-6 py-4 hover:bg-gray-200">บันทึกผลการวิเคราะห์ดิน</li>
-                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกการเก็บตัวอย่างดิน</li>
                 </ul>
             </nav>
             <br style = "line-height:10;">
@@ -129,6 +129,10 @@
 
         function navigateToSoil() {
             window.location.href = `/soil_admin`;
+        }
+
+        function navigateToCollectSoil() {
+            window.location.href = '/collect_soil_admin'
         }
     
         initMap();
