@@ -125,6 +125,7 @@ def allowed_file(filename):
 
 @app.route('/result', methods=['POST'])
 def result():
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     # Get uploaded file
     upload_file = request.files['image_name']
     filename = secure_filename(upload_file.filename)
@@ -177,7 +178,8 @@ def result():
             disease_symptoms=disease_info.symptoms,
             disease_prevention=disease_info.prevention,
             disease_treatment=disease_info.treatment,
-            disease_image_url=disease_info.image_url
+            disease_image_url=disease_info.image_url,
+            logged_in=logged_in
         )
     else:
         # Handle the case where no disease information is found
@@ -190,12 +192,14 @@ def result():
             disease_symptoms="-",
             disease_prevention="-",
             disease_treatment="-",
-            disease_image_url=None
+            disease_image_url=None,
+            logged_in=logged_in
         )
 
 @app.route('/predict', methods=['GET'])
 def application():
-    return render_template('predict.html')
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    return render_template('predict.html', logged_in=logged_in)
 
 # Context processor ให้ fname และ lname สามารถเข้าถึงได้ในทุก template
 @app.context_processor
@@ -508,16 +512,17 @@ def map_admin(farm_id):
 # บันทึกการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])
 def chem_record():
-    # ตรวจสอบว่าผู้ใช้ล็อกอินแล้วหรือยัง
-    if not session.get("logged_in"):
-        return redirect(url_for("login"))  # หากยังไม่ได้ล็อกอิน ให้เปลี่ยนไปหน้าล็อกอิน
-    return render_template('chem_record.html')
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    return render_template('chem_record.html',logged_in=logged_in)
 
 #โรคและแมลงศัตรูพืชสำคัญ
 @app.route("/diseasesinfo")
 def disease_list():
     diseases = DiseaseInfo.query.all()
-    return render_template("diseasesinfo.html", diseases=diseases)
+    # กรองโรคที่ไม่ต้องการแสดง เช่น diseaseID = 1 และ diseaseID = 3
+    excluded_ids = [13]
+    diseases_to_show = [disease for disease in diseases if disease.diseaseID not in excluded_ids]
+    return render_template("diseasesinfo.html", diseases=diseases_to_show)
 
 # API สำหรับดึงข้อมูลโรค
 @app.route('/api/diseasesinfo/<int:diseaseID>', methods=['GET'])    
