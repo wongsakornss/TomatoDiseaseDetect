@@ -274,15 +274,11 @@ def login_admin():
             session['admin_username'] = admin.username
             flash('Login successful!', 'success')
             print('Session :', session)
-            return redirect(url_for('home_admin'))  # Redirect ไปยังหน้า Home
+            return redirect(url_for('soil_admin'))  # Redirect ไปยังหน้า Home
         else:
             flash('Invalid username or password')
 
     return render_template('login_admin.html')
-
-@app.route('/home_admin')
-def home_admin():
-    return render_template('home_admin.html')
 
 @app.route('/logout')
 def logout():
