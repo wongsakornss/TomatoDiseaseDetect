@@ -22,49 +22,49 @@
             width: 200px;
             min-height: 250px;
             margin: 10px;
-            border: 1px solid #ddd;```html
-<!-- Add a loading animation to the popup -->
-<div class="popup" id="popup">
-    <h2 id="popup-title"></h2>
-    <img id="popup-image" alt="Disease">
-    <p><strong>สาเหตุ:</strong> <span id="popup-description"></span></p>
-    <p><strong>อาการ:</strong> <span id="popup-symptoms"></span></p>
-    <p><strong>วิธีป้องกัน:</strong> <span id="popup-prevention"></span></p>
-    <p><strong>วิธีรักษา:</strong> <span id="popup-treatment"></span></p>
-    <div class="loading" id="loading" style="display: none;">
-        <div class="spinner-border text-primary" role="status">
-            <span class="sr-only">Loading...</span>
-        </div>
-    </div>
-</div>
-
-<!-- Modify the openPopup function to show the loading animation -->
-<script>
-    function openPopup(diseaseId) {
-        document.getElementById('loading').style.display = 'block';
-        fetch(`/api/diseasesinfo/${diseaseId}`)
-            .then(response => response.json())
-            .then(data => {
-                // อัปเดตข้อมูลใน Popup
-                document.getElementById('popup-title').innerText = data.name;
-                document.getElementById('popup-image').src = data.image_url;
-                document.getElementById('popup-description').innerText = data.description;
-                document.getElementById('popup-symptoms').innerText = data.symptoms;
-                document.getElementById('popup-prevention').innerText = data.prevention;
-                document.getElementById('popup-treatment').innerText = data.treatment;
-
-                // แสดง Popup
-                document.getElementById('popup').style.display = 'block';
-                document.getElementById('overlay').style.display = 'block';
-                document.getElementById('loading').style.display = 'none';
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                document.getElementById('loading').style.display = 'none';
-            });
-    }
-</script>
-```     }
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            cursor: pointer;
+        }
+        .card img {
+            object-fit: cover;
+            width: 100%;
+            width: 150px;
+            height: 150px;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+        }
+        .card h3 {
+            margin: 10px 0;
+        }
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+        .popup h2 {
+            margin: 0 0 10px;
+        }
+        .popup img {
+            display: block; /* ทำให้ภาพเป็นบล็อก */
+            margin: 0 auto; /* จัดภาพให้อยู่กึ่งกลางแนวนอน */
+            width: 100%;
+            max-width: 300px;
+            max-height: 300px;
+            margin-bottom: 15px;
+        }
+        .popup p {
+            margin: 5px 0;
+        }
         .overlay {
             position: fixed;
             top: 0;
