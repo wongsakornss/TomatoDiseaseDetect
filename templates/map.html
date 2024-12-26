@@ -22,10 +22,14 @@
             margin: 0;
             padding: 20px;
             box-sizing: border-box;
-            }
-
+        }
         nav {
             margin-bottom: 20px;
+            margin-left: -20px;
+            position: absolute; /* หรือ fixed ขึ้นอยู่กับความต้องการ */
+            top: -20px;
+            left: 0;
+            right: 0;
             }
 
         .submit-btn {
@@ -47,7 +51,7 @@
 <body>
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="#">Navbar</a>
+        <a class="navbar-brand" href="/">DTD</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
