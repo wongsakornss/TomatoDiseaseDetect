@@ -62,14 +62,20 @@
 
                     <!-- Notification Popup -->
                     <div id="notificationPopup" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
-                        <div class="bg-white rounded-lg p-6 w-1/3">
+                        <div class="bg-white rounded-lg p-6 w-2/3 h-4/6">
                             <h2 class="text-lg font-semibold mb-4">แจ้งเตือนไปยังเกษตรกร</h2>
-                            <select class="w-full border rounded p-2 mb-2" id="subjectDropdown1">
+                            <select class="w-full border rounded p-2 mb-2" id="subjectDropdown1" onchange="handleDropdownChange()">
                                 <option value="" disabled selected>กรุณาเลือกหัวข้อ</option>
-                                <option value="แจ้งเตือนจากเจ้าหน้าที่ : เจ้าหน้าที่จะทำการติดต่อเพื่อนัดแนะวันเวลาและทำการลงพื้นที่เพือเก็บตัวอย่างดินในสวนของท่าน">แจ้งเตือนเกษตรกรก่อนทำการลงพื้นที่เพือเก็บตัวอย่างดิน</option>
-                                <option value="ข้้อความจากเจ้าหน้าที่">ส่งข้อความไปยังเกาตรกร</option>
+                                <option value="Option 1">แจ้งเตือนเกษตรกรก่อนทำการลงพื้นที่เพือเก็บตัวอย่างดิน</option>
+                                <option value="Option 2">ส่งข้อความไปยังเกษตรกร</option>
                                 <!-- Add more options as needed -->
                             </select>
+                            <div id="dateTimeFields" class="hidden"> <!-- จะแสดงเมื่อเลือก Option 1-->
+                                <label for="notificationDate" class="block mt-4">เลือกวันที่:</label>
+                                <input type="date" id="notificationDate" class="w-full border rounded p-2 mb-2">
+                                <label for="notificationTime" class="block">เลือกเวลา:</label>
+                                <input type="time" id="notificationTime" class="w-full border rounded p-2 mb-2">
+                            </div>
                             <textarea id="notificationMessage" rows="5" class="w-full border rounded p-2" placeholder="รายละเอียด"></textarea>
                             <div class="mt-4 flex justify-end">
                                 <button onclick="sendNotification()" class="bg-blue-500 text-white py-2 px-4 rounded-lg">ส่ง</button>
@@ -164,37 +170,78 @@ function searchTable() {
             }
         }
 
-        // Function to open the notification popup
-        function openPopup() {
-            document.getElementById('notificationPopup').classList.remove('hidden');
+        // ฟังก์ชันจัดการ Dropdown
+    function handleDropdownChange() {
+        const dropdown = document.getElementById("subjectDropdown1");
+        const dateTimeFields = document.getElementById("dateTimeFields");
+
+        // แสดงฟิลด์วันที่และเวลาเมื่อเลือก Option 1
+        if (dropdown.value === "Option 1") {
+            dateTimeFields.classList.remove("hidden");
+        } else {
+            dateTimeFields.classList.add("hidden");
+        }
+    }
+
+    // ฟังก์ชันเปิด Popup
+    function openPopup() {
+        const popup = document.getElementById("notificationPopup");
+        popup.classList.remove("hidden");
+    }
+
+    // ฟังก์ชันปิด Popup
+    function closePopup() {
+        const popup = document.getElementById("notificationPopup");
+        popup.classList.add("hidden");
+    }
+
+    // ฟังก์ชันส่ง Notification
+    function sendNotification() {
+        const subject = document.getElementById("subjectDropdown1").value;
+        const notificationDate = document.getElementById("notificationDate").value;
+        const notificationTime = document.getElementById("notificationTime").value;
+        const message = document.getElementById("notificationMessage").value;
+
+        // ตรวจสอบหัวข้อ
+        if (!subject) {
+            alert("กรุณาเลือกหัวข้อ!");
+            return;
         }
 
-        // Function to close the notification popup
-        function closePopup() {
-            document.getElementById('notificationPopup').classList.add('hidden');
+        // ตรวจสอบวันที่และเวลาถ้าเลือก Option 1
+        if (subject === "Option 1" && (!notificationDate || !notificationTime)) {
+            alert("กรุณาเลือกวันที่และเวลา!");
+            return;
         }
 
-        // Function to send the notification
-        async function sendNotification() {
-            const message = document.getElementById('notificationMessage').value;
-            if (message.trim() === '') {
-                alert('กรุณาพิมพ์ข้อความก่อนส่ง');
-                return;
-            }
+        // ข้อมูลที่จะส่ง
+        const notificationData = {
+            subject: subject,
+            date: subject === "Option 1" ? notificationDate : null,
+            time: subject === "Option 1" ? notificationTime : null,
+            message: message
+        };
 
-            try {
-                const response = await axios.post('/api/send_notification', { message });
-                if (response.status === 200) {
-                    alert('การแจ้งเตือนถูกส่งเรียบร้อยแล้ว');
-                    closePopup();
-                } else {
-                    alert('เกิดข้อผิดพลาดในการส่งการแจ้งเตือน');
-                }
-            } catch (error) {
-                console.error('Error sending notification:', error);
-                alert('เกิดข้อผิดพลาดในการส่งการแจ้งเตือน');
-            }
-        }
+        console.log("Notification Data:", notificationData);
+
+        // ส่งข้อมูลไปยัง API หรือ Backend
+        fetch('/api/send-notification', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(notificationData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert("การแจ้งเตือนสำเร็จ!");
+            closePopup(); // ปิด Popup หลังส่ง
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("เกิดข้อผิดพลาดในการส่งการแจ้งเตือน");
+        });
+    }
 
         function navigateToLogout() {
             window.location.href = '/logout';

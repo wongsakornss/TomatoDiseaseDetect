@@ -49,6 +49,18 @@
         </ul>
       </div>
     </div>
+
+    <!-- Notification Box -->
+    <div class="dropdown">
+        <button class="btn btn-light dropdown-toggle" id="notificationButton" title="Notifications" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fa fa-bell"></i>
+            <span class="badge badge-danger" id="notificationCount"></span> <!-- จำนวนการแจ้งเตือน -->
+        </button>
+        <div class="dropdown-menu" id="notificationList">
+            <!-- รายการการแจ้งเตือนจะถูกเพิ่มที่นี่ -->
+        </div>
+    </div>
+
     <div class="dropdown">
         <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
             <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
@@ -110,5 +122,35 @@
     </div>   
 
 </div>
+<script>
+    $(document).ready(function() {
+        // จำนวนการแจ้งเตือน
+        let notificationCount = 0;
+
+        // ฟังก์ชันเพื่อเพิ่มการแจ้งเตือน
+        function addNotification(message) {
+            notificationCount++;
+            $('#notificationCount').text(notificationCount);
+            $('#notificationList').append('<a class="dropdown-item notification-item" href="#">' + message + '</a>');
+        }
+
+        // ตัวอย่างการเพิ่มการแจ้งเตือน
+        addNotification("คุณมีข้อความใหม่จากผู้ใช้ A");
+        addNotification("คุณมีข้อความใหม่จากผู้ใช้ B");
+
+        // แสดงข้อความเต็มเมื่อคลิกที่รายการการแจ้งเตือน
+        $(document).on('click', '.notification-item', function() {
+            const message = $(this).text();
+            alert("Notification: " + message);
+        });
+
+        // แสดงการแจ้งเตือนเมื่อคลิกปุ่ม
+        $('#notificationButton').on('click', function() {
+            if (notificationCount === 0) {
+                alert("You have no new notifications.");
+            }
+        });
+    });
+</script>
 </body>
 </html>

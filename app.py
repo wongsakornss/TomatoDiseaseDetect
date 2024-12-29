@@ -1,3 +1,4 @@
+import datetime
 import os
 import numpy as np
 import tensorflow as tf
@@ -104,6 +105,31 @@ class DiseaseInfo(db.Model):
     prevention = db.Column(db.Text, nullable=False)
     treatment = db.Column(db.Text, nullable=False)
     image_url = db.Column(db.String(255), nullable=False)
+
+# Notification
+class Notification(db.Model):
+    __tablename__ = 'notifications'
+    id = db.Column(db.Integer, primary_key=True)  # Primary Key
+    farm_id = db.Column(db.Integer, db.ForeignKey('farms.FarmID'), nullable=False)  # ฟาร์มที่จะตรวจสอบ
+    admin_id = db.Column(db.Integer, db.ForeignKey('admin.id'), nullable=False)  # Admin ที่รับผิดชอบ
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # User เจ้าของฟาร์ม
+    inspection_date = db.Column(db.Date, nullable=False)  # วันที่ตรวจสอบ
+    inspection_time = db.Column(db.Time, nullable=False)  # เวลาตรวจสอบ
+    status = db.Column(db.String(50), default='รอการยืนยัน')  # สถานะการตรวจสอบ (รอการยืนยัน, ยินยอม, ไม่ยินยอม, กำลังตรวจสอบ, เสร็จสิ้น)
+    message = db.Column(db.Text, nullable=True)
+
+    farm = db.relationship('Farms', backref=db.backref('inspection_notifications', lazy=True)) 
+    admin = db.relationship('Admin', backref=db.backref('inspection_tasks', lazy=True)) 
+    user = db.relationship('User', backref=db.backref('inspection_notifications', lazy=True)) 
+
+    def __init__(self, farm_id, admin_id, user_id, inspection_date, inspection_time, message=None):
+        self.farm_id = farm_id
+        self.admin_id = admin_id
+        self.user_id = user_id
+        self.inspection_date = inspection_date
+        self.inspection_time = inspection_time
+        self.message = message
+
 
 ############### APP ROUTES #########################
 
@@ -555,6 +581,56 @@ def tomatochar():
 @app.route('/howtogrow')
 def howtogrow():
     return render_template('howtogrow.html')
+
+# ส่ง Notification ไปยัง User
+@app.route('/admin/notify', methods=['POST'])
+def send_notification():
+    data = request.json
+    farm_id = data.get('farm_id')
+    admin_id = data.get('admin_id')
+    user_id = data.get('user_id')
+    inspection_date = data.get('inspection_date')  # รับวันที่ในรูปแบบ dd/mm/yyyy
+    inspection_time = data.get('inspection_time')  # รับเวลาในรูปแบบ HH:MM
+    message = data.get('message')
+
+    # แปลงวันที่จาก dd/mm/yyyy เป็น YYYY-MM-DD
+    try:
+        inspection_date = datetime.strptime(inspection_date, "%d/%m/%Y").date()
+    except ValueError:
+        return jsonify({"status": "error", "message": "Invalid date format. Use dd/mm/yyyy."}), 400
+
+    # เพิ่ม Notification ในฐานข้อมูล
+    notification = Notification(
+        farm_id=farm_id,
+        admin_id=admin_id,
+        user_id=user_id,
+        inspection_date=inspection_date,
+        inspection_time=inspection_time,
+        message=message
+    )
+    db.session.add(notification)
+    db.session.commit()
+
+    return jsonify({"status": "success", "message": "Notification sent successfully!"})
+
+
+# ดูรายการแจ้งเตือนทั้งหมด
+@app.route('/admin/notifications', methods=['GET'])
+def view_all_notifications():
+    notifications = Notification.query.all()
+    result = [
+        {
+            "id": n.id,
+            "farm_id": n.farm_id,
+            "user_id": n.user_id,
+            "inspection_date": n.inspection_date.strftime("%d/%m/%Y"),
+            "inspection_time": str(n.inspection_time),
+            "status": n.status,
+            "message": n.message
+        }
+        for n in notifications
+    ]
+    return jsonify(result)
 
 if __name__ == "__main__":
     CORS(app)
