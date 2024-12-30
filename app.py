@@ -11,6 +11,7 @@ import requests
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
 import folium
 from werkzeug.utils import secure_filename
+from datetime import datetime
 
 app = Flask(__name__)
 # Database Connection
@@ -116,18 +117,21 @@ class Notification(db.Model):
     inspection_date = db.Column(db.Date, nullable=False)  # วันที่ตรวจสอบ
     inspection_time = db.Column(db.Time, nullable=False)  # เวลาตรวจสอบ
     status = db.Column(db.String(50), default='รอการยืนยัน')  # สถานะการตรวจสอบ (รอการยืนยัน, ยินยอม, ไม่ยินยอม, กำลังตรวจสอบ, เสร็จสิ้น)
+    subject = db.Column(db.String(255), nullable=False)
     message = db.Column(db.Text, nullable=True)
 
     farm = db.relationship('Farms', backref=db.backref('inspection_notifications', lazy=True)) 
     admin = db.relationship('Admin', backref=db.backref('inspection_tasks', lazy=True)) 
     user = db.relationship('User', backref=db.backref('inspection_notifications', lazy=True)) 
 
-    def __init__(self, farm_id, admin_id, user_id, inspection_date, inspection_time, message=None):
+    def __init__(self, farm_id, admin_id, user_id, inspection_date, inspection_time, status, subject, message=None):
         self.farm_id = farm_id
         self.admin_id = admin_id
         self.user_id = user_id
         self.inspection_date = inspection_date
         self.inspection_time = inspection_time
+        self.status = status
+        self.subject = subject
         self.message = message
 
 
@@ -297,6 +301,7 @@ def login_admin():
         admin = Admin.query.filter((Admin .username == login_admin)).first()
 
         if admin and bcrypt.checkpw(password.encode('utf-8'), admin.password.encode('utf-8')):  # ตรวจสอบรหัสผ่าน
+            session['admin_id'] = admin.id
             session['admin_username'] = admin.username
             flash('Login successful!', 'success')
             print('Session :', session)
@@ -583,54 +588,56 @@ def howtogrow():
     return render_template('howtogrow.html')
 
 # ส่ง Notification ไปยัง User
-@app.route('/admin/notify', methods=['POST'])
-def send_notification():
+@app.route('/api/notify/<int:farm_id>', methods=['POST'])
+def send_notification(farm_id):
     data = request.json
-    farm_id = data.get('farm_id')
-    admin_id = data.get('admin_id')
-    user_id = data.get('user_id')
-    inspection_date = data.get('inspection_date')  # รับวันที่ในรูปแบบ dd/mm/yyyy
-    inspection_time = data.get('inspection_time')  # รับเวลาในรูปแบบ HH:MM
+    farm = Farms.query.get(farm_id)
+    admin_id = session.get('admin_id')
+    user_id = farm.OwnerID
+
+    print("Received data:", data)
+    print(user_id)
+    print(admin_id)
+
+    subject = data.get('subject')
+    notification_date = data.get('date')
+    notification_time = data.get('time')
     message = data.get('message')
+    status = "รอการยืนยัน"
 
-    # แปลงวันที่จาก dd/mm/yyyy เป็น YYYY-MM-DD
+    if not subject or not message:
+        return jsonify({"status": "error", "message": "Subject and message are required."}), 400
+
+    # Determine the subject
+    if subject == "Option 1":
+        subject = "เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน"
+    elif subject == "Option 2":
+        subject = "ข้อความจากเจ้าหน้าที่"
+        current_datetime = datetime.now()
+        notification_date = current_datetime.strftime('%Y-%m-%d')  # แปลงเป็นรูปแบบวันที่
+        notification_time = current_datetime.strftime('%H:%M:%S')  # แปลงเป็นรูปแบบเวลา 
+
     try:
-        inspection_date = datetime.strptime(inspection_date, "%d/%m/%Y").date()
-    except ValueError:
-        return jsonify({"status": "error", "message": "Invalid date format. Use dd/mm/yyyy."}), 400
+        # Save notification
+        new_notification = Notification(
+            farm_id=farm_id,
+            admin_id=admin_id,
+            user_id=user_id,
+            inspection_date=notification_date,
+            inspection_time=notification_time,
+            status=status,
+            subject=subject,
+            message=message
+        )
 
-    # เพิ่ม Notification ในฐานข้อมูล
-    notification = Notification(
-        farm_id=farm_id,
-        admin_id=admin_id,
-        user_id=user_id,
-        inspection_date=inspection_date,
-        inspection_time=inspection_time,
-        message=message
-    )
-    db.session.add(notification)
-    db.session.commit()
+        db.session.add(new_notification)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"status": "error", "message": f"Database error: {str(e)}"}), 500
 
-    return jsonify({"status": "success", "message": "Notification sent successfully!"})
+    return jsonify({"status": "success", "message": "Notification saved successfully!"}), 200
 
-
-# ดูรายการแจ้งเตือนทั้งหมด
-@app.route('/admin/notifications', methods=['GET'])
-def view_all_notifications():
-    notifications = Notification.query.all()
-    result = [
-        {
-            "id": n.id,
-            "farm_id": n.farm_id,
-            "user_id": n.user_id,
-            "inspection_date": n.inspection_date.strftime("%d/%m/%Y"),
-            "inspection_time": str(n.inspection_time),
-            "status": n.status,
-            "message": n.message
-        }
-        for n in notifications
-    ]
-    return jsonify(result)
 
 if __name__ == "__main__":
     CORS(app)
