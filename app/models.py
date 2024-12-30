@@ -1,5 +1,6 @@
 from app import db
 import bcrypt
+from datetime import datetime
 
 
 # บัญชีผู้ใช้
@@ -116,3 +117,42 @@ class Notification(db.Model):
         self.status = status
         self.subject = subject
         self.message = message
+
+# ผลการวิเคราะห์ตัวอย่างดิน
+class SoilAnalysis(db.Model):
+    __tablename__ = 'soil_analysis'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    pH_buffer = db.Column(db.Float, nullable=False)  # pH (buffer)
+    EC = db.Column(db.Float, nullable=False)  # Electrical Conductivity
+    Ca = db.Column(db.Float, nullable=False)  # Calcium (Ca)
+    K = db.Column(db.Float, nullable=False)  # Potassium (K)
+    P = db.Column(db.Float, nullable=False)  # Phosphorus (P)
+    Mg = db.Column(db.Float, nullable=False)  # Magnesium (Mg)
+    OM = db.Column(db.Float, nullable=False)  # Organic Matter (OM)
+    soil_texture = db.Column(db.String, nullable=True)  # Soil Texture
+    sample_date = db.Column(db.DateTime, default=datetime.utcnow)  # Date of Sample
+    
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # ผู้ใช้
+    farm_id = db.Column(db.Integer, db.ForeignKey('farms.FarmID'), nullable=False)  # ฟาร์ม
+    admin_id = db.Column(db.Integer, db.ForeignKey('admin.id'), nullable=True)  # แอดมินที่รับผิดชอบ
+    notification_id = db.Column(db.Integer, db.ForeignKey('notifications.id'), nullable=True)  # การแจ้งเตือนที่เกี่ยวข้อง
+    
+    # Relationships
+    user = db.relationship('User', backref=db.backref('soil_analyses', lazy=True))  # เชื่อมกับผู้ใช้
+    farm = db.relationship('Farms', backref=db.backref('soil_analyses', lazy=True))  # เชื่อมกับฟาร์ม
+    admin = db.relationship('Admin', backref=db.backref('soil_analysis_tasks', lazy=True))  # เชื่อมกับแอดมิน
+    notification = db.relationship('Notification', backref=db.backref('soil_analysis_records', lazy=True))  # เชื่อมกับการแจ้งเตือน
+
+    def __init__(self, pH_buffer, EC, Ca, K, P, Mg, OM, user_id, farm_id, admin_id=None, notification_id=None):
+        self.pH_buffer = pH_buffer
+        self.EC = EC
+        self.Ca = Ca
+        self.K = K
+        self.P = P
+        self.Mg = Mg
+        self.OM = OM
+        self.user_id = user_id
+        self.farm_id = farm_id
+        self.admin_id = admin_id
+        self.notification_id = notification_id

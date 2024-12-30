@@ -328,7 +328,16 @@ def get_user_data_soil():
             'user_id': user.id,
             'farms': farm_list
         })
-    return jsonify({'users': user_list, 'farms_data': farms_data})
+        notify = Notification.query.all()
+        notify_list = [{
+            'id': noti.id,
+            'admin_id': noti.admin_id,
+            'user_id': noti.user_id,
+            'farm_id': noti.farm_id,
+            'status' : noti.status
+            } for noti in notify]
+
+    return jsonify({'users': user_list, 'farms_data': farms_data, 'notify': notify_list})
 
 # ดึง Table จาก user id มาแสดง
 @app.route('/api/user_farms', methods=['GET'])
@@ -414,7 +423,16 @@ def map_admin(farm_id):
 # Admin ส่งคำขอลงพื้นที่เก็บตัวอย่างดิน
 @app.route('/collect_soil_admin')
 def soil_sample_request():
-    return render_template('collect_soil_admin.html')
+    notifications = Notification.query.all()  # Fetch notifications
+    notify_list = [{
+        'id': noti.id,
+        'admin_id': noti.admin_id,
+        'user_id': noti.user_id,
+        'farm_id': noti.farm_id,
+        'status': noti.status
+    } for noti in notifications]
+    
+    return render_template('collect_soil_admin.html', notifications=notify_list)
 
 
 # บันทึกการใช้สารเคมี
