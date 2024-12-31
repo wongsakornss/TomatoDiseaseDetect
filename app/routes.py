@@ -1,6 +1,6 @@
 from app import app, db
 from flask import render_template, request, redirect, url_for, session, jsonify, flash
-from app.models import User, Admin, Province, District, Subdistrict, Farms, DiseaseInfo, Notification
+from app.models import SoilAnalysis, User, Admin, Province, District, Subdistrict, Farms, DiseaseInfo, Notification
 import os
 import requests
 from PIL import Image
@@ -433,6 +433,26 @@ def soil_sample_request():
     } for noti in notifications]
     
     return render_template('collect_soil_admin.html', notifications=notify_list)
+
+# บันทึกผลตรวจดิน
+@app.route('/api/save_soil_data/<int:farm_id>')
+def save_soil_data(farm_id):
+    soil_data = request.json
+    farm = Farms.query.get(farm_id)
+    soil_analysis = SoilAnalysis.query.filter_by(FarmID=farm_id).first()
+    new_soil_analysis = SoilAnalysis(
+        pH_buffer=soil_data['pH'],  # pH (buffer)
+        pH_acidity=soil_data['pH2'],  # ความเป็นกรด-ด่าง (pH)
+        EC=soil_data['EC'],  # ค่าการนำไฟฟ้า (EC)
+        Ca=soil_data['Ca'],  # แคลเซียม (Ca)
+        soil_texture=soil_data['soilType'],  # เนื้อดิน
+        K=soil_data['K'],  # โพแทสเซียม (K)
+        P=soil_data['P'],  # ฟอสฟอรัส (P)
+        Mg=soil_data['Mg'],  # แมกนีเซียม (Mg)
+        OM=soil_data['OM'],  # อินทรียวัตถุ (OM)
+        user_id=user_id,  # User ID
+        farm_id=farm_id  # Farm ID
+    )
 
 
 # บันทึกการใช้สารเคมี
