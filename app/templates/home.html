@@ -113,6 +113,19 @@
             <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
         {% endif %}
+        {% if logged_in %}
+        <a href="/soil_record">
+            <div class="menu-box">
+                <h3>ผลตรวจดิน</h3>
+                <p>ผลตรวจดิน ประวัติการส่งตัวอย่างดิน</p>
+            </div>
+        </a>
+        {% else %}
+        <div class="menu-box disabled">
+            <h3>ผลตรวจดิน</h3>
+            <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
+        </div>
+        {% endif %}
         <a href="/generalinfo">
             <div class="menu-box">
                 <h3>ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ</h3>
@@ -123,31 +136,51 @@
 
 </div>
 <script>
-    $(document).ready(function() {
+    $(document).ready(function () {
         // จำนวนการแจ้งเตือน
         let notificationCount = 0;
 
-        // ฟังก์ชันเพื่อเพิ่มการแจ้งเตือน
-        function addNotification(message) {
-            notificationCount++;
-            $('#notificationCount').text(notificationCount);
-            $('#notificationList').append('<a class="dropdown-item notification-item" href="#">' + message + '</a>');
+        // ฟังก์ชันเพื่อดึงการแจ้งเตือนจาก API
+        function fetchNotifications() {
+            // เรียก API เพื่อดึงข้อมูลการแจ้งเตือน
+            $.ajax({
+                url: `/api/get_notify/${farmId}`, // URL ของ API ที่ดึงข้อมูลการแจ้งเตือน
+                method: "GET",
+                success: function (data) {
+                    // ล้างรายการแจ้งเตือนเก่าก่อนเพิ่มใหม่
+                    $('#notificationList').empty();
+                    notificationCount = data.length; // นับจำนวนการแจ้งเตือน
+                    $('#notificationCount').text(notificationCount);
+
+                    if (notificationCount === 0) {
+                        $('#notificationList').append('<span class="dropdown-item text-muted">ไม่มีการแจ้งเตือนใหม่</span>');
+                    } else {
+                        // เพิ่มการแจ้งเตือนแต่ละรายการลงในเมนู
+                        data.forEach(notification => {
+                            const item = `<a class="dropdown-item notification-item" href="#">${notification.subject}</a>`;
+                            $('#notificationList').append(item);
+                        });
+                    }
+                },
+                error: function (error) {
+                    console.error("เกิดข้อผิดพลาดในการดึงข้อมูลการแจ้งเตือน:", error);
+                }
+            });
         }
 
-        // ตัวอย่างการเพิ่มการแจ้งเตือน
-        addNotification("คุณมีข้อความใหม่จากผู้ใช้ A");
-        addNotification("คุณมีข้อความใหม่จากผู้ใช้ B");
+        // เรียกใช้งานเมื่อโหลดหน้า
+        fetchNotifications();
 
-        // แสดงข้อความเต็มเมื่อคลิกที่รายการการแจ้งเตือน
-        $(document).on('click', '.notification-item', function() {
-            const message = $(this).text();
+        // แสดงรายละเอียดการแจ้งเตือนเมื่อคลิก
+        $(document).on('click', '.notification-item', function () {
+            const message = $(this).text(); // ดึงข้อความจากรายการที่คลิก
             alert("Notification: " + message);
         });
 
-        // แสดงการแจ้งเตือนเมื่อคลิกปุ่ม
-        $('#notificationButton').on('click', function() {
+        // แสดงข้อความเมื่อไม่มีการแจ้งเตือน
+        $('#notificationButton').on('click', function () {
             if (notificationCount === 0) {
-                alert("You have no new notifications.");
+                alert("ไม่มีการแจ้งเตือนใหม่");
             }
         });
     });

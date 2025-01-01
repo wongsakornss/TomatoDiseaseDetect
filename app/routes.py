@@ -461,6 +461,12 @@ def chem_record():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     return render_template('chem_record.html',logged_in=logged_in)
 
+# ประวัติการส่งตัวอย่างดิน soil_record.html
+@app.route('/soil_record',methods=['GET','POST'])
+def soil_record():
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    return render_template('soil_record.html',logged_in=logged_in)
+
 #โรคและแมลงศัตรูพืชสำคัญ
 @app.route("/diseasesinfo")
 def disease_list():
@@ -551,3 +557,11 @@ def send_notification(farm_id):
         return jsonify({"status": "error", "message": f"Database error: {str(e)}"}), 500
 
     return jsonify({"status": "success", "message": "Notification saved successfully!"}), 200
+
+# Get Notification จาก admin
+@app.route('/api/get_notify/<int:farm_id>', methods=['GET'])
+def get_notify(farm_id):
+    user_id = session.get('user_id')
+    farm_id = Farms.query.filter_by(user_id).all()
+    notifications = Notification.query.filter_by(farm_id).all()
+    return jsonify({"status": "success", "userID": user_id, "farm_id": notifications, "notifications": notifications}), 200
