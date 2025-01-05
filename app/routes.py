@@ -103,7 +103,7 @@ def result():
         )
 
 @app.route('/predict', methods=['GET'])
-def application():
+def predict():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     return render_template('predict.html', logged_in=logged_in)
 

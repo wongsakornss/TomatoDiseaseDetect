@@ -4,10 +4,11 @@ from flask_cors import CORS
 
 from flask import Flask
 
-app = Flask(__name__, template_folder='C:\\Users\\Admin\\Documents\\GitHub\\TomatoLeafDiseaseDetect\\app\\templates')
+app = Flask(__name__, template_folder='templates')
 app.secret_key = 'secret_key' 
 
-app.config['STATIC_FOLDER'] = 'C:\\Users\\Admin\\Documents\\GitHub\\TomatoLeafDiseaseDetect\\app\\static'
+app.config['STATIC_FOLDER'] = 'static'
+app.config['UPLOAD_FOLDER'] = 'static/uploads'
 
 # Database connection
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/detectingapp'
