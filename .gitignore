@@ -5,3 +5,6 @@ env/
 /env/Lib
 /env/Lib/site-packages/pip
 *.pyc
+
+__init__.py
+.codegpt

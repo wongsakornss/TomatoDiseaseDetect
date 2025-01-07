@@ -14,13 +14,12 @@ from datetime import datetime
 # Load model
 model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
 
-BASE_PATH = os.getcwd()
-
 # Directory to save uploaded images
-UPLOAD_FOLDER = 'static/uploads'
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+BASE_PATH = os.getcwd()
+app.config['UPLOAD_FOLDER'] = os.path.join(BASE_PATH, 'app', 'static', 'uploads')
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
 # Load model
 model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
@@ -103,7 +102,7 @@ def result():
         )
 
 @app.route('/predict', methods=['GET'])
-def application():
+def predict():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     return render_template('predict.html', logged_in=logged_in)
 
