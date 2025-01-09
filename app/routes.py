@@ -338,7 +338,7 @@ def get_user_data_soil():
             'user_id': user.id,
             'farms': farm_list
         })
-        notify = Notification.query.all()
+        notify = Notification.query.filter_by(subject='เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน').all()
         notify_list = [{
             'id': noti.id,
             'admin_id': noti.admin_id,
