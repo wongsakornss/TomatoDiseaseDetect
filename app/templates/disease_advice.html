@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เว็บแอปพลิเคชันสำหรับตรวจจับโรคบนใบมะเขือเทศ</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            font-family: Arial, sans-serif;
+        }
+
+        .rounded-box {
+            background-color: #ffff;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #5A6C57;
+        }
+
+        #imagePreview {
+            display: none;
+            max-width: 300px;
+            max-height: 300px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        button {
+            background-color: #5A6C57;
+            border: none;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #4d5b49;
+        }
+
+        .navbar {
+            margin-bottom: 20px;
+        }
+
+        #imagePreview {
+            display: none;
+            max-width: 300px;
+            max-height: 300px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+    </style>
+
+<script>
+    function previewImage(event) {
+        const imagePreview = document.getElementById('imagePreview');
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = "block";
+            };
+            reader.readAsDataURL(file);
+        } else {
+            imagePreview.style.display = "none";d
+        }
+    }
+</script>
+
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="/">DTD</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+          <div class="navbar-nav">
+            <ul class="navbar-nav mr-auto">
+                {% if logged_in %}
+                <li class="nav-item">
+                    <a class="nav-item nav-link" href="/">หน้าหลัก</a>
+                </li>
+                <li class="nav-item active">
+                    <a class="nav-link active" href="/predict">ตรวจสอบโรค <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/chem_record">บันทึกการใช้สารเคมี</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                      ข้อมูลทั่วไป
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                      <a class="dropdown-item" href="/howtogrow">วิธีการเพาะปลูก</a>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="/tomatochar">ลักษณะของมะเขือเทศ</a>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="/diseasesinfo">โรคและแมลงศัตรู</a>
+                      <div class="dropdown-divider"></div>
+                    </div>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-item nav-link" href="/">หน้าหลัก</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/predict">ตรวจสอบโรค</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                      ข้อมูลทั่วไป
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                      <a class="dropdown-item" href="/howtogrow">วิธีการเพาะปลูก</a>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="/tomatochar">ลักษณะของมะเขือเทศ</a>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="/diseasesinfo">โรคและแมลงศัตรู</a>
+                      <div class="dropdown-divider"></div>
+                    </div>
+                </li>
+                {% endif %}
+            </ul>
+          </div>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <a class="dropdown-item" href="/profile">Profile</a>
+                <a class="dropdown-item" href="/logout">Logout</a>
+            </div>
+        </div>
+      </nav>
+    
+
+      <div class="container mt-5">
+        <h2>ประวัติผลการตรวจสอบโรคบนใบมะเขือเทศ</h2>
+        
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col">รูปภาพ</th>
+                    <th scope="col">ผลการวินิจฉัย</th>
+                    <th scope="col">อัตราความมั่นใจ</th>
+                    <th scope="col">วันที่ขอคำแนะนำ</th>
+                    <th scope="col">หัวข้อ</th>
+                    <th scope="col">สถานะ</th>
+                    <th scope="col">วันที่ได้รับคำแนะนำ</th>
+                    <th scope="col">คำแนะนำจากเจ้าหน้าที่</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                {% for image in predict_images %}
+                    <tr>
+                        <td>
+                            <img src="{{ image.image_url }}" alt="Prediction Image" width="100">
+                        </td>
+                        <td>{{ image.prediction_result }}</td>
+                        <td>{{ image.confidence_rate }}%</td>
+                        <td>{{ image.request_date }}</td>
+                        <td>{{ image.request_subject }}</td>
+                        <td>{{ image.status }}</td>
+                        <td>{{ image.advice_date if image.advice_date else 'ยังไม่มีคำแนะนำ' }}</td>
+                        <td>
+                            {% if image.advice %}
+                                {{ image.advice }}
+                            {% else %}
+                                ยังไม่มีคำแนะนำ
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+    </div>
+
+
+</body>
+</html>

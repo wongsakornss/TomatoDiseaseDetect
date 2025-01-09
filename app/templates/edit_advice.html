@@ -1,0 +1,159 @@
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Disease Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="flex flex-col lg:flex-row h-screen">
+        <!-- Sidebar -->
+        <div class="w-full lg:w-1/6 bg-white shadow-lg">
+            <div class="flex flex-col items-center py-8">
+                <img alt="User avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
+                <h2 class="text-lg font-semibold">{{ username }}</h2>
+            </div>
+            <nav class="mt-3">
+                <ul>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ค้นหาสวนของเกษตรกร</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">เข้าถึงประวัติการใช้สารเคมี</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500" onclick="navigateToEditAdvice()">เกษตรกรขอคำแนะนำ</li>
+                </ul>
+            </nav>
+            <br style="line-height:10;">
+            <nav class="mt3">
+                <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToLogout()">ออกจากระบบ</li></ul>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+
+            <header class="bg-blue-600 text-white flex items-center justify-between px-6 py-4">
+                <h1 class="text-xl font-semibold">Tomato Disease Detection System</h1>
+            </header>
+            <br>
+
+            <main class="p-6 overflow-x-auto">
+                <h2 class="text-2xl font-semibold mb-6">แก้ไขคำแนะนำเกี่ยวกับโรค</h2>
+                <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                    <table class="min-w-full table-auto text-left">
+                        <thead class="bg-blue-100">
+                            <tr class="text-gray-600">
+                                <th class="px-6 py-4 border-b">รูปภาพ</th>
+                                <th class="px-6 py-4 border-b">หัวข้อ</th>
+                                <th class="px-6 py-4 border-b">ผลการวินิจฉัย</th>
+                                <th class="px-6 py-4 border-b">อัตราความมั่นใจ</th>
+                                <th class="px-6 py-4 border-b">วันที่ขอคำแนะนำ</th>
+                                <th class="px-6 py-4 border-b">สถานะ</th>
+                                <th class="px-6 py-4 border-b">คำแนะนำจากเจ้าหน้าที่</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for image in predict_images %}
+                                <tr class="border-t hover:bg-gray-100">
+                                    <td class="px-6 py-4">
+                                        <img src="{{ image.image_url }}" alt="Prediction Image" width="100" class="rounded-md">
+                                    </td>
+                                    <td class="px-6 py-4">{{ image.request_subject }}</td>
+                                    <td class="px-6 py-4">{{ image.prediction_result }}</td>
+                                    <td class="px-6 py-4">{{ image.confidence_rate }}%</td>
+                                    <td class="px-6 py-4">{{ image.request_date }}</td>
+                                    <td class="px-6 py-4">{{ image.status }}</td>
+                                    <td class="px-6 py-4">
+                                        {% if image.advice %}
+                                            {{ image.advice }}
+                                        {% else %}
+                                        <button class="bg-green-400 text-white py-1 px-2 rounded-lg hover:bg-green-600 transition duration-300" onclick="openModal('{{ image.id }}')"> เพิ่มคำแนะนำ</button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+<!-- Modal for adding advice -->
+<div id="adviceModal" class="fixed inset-0 bg-gray-500 bg-opacity-50 flex items-center justify-center hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-1/2">
+        <h3 class="text-xl font-semibold mb-4">เพิ่มคำแนะนำ</h3>
+        <form id="adviceForm">
+            <input type="hidden" id="imageId" name="image_id" value="">
+            <textarea id="adviceText" name="advice" class="w-full p-2 border border-gray-300 rounded-lg mb-4" rows="4" placeholder="กรุณากรอกคำแนะนำ"></textarea>
+            <div class="flex justify-end">
+                <button type="button" onclick="closeModal()" class="bg-gray-400 text-white py-2 px-4 rounded-md mr-2">ยกเลิก</button>
+                <button type="submit" class="bg-blue-500 text-white py-2 px-4 rounded-md" >บันทึกคำแนะนำ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Open the modal
+    function openModal(imageId) {
+        document.getElementById('adviceModal').classList.remove('hidden');
+        document.getElementById('imageId').value = imageId;
+    }
+
+
+    function closeModal() {
+        document.getElementById('adviceModal').classList.add('hidden');
+    }
+
+
+    document.getElementById('adviceForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const imageId = document.getElementById('imageId').value;
+        const advice = document.getElementById('adviceText').value;
+
+        axios.post('/save_advice', {
+            image_id: imageId,
+            advice: advice
+        })
+        .then(function (response) {
+            alert('คำแนะนำถูกบันทึกเรียบร้อย');
+            closeModal();
+        })
+        .catch(function (error) {
+            console.error('Error saving advice:', error);
+        });
+    });
+
+    document.getElementById('adviceForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const imageId = document.getElementById('imageId').value;
+    const advice = document.getElementById('adviceText').value;
+
+    axios.post('/save_advice', {
+        image_id: imageId,
+        advice: advice
+    })
+    .then(function (response) {
+        alert('คำแนะนำถูกบันทึกเรียบร้อย');
+        closeModal();
+        location.reload();
+    })
+    .catch(function (error) {
+        console.error('Error saving advice:', error);
+    });
+});
+
+        function navigateToLogout() {
+            window.location.href = '/logout';
+        }
+
+        function navigateToSoil() {
+            window.location.href = `/soil_admin`;
+        }
+
+        function navigateToCollectSoil() {
+            window.location.href = '/collect_soil_admin'
+        }
+</script>
+</body>
+</html>

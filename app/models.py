@@ -167,9 +167,10 @@ class PredictImage(db.Model):
     prediction_result = db.Column(db.String(255), nullable=False)
     confidence_rate = db.Column(db.Float, nullable=False)
     request_date = db.Column(db.DateTime, server_default=db.func.now())
+    request_subject = db.Column(db.String(255), nullable=False)
     request_msg = db.Column(db.String(500), nullable=True)
     status = db.Column(db.Enum('รอการตรวจสอบ', 'เสร็จสิ้น'), default='รอการตรวจสอบ')
-    advice_date = db.Column(db.DateTime, server_default=db.func.now())
+    advice_date = db.Column(db.DateTime, server_default=db.func.now(), nullable=True)
     advice = db.Column(db.Text, nullable=True)
 
     user = db.relationship('User', backref='predict_images')
