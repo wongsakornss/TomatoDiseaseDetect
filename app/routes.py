@@ -564,3 +564,38 @@ def get_notify(farm_id):
     farm_id = Farms.query.filter_by(user_id).all()
     notifications = Notification.query.filter_by(farm_id).all()
     return jsonify({"status": "success", "userID": user_id, "farm_id": notifications, "notifications": notifications}), 200
+
+
+
+
+
+
+
+
+# ขอความช่วยเหลือจากเจ้าหน้าที่พร้อมแนบรูป
+@app.route('/request_advice', methods=['POST'])
+def request_advice():
+    data = request.json
+    new_request = PredictImage(
+        user_id=data['user_id'],
+        image_url=data['image_url'],
+        prediction_result=data['prediction_result'],
+        confidence_rate=data['confidence_rate']
+    )
+    db.session.add(new_request)
+    db.session.commit()
+    return jsonify({"message": "Advice request submitted successfully!"}), 201
+
+# เจ้าหน้าที่ตอบกลับ
+@app.route('/get_advice/<int:user_id>', methods=['GET'])
+def get_advice(user_id):
+    requests = PredictImage.query.filter_by(user_id=user_id).all()
+    return jsonify([{
+        "id": req.id,
+        "image_url": req.image_url,
+        "prediction_result": req.prediction_result,
+        "confidence_rate": req.confidence_rate,
+        "request_date": req.request_date,
+        "status": req.status,
+        "advice": req.advice
+    } for req in requests]), 200
