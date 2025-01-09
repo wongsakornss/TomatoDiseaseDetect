@@ -1,6 +1,6 @@
 from app import app, db
 from flask import render_template, request, redirect, url_for, session, jsonify, flash
-from app.models import SoilAnalysis, User, Admin, Province, District, Subdistrict, Farms, DiseaseInfo, Notification
+from app.models import SoilAnalysis, User, Admin, Province, District, Subdistrict, Farms, DiseaseInfo, Notification, PredictImage
 import os
 import requests
 from PIL import Image
@@ -28,8 +28,10 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@app.route('/result', methods=['POST'])
+#หน้า result
+@app.route('/result', methods=['GET','POST'])
 def result():
+    user_id = session.get('user_id')
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     # Get uploaded file
     upload_file = request.files['image_name']
@@ -84,7 +86,8 @@ def result():
             disease_prevention=disease_info.prevention,
             disease_treatment=disease_info.treatment,
             disease_image_url=disease_info.image_url,
-            logged_in=logged_in
+            logged_in=logged_in,
+            user_id=user_id
         )
     else:
         # Handle the case where no disease information is found
@@ -98,13 +101,15 @@ def result():
             disease_prevention="-",
             disease_treatment="-",
             disease_image_url=None,
-            logged_in=logged_in
+            logged_in=logged_in,
+            user_id=user_id
         )
 
 @app.route('/predict', methods=['GET'])
 def predict():
+    user_id = session.get("user_id")
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
-    return render_template('predict.html', logged_in=logged_in)
+    return render_template('predict.html', logged_in=logged_in, user_id=user_id)
 
 # Context processor ให้ fname และ lname สามารถเข้าถึงได้ในทุก template
 @app.context_processor
@@ -607,7 +612,6 @@ def get_notify():
         return jsonify({"status": "error", "message": f"Database error: {str(e)}"}), 500
 
 
-
 # User ตอบกลับ Notification และ อัปเดตสถานะ Notification
 @app.route('/api/update_status/<int:notification_id>', methods=['POST'])
 def update_status(notification_id):
@@ -635,4 +639,64 @@ def update_status(notification_id):
     except Exception as e:
         db.session.rollback()
         return jsonify({"status": "error", "message": f"Error: {str(e)}"}), 500
+    
+#ส่งภาพโรคไปให้เจ้าหน้าที่ตรวจสอบ
+@app.route('/result/submit', methods=['POST'])
+def submit_advice():
+    user_id = session.get('user_id')
+    image_url = request.form.get('image_url')
+    prediction_result = request.form.get('prediction_result')
+    confidence_rate = request.form.get('confidence_rate')
+    request_subject = request.form.get('subject') 
+    request_msg = request.form.get('details')
+    advice_date = ''
+
+    predict_image = PredictImage(
+        user_id=user_id,
+        image_url=image_url,
+        prediction_result=prediction_result,
+        confidence_rate=confidence_rate,
+        advice_date=advice_date,
+        request_subject=request_subject,
+        request_msg=request_msg,
+        status='รอการตรวจสอบ'
+    )
+
+    db.session.add(predict_image)
+    db.session.commit()
+    return redirect(url_for('disease_advice', user_id=user_id))
+
+# ตรวจสอบผลการวินิจฉัย
+@app.route('/disease_advice', methods=['GET'])
+def disease_advice():
+    user_id = session.get('user_id')
+    predict_images = PredictImage.query.filter_by(user_id=user_id).all()
+    return render_template('disease_advice.html', predict_images=predict_images)
+
+# แก้ไขผลการวินิจฉัยสำหรับ admin
+@app.route('/edit_advice')
+def show_advice():
+    user = User.query.all()
+    predict_image = PredictImage.query.all()
+    return render_template('edit_advice.html',user=user, predict_images=predict_image)
+
+@app.route('/save_advice', methods=['POST'])
+def save_advice():
+    image_id = request.json.get('image_id')
+    advice = request.json.get('advice')
+    
+    predict_image = PredictImage.query.get(image_id)
+    
+    if predict_image:
+        predict_image.advice = advice
+        predict_image.advice_date = datetime.now()
+        predict_image.status = 'เสร็จสิ้น'
+        
+        db.session.commit()
+        
+        return jsonify({"message": "คำแนะนำถูกบันทึกเรียบร้อย"}), 200
+    else:
+        return jsonify({"message": "ไม่พบข้อมูลของภาพ"}), 404
+
+
 

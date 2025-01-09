@@ -50,22 +50,30 @@
         </ul>
       </div>
     </div>
+    <!-- ปุ่มแจ้งเตือน -->
+<button class="btn btn-light" id="notificationButton" title="Notifications" data-toggle="modal" data-target="#notificationModal">
+    <i class="fa fa-bell"></i>
+    <span class="badge badge-danger" id="notificationCount">0</span> <!-- จำนวนการแจ้งเตือน -->
+</button>
 
-    
-    <!-- Notification Box -->
-    <div class="dropdown">
-        <button class="btn btn-light dropdown-toggle" id="notificationButton" title="Notifications" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <i class="fa fa-bell"></i>
-            <span class="badge badge-danger" id="notificationCount">0</span> <!-- จำนวนการแจ้งเตือน -->
-        </button>
-        <div class="dropdown-menu dropdown-menu-right" id="notificationList">
-            <div class="dropdown-header">Notifications</div>
-            <div class="dropdown-divider"></div>
-            <div id="notificationsContainer">
-                <!-- Dynamic Notifications -->
+<!-- Modal สำหรับการแจ้งเตือน -->
+<div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="notificationModalLabel">Notifications</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="notificationsContainer" class="notification-list">
+                    <!-- Notifications -->
+                </div>
             </div>
         </div>
     </div>
+</div>
 
     <div class="dropdown">
         <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -107,15 +115,15 @@
             </div>
         {% endif %}
         {% if logged_in %}
-        <a href="/chem_record">
+        <a href="/disease_advice">
             <div class="menu-box">
-                <h3>บันทึกการใช้สารเคมี</h3>
-                <p>บันทึกการใช้สารเคมี ประวัติการใช้สารเคมี</p>
+                <h3>ประวัติการตรวจสอบโรค</h3>
+                <p>ประวัติร้องขอการตรวจสอบโรคโดยเจ้าหน้าที่</p>
             </div>
         </a>
         {% else %}
         <div class="menu-box disabled">
-            <h3>บันทึกการใช้สารเคมี</h3>
+            <h3>ประวัติการตรวจสอบโรค</h3>
             <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
         {% endif %}
@@ -145,27 +153,27 @@
     $(document).ready(function () {
         function fetchNotifications() {
             $.ajax({
-                url: `/api/get_notify`,  // ไม่ต้องส่ง farm_id
+                url: `/api/get_notify`,
                 method: "GET",
                 success: function (data) {
                     if (data.status === "success") {
                         const notifications = data.notifications;
                         $('#notificationsContainer').empty();
                         $('#notificationCount').text(notifications.length);
-    
+
                         if (notifications.length === 0) {
-                            $('#notificationsContainer').append('<span class="dropdown-item text-muted">ไม่มีการแจ้งเตือนใหม่</span>');
+                            $('#notificationsContainer').append('<span class="text-muted">ไม่มีการแจ้งเตือนใหม่</span>');
                         } else {
                             notifications.forEach(notification => {
                                 const item = `
-                                    <div class="dropdown-item notification-item" id="notification-${notification.id}">
+                                    <div class="notification-item" id="notification-${notification.id}">
                                         <p><strong>${notification.subject}</strong> (ฟาร์ม: ${notification.farm_id})</p>
                                         <p>${notification.message}</p>
                                         <div class="mt-2">
                                             ${getActionButtons(notification)}
                                         </div>
                                     </div>
-                                    <div class="dropdown-divider"></div>`;
+                                    <hr>`;
                                 $('#notificationsContainer').append(item);
                             });
                         }
@@ -178,9 +186,8 @@
                 }
             });
         }
-    
+
         function getActionButtons(notification) {
-            // ถ้า subject เป็น "ข้อความจากเจ้าหน้าที่" จะไม่มีปุ่ม
             if (notification.subject === 'ข้อความจากเจ้าหน้าที่') {
                 return '';
             }
@@ -195,7 +202,7 @@
                 `;
             }
         }
-    
+
         window.respondNotification = function (notificationId, response) {
             $.ajax({
                 url: `/api/update_status/${notificationId}`,
@@ -217,9 +224,10 @@
                 }
             });
         };
-    
+
         fetchNotifications();
     });
+
 </script>
 </body>
 </html>
