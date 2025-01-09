@@ -119,7 +119,8 @@
         <div class="row justify-content-center">
             <div class="col-md-8 rounded-box">
                 <h2>ผลการทำนาย</h2>
-                <img src="{{ image_url }}" alt="Uploaded Image" class="img-fluid" style="display: block; margin: 0 auto;">
+                <img name="image_url" src="{{ image_url }}" alt="Uploaded Image" class="img-fluid" style="display: block; margin: 0 auto;">
+                <input type="hidden" name="image_url" value="{{ image_url }}">
                 <div class="alert alert-info mt-4" role="alert">
                     <strong>ผลการทำนาย:</strong> {{ prediction }}<br>  <!-- Prediction -->
                     <strong>ค่าความเชื่อมั่น: </strong> {{ confidence }}<br>      <!-- Confidence rate -->
@@ -135,12 +136,81 @@
                     {% endif %}
                 </div>  
                 <a href="/predict" class="btn btn-secondary btn-block">อัปโหลดรูปภาพอื่น</a>
-                <a class="btn btn-secondary btn-block">ขอคำแนะนำเพิ่มเติม</a>
-            </div>
+                {% if logged_in %}
+                    <button type="button" class="btn btn-secondary btn-block" data-toggle="modal" data-target="#adviceModal">ขอคำแนะนำเพิ่มเติม</button>
+                {% else %}
+                    <a class="btn btn-secondary btn-block menu-box disabled">🔒 ขอคำแนะนำเพิ่มเติม</a>
+                {% endif %}
+                </div>
         </div>
     </div>
+
+<!-- Modal สำหรับคำแนะนำเพิ่มเติม -->
+<div class="modal fade" id="adviceModal" tabindex="-1" aria-labelledby="adviceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="adviceModalLabel">ขอคำแนะนำเพิ่มเติมจากเจ้าหน้าที่</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="/result/submit" method="POST">
+                    <div class="form-group">
+                        <img name="image_url" src="{{ image_url }}" alt="Uploaded Image" class="img-fluid" style="border: 1px solid #ccc; border-radius: 10px; margin-bottom: 10px;">
+                    </div>
+                    <!-- Hidden input to pass the image URL -->
+                    <input type="hidden" name="image_url" value="{{ image_url }}">
+                    <div class="form-group">
+                        <label for="predictionResult">ผลการทำนาย:</label>
+                        <p id="predictionResult">{{ prediction }}</p>
+                        <input type="hidden" name="prediction_result" value="{{ prediction }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="confidenceRate">ค่าความเชื่อมั่น:</label>
+                        <p id="confidenceRate">{{ confidence }}</p>
+                        <input type="hidden" name="confidence_rate" value="{{ confidence }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">หัวข้อ</label>
+                        <select class="form-control" id="subject" name="subject" required>
+                            <option value="ผลการทำนายโรคผิดพลาด">ผลการทำนายโรคผิดพลาด</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="details">รายละเอียดเพิ่มเติม</label>
+                        <input type="text" class="form-control" id="details" name="details" placeholder="กรอกรายละเอียด" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">ส่งคำขอ</button>
+                </form>
+            </div>            
+        </div>
+    </div>
+</div>
+
+
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+
+        $('#adviceModal').on('show.bs.modal', function (event) {
+            console.log('Modal กำลังเปิด');
+        });
+    
+        $('#adviceModal').on('hide.bs.modal', function (event) {
+            console.log('Modal กำลังปิด');
+        }); 
+    
+        function openAdviceModal() {
+            $('#adviceModal').modal('show');
+        }
+
+        function closeAdviceModal() {
+            $('#adviceModal').modal('hide');
+        }
+        
+    </script>
 </body>
 </html>
