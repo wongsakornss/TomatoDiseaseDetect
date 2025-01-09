@@ -121,9 +121,9 @@ class Notification(db.Model):
 # ผลการวิเคราะห์ตัวอย่างดิน
 class SoilAnalysis(db.Model):
     __tablename__ = 'soil_analysis'
-    
     id = db.Column(db.Integer, primary_key=True)
     pH_buffer = db.Column(db.Float, nullable=False)  # pH (buffer)
+    pH_general = db.Column(db.String(255), nullable=False)  # pH (general)
     EC = db.Column(db.Float, nullable=False)  # Electrical Conductivity
     Ca = db.Column(db.Float, nullable=False)  # Calcium (Ca)
     K = db.Column(db.Float, nullable=False)  # Potassium (K)
@@ -156,3 +156,21 @@ class SoilAnalysis(db.Model):
         self.farm_id = farm_id
         self.admin_id = admin_id
         self.notification_id = notification_id
+
+# result.html ขอคำแนะนำเพิ่มเติมจากเจ้าหน้าที่
+class PredictImage(db.Model):
+    __tablename__ = 'predict_image'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    admin_id = db.Column(db.Integer, db.ForeignKey('admin.id'), nullable=True)
+    image_url = db.Column(db.String(255), nullable=False)
+    prediction_result = db.Column(db.String(255), nullable=False)
+    confidence_rate = db.Column(db.Float, nullable=False)
+    request_date = db.Column(db.DateTime, server_default=db.func.now())
+    request_msg = db.Column(db.String(500), nullable=True)
+    status = db.Column(db.Enum('รอการตรวจสอบ', 'เสร็จสิ้น'), default='รอการตรวจสอบ')
+    advice_date = db.Column(db.DateTime, server_default=db.func.now())
+    advice = db.Column(db.Text, nullable=True)
+
+    user = db.relationship('User', backref='predict_images')
+    admin = db.relationship('Admin', backref='predict_images')
