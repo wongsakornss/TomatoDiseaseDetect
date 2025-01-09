@@ -10,6 +10,7 @@
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 </head>
 <body>
 
@@ -50,14 +51,19 @@
       </div>
     </div>
 
+    
     <!-- Notification Box -->
     <div class="dropdown">
         <button class="btn btn-light dropdown-toggle" id="notificationButton" title="Notifications" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
             <i class="fa fa-bell"></i>
-            <span class="badge badge-danger" id="notificationCount"></span> <!-- จำนวนการแจ้งเตือน -->
+            <span class="badge badge-danger" id="notificationCount">0</span> <!-- จำนวนการแจ้งเตือน -->
         </button>
-        <div class="dropdown-menu" id="notificationList">
-            <!-- รายการการแจ้งเตือนจะถูกเพิ่มที่นี่ -->
+        <div class="dropdown-menu dropdown-menu-right" id="notificationList">
+            <div class="dropdown-header">Notifications</div>
+            <div class="dropdown-divider"></div>
+            <div id="notificationsContainer">
+                <!-- Dynamic Notifications -->
+            </div>
         </div>
     </div>
 
@@ -137,52 +143,82 @@
 </div>
 <script>
     $(document).ready(function () {
-        // จำนวนการแจ้งเตือน
-        let notificationCount = 0;
-
-        // ฟังก์ชันเพื่อดึงการแจ้งเตือนจาก API
         function fetchNotifications() {
-            // เรียก API เพื่อดึงข้อมูลการแจ้งเตือน
             $.ajax({
-                url: `/api/get_notify/${farmId}`, // URL ของ API ที่ดึงข้อมูลการแจ้งเตือน
+                url: `/api/get_notify`,  // ไม่ต้องส่ง farm_id
                 method: "GET",
                 success: function (data) {
-                    // ล้างรายการแจ้งเตือนเก่าก่อนเพิ่มใหม่
-                    $('#notificationList').empty();
-                    notificationCount = data.length; // นับจำนวนการแจ้งเตือน
-                    $('#notificationCount').text(notificationCount);
-
-                    if (notificationCount === 0) {
-                        $('#notificationList').append('<span class="dropdown-item text-muted">ไม่มีการแจ้งเตือนใหม่</span>');
+                    if (data.status === "success") {
+                        const notifications = data.notifications;
+                        $('#notificationsContainer').empty();
+                        $('#notificationCount').text(notifications.length);
+    
+                        if (notifications.length === 0) {
+                            $('#notificationsContainer').append('<span class="dropdown-item text-muted">ไม่มีการแจ้งเตือนใหม่</span>');
+                        } else {
+                            notifications.forEach(notification => {
+                                const item = `
+                                    <div class="dropdown-item notification-item" id="notification-${notification.id}">
+                                        <p><strong>${notification.subject}</strong> (ฟาร์ม: ${notification.farm_id})</p>
+                                        <p>${notification.message}</p>
+                                        <div class="mt-2">
+                                            ${getActionButtons(notification)}
+                                        </div>
+                                    </div>
+                                    <div class="dropdown-divider"></div>`;
+                                $('#notificationsContainer').append(item);
+                            });
+                        }
                     } else {
-                        // เพิ่มการแจ้งเตือนแต่ละรายการลงในเมนู
-                        data.forEach(notification => {
-                            const item = `<a class="dropdown-item notification-item" href="#">${notification.subject}</a>`;
-                            $('#notificationList').append(item);
-                        });
+                        console.error("Error:", data.message);
                     }
                 },
                 error: function (error) {
-                    console.error("เกิดข้อผิดพลาดในการดึงข้อมูลการแจ้งเตือน:", error);
+                    console.error("Error fetching notifications:", error);
                 }
             });
         }
-
-        // เรียกใช้งานเมื่อโหลดหน้า
-        fetchNotifications();
-
-        // แสดงรายละเอียดการแจ้งเตือนเมื่อคลิก
-        $(document).on('click', '.notification-item', function () {
-            const message = $(this).text(); // ดึงข้อความจากรายการที่คลิก
-            alert("Notification: " + message);
-        });
-
-        // แสดงข้อความเมื่อไม่มีการแจ้งเตือน
-        $('#notificationButton').on('click', function () {
-            if (notificationCount === 0) {
-                alert("ไม่มีการแจ้งเตือนใหม่");
+    
+        function getActionButtons(notification) {
+            // ถ้า subject เป็น "ข้อความจากเจ้าหน้าที่" จะไม่มีปุ่ม
+            if (notification.subject === 'ข้อความจากเจ้าหน้าที่') {
+                return '';
             }
-        });
+            if (notification.status === 'ยินยอม') {
+                return `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
+            } else if (notification.status === 'ไม่ยินยอม') {
+                return `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
+            } else {
+                return `
+                    <button class="btn btn-success btn-sm" onclick="respondNotification(${notification.id}, 'ยอมรับ')">ยินยอม</button>
+                    <button class="btn btn-danger btn-sm" onclick="respondNotification(${notification.id}, 'ปฏิเสธ')">ปฏิเสธ</button>
+                `;
+            }
+        }
+    
+        window.respondNotification = function (notificationId, response) {
+            $.ajax({
+                url: `/api/update_status/${notificationId}`,
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ response }),
+                success: function (data) {
+                    if (data.status === "success") {
+                        const message = response === 'ยอมรับ'
+                            ? `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`
+                            : `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
+                        $(`#notification-${notificationId} .mt-2`).html(message);
+                    } else {
+                        alert(`Error: ${data.message}`);
+                    }
+                },
+                error: function (error) {
+                    console.error("Error updating status:", error);
+                }
+            });
+        };
+    
+        fetchNotifications();
     });
 </script>
 </body>
