@@ -118,8 +118,18 @@ def inject_admin():
 # หน้าหลัก
 @app.route('/')
 def home():
-        logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
-        return render_template("home.html", logged_in=logged_in)
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    user_id = session.get("user_id")  # ดึง user_id จาก session
+
+    farm_id = None
+    if logged_in and user_id:
+        # ดึง farm_id ที่เกี่ยวข้องกับ user_id
+        farm = Farms.query.filter_by(OwnerID=user_id).first()  # ดึงฟาร์มแรกที่ผู้ใช้เป็นเจ้าของ
+        if farm:
+            farm_id = farm.FarmID
+
+    # ส่ง logged_in และ farm_id ไปยัง Template
+    return render_template("home.html", logged_in=logged_in, farm_id=farm_id)
 
 
 # หน้าสมัครสมาชิก
@@ -185,6 +195,7 @@ def login_admin():
             flash('Invalid username or password')
 
     return render_template('login_admin.html')
+
 
 @app.route('/logout')
 def logout():
@@ -558,44 +569,70 @@ def send_notification(farm_id):
     return jsonify({"status": "success", "message": "Notification saved successfully!"}), 200
 
 # Get Notification จาก admin
-@app.route('/api/get_notify/<int:farm_id>', methods=['GET'])
-def get_notify(farm_id):
-    user_id = session.get('user_id')
-    farm_id = Farms.query.filter_by(user_id).all()
-    notifications = Notification.query.filter_by(farm_id).all()
-    return jsonify({"status": "success", "userID": user_id, "farm_id": notifications, "notifications": notifications}), 200
+
+@app.route('/api/get_notify', methods=['GET'])
+def get_notify():
+    user_id = session.get('user_id')  # ดึง user_id จาก session
+    if not user_id:
+        return jsonify({"status": "error", "message": "Unauthorized."}), 401
+
+    try:
+        # ดึงฟาร์มทั้งหมดที่เป็นของ User
+        farms = Farms.query.filter_by(OwnerID=user_id).all()
+        farm_ids = [farm.FarmID for farm in farms]
+
+        # ดึง Notification ของฟาร์มที่ User เป็นเจ้าของ
+        notifications = Notification.query.filter(Notification.farm_id.in_(farm_ids)).order_by(Notification.id.desc()).all()
+
+        # แปลงข้อมูล Notification เป็น JSON
+        notifications_data = [
+            {
+                "id": notification.id,
+                "farm_id": notification.farm_id,
+                "admin_id": notification.admin_id,
+                "user_id": notification.user_id,
+                "inspection_date": notification.inspection_date.strftime('%Y-%m-%d') if notification.inspection_date else None,
+                "inspection_time": notification.inspection_time.strftime('%H:%M:%S') if notification.inspection_time else None,
+                "status": notification.status,
+                "subject": notification.subject,
+                "message": notification.message,
+                "user_response": notification.user_response
+            }
+            for notification in notifications
+        ]
+
+        return jsonify({"status": "success", "notifications": notifications_data}), 200
+
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"Database error: {str(e)}"}), 500
 
 
 
+# User ตอบกลับ Notification และ อัปเดตสถานะ Notification
+@app.route('/api/update_status/<int:notification_id>', methods=['POST'])
+def update_status(notification_id):
+    try:
+        data = request.json
+        response = data.get('response')  # รับค่า 'ยอมรับ' หรือ 'ปฏิเสธ'
 
+        # ค้นหา Notification
+        notification = Notification.query.get(notification_id)
+        if not notification:
+            return jsonify({"status": "error", "message": "Notification not found"}), 404
 
+        # อัปเดตสถานะตามการตอบกลับ
+        if response == 'ยอมรับ':
+            notification.status = 'กำลังดำเนินการ'
+        elif response == 'ปฏิเสธ':
+            notification.status = 'ไม่ยินยอม'
+        else:
+            return jsonify({"status": "error", "message": "Invalid response"}), 400
 
+        # บันทึกการเปลี่ยนแปลง
+        db.session.commit()
 
+        return jsonify({"status": "success", "message": "Status updated successfully!"}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"status": "error", "message": f"Error: {str(e)}"}), 500
 
-# ขอความช่วยเหลือจากเจ้าหน้าที่พร้อมแนบรูป
-@app.route('/request_advice', methods=['POST'])
-def request_advice():
-    data = request.json
-    new_request = PredictImage(
-        user_id=data['user_id'],
-        image_url=data['image_url'],
-        prediction_result=data['prediction_result'],
-        confidence_rate=data['confidence_rate']
-    )
-    db.session.add(new_request)
-    db.session.commit()
-    return jsonify({"message": "Advice request submitted successfully!"}), 201
-
-# เจ้าหน้าที่ตอบกลับ
-@app.route('/get_advice/<int:user_id>', methods=['GET'])
-def get_advice(user_id):
-    requests = PredictImage.query.filter_by(user_id=user_id).all()
-    return jsonify([{
-        "id": req.id,
-        "image_url": req.image_url,
-        "prediction_result": req.prediction_result,
-        "confidence_rate": req.confidence_rate,
-        "request_date": req.request_date,
-        "status": req.status,
-        "advice": req.advice
-    } for req in requests]), 200

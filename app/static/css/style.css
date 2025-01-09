@@ -97,3 +97,18 @@ a:hover, a:focus, a:active {
 .dropdown:hover .dropdown-content {
   display: block; 
 }
+
+.notification-item {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+.notification-actions button {
+  margin-right: 5px;
+}
+
+#notificationsContainer {
+  max-height: 400px; /* กำหนดความสูงของกล่อง Notifications */
+  overflow-y: auto; /* เพิ่ม Scroll Bar */
+  overflow-x: hidden; /* ป้องกัน Scroll แนวนอน */
+  padding-right: 10px; /* เพิ่มระยะห่างเพื่อให้ Scroll Bar ไม่ทับข้อความ */
+}
