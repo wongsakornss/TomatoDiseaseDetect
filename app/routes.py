@@ -564,8 +564,7 @@ def get_notify():
                 "inspection_time": notification.inspection_time.strftime('%H:%M:%S') if notification.inspection_time else None,
                 "status": notification.status,
                 "subject": notification.subject,
-                "message": notification.message,
-                "user_response": notification.user_response
+                "message": notification.message
             }
             for notification in notifications
         ]
@@ -576,33 +575,19 @@ def get_notify():
         return jsonify({"status": "error", "message": f"Database error: {str(e)}"}), 500
 
 
-# User ตอบกลับ Notification และ อัปเดตสถานะ Notification
 @app.route('/api/update_status/<int:notification_id>', methods=['POST'])
 def update_status(notification_id):
-    try:
-        data = request.json
-        response = data.get('response')  # รับค่า 'ยอมรับ' หรือ 'ปฏิเสธ'
+    data = request.get_json()
+    status = data.get('status')
 
-        # ค้นหา Notification
-        notification = Notification.query.get(notification_id)
-        if not notification:
-            return jsonify({"status": "error", "message": "Notification not found"}), 404
-
-        # อัปเดตสถานะตามการตอบกลับ
-        if response == 'ยอมรับ':
-            notification.status = 'กำลังดำเนินการ'
-        elif response == 'ปฏิเสธ':
-            notification.status = 'ไม่ยินยอม'
-        else:
-            return jsonify({"status": "error", "message": "Invalid response"}), 400
-
-        # บันทึกการเปลี่ยนแปลง
+    notification = Notification.query.get(notification_id)
+    if notification:
+        notification.status = status
         db.session.commit()
+        return jsonify({"status": "success"})
+    else:
+        return jsonify({"status": "error", "message": "Notification not found"})
 
-        return jsonify({"status": "success", "message": "Status updated successfully!"}), 200
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({"status": "error", "message": f"Error: {str(e)}"}), 500
     
 #ส่งภาพโรคไปให้เจ้าหน้าที่ตรวจสอบ
 @app.route('/result/submit', methods=['POST'])

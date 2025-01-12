@@ -11,6 +11,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
 <body>
 
@@ -152,10 +153,9 @@
 <script>
     $(document).ready(function () {
         function fetchNotifications() {
-            $.ajax({
-                url: `/api/get_notify`,
-                method: "GET",
-                success: function (data) {
+            axios.get('/api/get_notify')
+                .then(function (response) {
+                    const data = response.data;
                     if (data.status === "success") {
                         const notifications = data.notifications;
                         $('#notificationsContainer').empty();
@@ -180,11 +180,10 @@
                     } else {
                         console.error("Error:", data.message);
                     }
-                },
-                error: function (error) {
+                })
+                .catch(function (error) {
                     console.error("Error fetching notifications:", error);
-                }
-            });
+                });
         }
 
         function getActionButtons(notification) {
@@ -197,37 +196,64 @@
                 return `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
             } else {
                 return `
-                    <button class="btn btn-success btn-sm" onclick="respondNotification(${notification.id}, 'ยอมรับ')">ยินยอม</button>
+                    <button class="btn btn-success btn-sm" onclick="respondNotification(${notification.id}, 'ยินยอม')">ยินยอม</button>
                     <button class="btn btn-danger btn-sm" onclick="respondNotification(${notification.id}, 'ปฏิเสธ')">ปฏิเสธ</button>
                 `;
             }
         }
 
         window.respondNotification = function (notificationId, response) {
-            $.ajax({
-                url: `/api/update_status/${notificationId}`,
-                method: "POST",
-                contentType: "application/json",
-                data: JSON.stringify({ response }),
-                success: function (data) {
+            let status;
+            
+            // กำหนดสถานะตามปุ่มที่กด
+            if (response === 'ยินยอม') {
+                status = 'กำลังดำเนินการ';  // ตั้งสถานะเป็น 'กำลังดำเนินการ' เมื่อกดยินยอม
+            } else if (response === 'ปฏิเสธ') {
+                status = 'ไม่ยินยอม';  // ตั้งสถานะเป็น 'ไม่ยินยอม' เมื่อกดปฏิเสธ
+            }
+
+            axios.post(`/api/update_status/${notificationId}`, { status })
+                .then(function (response) {
+                    const data = response.data;
                     if (data.status === "success") {
-                        const message = response === 'ยอมรับ'
-                            ? `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`
-                            : `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
+                        let message;
+                        if (status === 'กำลังดำเนินการ') {
+                            message = `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
+                        } else if (status === 'ไม่ยินยอม') {
+                            message = `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
+                        }
+
+                        // อัปเดตข้อความ
                         $(`#notification-${notificationId} .mt-2`).html(message);
+
+                        // ซ่อนปุ่ม "ยินยอม" และ "ปฏิเสธ" หลังจากการยืนยัน
+                        $(`#notification-${notificationId} .btn`).hide();
+
+                        // Toast notification
+                        showToast("อัปเดตสถานะสำเร็จ", "success");
                     } else {
-                        alert(`Error: ${data.message}`);
+                        showToast(`Error: ${data.message}`, "error");
                     }
-                },
-                error: function (error) {
+                })
+                .catch(function (error) {
+                    showToast("เกิดข้อผิดพลาดระหว่างการอัปเดต", "error");
                     console.error("Error updating status:", error);
-                }
-            });
+                });
         };
+
+
+
+        function showToast(message, type) {
+            const toast = $(`<div class="toast ${type}">${message}</div>`);
+            $("body").append(toast);
+            toast.fadeIn(400).delay(3000).fadeOut(400, function () {
+                $(this).remove();
+            });
+        }
 
         fetchNotifications();
     });
-
 </script>
+
 </body>
 </html>

@@ -99,10 +99,9 @@ class Notification(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # User เจ้าของฟาร์ม
     inspection_date = db.Column(db.Date, nullable=False)  # วันที่ตรวจสอบ
     inspection_time = db.Column(db.Time, nullable=False)  # เวลาตรวจสอบ
-    status = db.Column(db.Enum('รอการยืนยัน', 'ยินยอม', 'ไม่ยินยอม', 'กำลังดำเนินการ', 'เสร็จสิ้น'), default='รอการยืนยัน')
+    status = db.Column(db.Enum('รอการยืนยัน', 'ไม่ยินยอม', 'กำลังดำเนินการ', 'เสร็จสิ้น'), default='รอการยืนยัน')
     subject = db.Column(db.String(255), nullable=False)
     message = db.Column(db.Text, nullable=True)
-    user_response = db.Column(db.Enum('ยอมรับ', 'ปฏิเสธ', 'ไม่มีการตอบกลับ'), default='ไม่มีการตอบกลับ')  # การตอบกลับจาก User
 
     farm = db.relationship('Farms', backref=db.backref('inspection_notifications', lazy=True)) 
     admin = db.relationship('Admin', backref=db.backref('inspection_tasks', lazy=True)) 

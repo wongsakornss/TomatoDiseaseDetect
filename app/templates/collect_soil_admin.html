@@ -91,21 +91,27 @@
     try {
         const response = await axios.get('/api/user_data_soil');
         if (response.status === 200) {
-            const users = response.data.users; // Access the users array
-            const farmsData = response.data.farms_data; // Access the farms data
-            const notifications = response.data.notify; // Access the Notify status
+            const users = response.data.users;
+            const farmsData = response.data.farms_data;
+            const notifyList = response.data.notify;
+
+            // สถานะที่ต้องการกรอง
+            const allowedStatuses = ['ไม่ยินยอม', 'กำลังดำเนินการ', 'เสร็จสิ้น'];
 
             const tableBody = document.getElementById('user-farm-table-body');
-            tableBody.innerHTML = ''; // Clear existing rows
+            tableBody.innerHTML = ''; // ลบแถวเก่าออก
 
-            users.forEach((user) => {
-                // Find farms for the current user
-                const userFarms = farmsData.find(farmData => farmData.user_id === user.id);
-                
-                if (userFarms && userFarms.farms.length > 0) {
-                    userFarms.farms.forEach((farm) => {
-                        const notify = notifications.find(notification => notification.farm_id === farm.FarmID && notification.user_id === user.id);
-                        // Add row to table for each farm of the user
+            farmsData.forEach(farmData => {
+                farmData.farms.forEach(farm => {
+                    // ค้นหาผู้ใช้ที่เกี่ยวข้อง
+                    const user = users.find(user => user.id === farmData.user_id);
+                    const notify = notifyList.find(n => n.farm_id === farm.FarmID); // ค้นหาสถานะจาก notify โดยตรงกับ farm_id
+
+                    if (user && farm && notify && allowedStatuses.includes(notify.status)) {
+                        // แสดงสถานะจาก notify
+                        const status = notify ? notify.status : 'กำลังดำเนินการ';
+
+                        // เพิ่มแถวลงในตาราง
                         const row = document.createElement('tr');
                         row.innerHTML = `
                             <td class="py-4 px-4">${user.fname} ${user.lname}</td>
@@ -113,43 +119,25 @@
                             <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
                             <td class="py-4 px-4">${user.email}</td>
                             <td class="py-4 px-4">${user.phone}</td>
-                            <td class="py-4 px-4 text-blue-500"> ${notify.status} </td>
+                            <td class="py-4 px-4 text-blue-500">${status}</td>
                             <td class="py-4 px-4">
-                                ${notify.status === 'กำลังดำเนินการ' ? `
-                                    <button class="text-sm/[12px] bg-yellow-400 text-white py-2 px-1 rounded-lg hover:bg-yellow-600 transition duration-300"
-                                        onclick="openPopup(${farm.FarmID})">ผลตรวจดิน</button>
-                                ` : `
-                                    <button class="text-sm/[12px] bg-gray-400 text-white py-2 px-1 rounded-lg cursor-not-allowed"
-                                        disabled>ผลตรวจดิน</button>
-                                `}
+                                <button class="text-sm/[12px] bg-yellow-400 text-white py-2 px-1 rounded-lg hover:bg-yellow-600 transition duration-300"
+                                    onclick="openPopup(${farm.FarmID})">ผลตรวจดิน</button>
                                 <button class="text-sm/[12px] bg-blue-400 text-white py-2 px-1 rounded-lg hover:bg-blue-600 transition duration-300"> รายละเอียด </button>
                             </td>
                         `;
                         tableBody.appendChild(row);
-                    });
-                } else {
-                    // If the user has no farms, still create a row with user info
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td class="py-4 px-4">${user.fname} ${user.lname}</td>
-                        <td class="py-4 px-4">N/A</td> <!-- No farm available -->
-                        <td class="py-4 px-4">N/A</td> <!-- No address available -->
-                        <td class="py-4 px-4">${user.email}</td>
-                        <td class="py-4 px-4">${user.phone}</td>
-                        <td class="py-4 px-4"> ${notify.status} </td>
-                        <button class="bg-green-400 text-white py-1 px-2 rounded-lg hover:bg-green-600 transition duration-300" onclick="openPopup(${farm.FarmID})"> บันทึกข้อมูล </button>
-                        </td>
-                    `;
-                    tableBody.appendChild(row);
-                }
+                    }
+                });
             });
-        } else {
-            console.error('Failed to load user data');
         }
     } catch (error) {
         console.error('Error fetching data:', error);
     }
 }
+
+
+
     function searchTable() {
             const input = document.getElementById('searchInput');
             const filter = input.value.toLowerCase();
