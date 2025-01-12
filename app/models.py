@@ -123,14 +123,14 @@ class SoilAnalysis(db.Model):
     __tablename__ = 'soil_analysis'
     id = db.Column(db.Integer, primary_key=True)
     pH_buffer = db.Column(db.Float, nullable=False)  # pH (buffer)
-    pH_general = db.Column(db.String(255), nullable=False)  # pH (general)
-    EC = db.Column(db.Float, nullable=False)  # Electrical Conductivity
-    Ca = db.Column(db.Float, nullable=False)  # Calcium (Ca)
-    K = db.Column(db.Float, nullable=False)  # Potassium (K)
-    P = db.Column(db.Float, nullable=False)  # Phosphorus (P)
-    Mg = db.Column(db.Float, nullable=False)  # Magnesium (Mg)
-    OM = db.Column(db.Float, nullable=False)  # Organic Matter (OM)
+    pH_general = db.Column(db.String(255), nullable=True)  # pH (general)
+    EC = db.Column(db.Float, nullable=True)  # Electrical Conductivity
+    Ca = db.Column(db.Float, nullable=True)  # Calcium (Ca)
     soil_texture = db.Column(db.String, nullable=True)  # Soil Texture
+    K = db.Column(db.Float, nullable=True)  # Potassium (K)
+    P = db.Column(db.Float, nullable=True)  # Phosphorus (P)
+    Mg = db.Column(db.Float, nullable=True)  # Magnesium (Mg)
+    OM = db.Column(db.Float, nullable=True)  # Organic Matter (OM)
     sample_date = db.Column(db.DateTime, default=datetime.utcnow)  # Date of Sample
     
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # ผู้ใช้

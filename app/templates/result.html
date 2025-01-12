@@ -48,6 +48,14 @@
         .alert {
             margin-top: 20px; 
         }
+
+        .text-red {
+            color: #d9534f;
+        }
+
+        .small-text {
+            font-size: 0.95rem;
+        }
     </style>
     <script>
         function previewImage(event) {
@@ -141,6 +149,7 @@
                 {% else %}
                     <a class="btn btn-secondary btn-block menu-box disabled">🔒 ขอคำแนะนำเพิ่มเติม</a>
                 {% endif %}
+                <p class="small-text text-red">*หากไม่มั่นใจในผลการทำนายคุณสามารถส่งคำขอให้เจ้าหน้าที่ตรวจสอบได้ด้วยการกดปุ่ม "ขอคำแนะนำเพิ่มเติม"*</p>                  
                 </div>
         </div>
     </div>
@@ -175,7 +184,7 @@
                     <div class="form-group">
                         <label for="subject">หัวข้อ</label>
                         <select class="form-control" id="subject" name="subject" required>
-                            <option value="ผลการทำนายโรคผิดพลาด">ผลการทำนายโรคผิดพลาด</option>
+                            <option value="ไม่แน่ใจในผลการทำนายโรค">ไม่แน่ใจในผลการทำนายโรค</option>
                         </select>
                     </div>
                     <div class="form-group">

@@ -37,6 +37,9 @@
             </header>
             <br>
 
+            <!-- Search Bar -->
+            <input type="text" id="searchInput"  placeholder="ค้นหา..." class="mx-20 py-4 px-10 text-right border rounded p-3 w-5/6"/>
+
             <main class="p-6 overflow-x-auto">
                 <h2 class="text-2xl font-semibold mb-6">แก้ไขคำแนะนำเกี่ยวกับโรค</h2>
                 <div class="bg-white shadow-md rounded-lg overflow-hidden">
@@ -53,7 +56,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for image in predict_images %}
+                            {% for image in predict_images | sort(attribute='request_date', reverse=True)%}
                                 <tr class="border-t hover:bg-gray-100">
                                     <td class="px-6 py-4">
                                         <img src="{{ image.image_url }}" alt="Prediction Image" width="100" class="rounded-md">
@@ -94,6 +97,24 @@
 </div>
 
 <script>
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function () {
+        const searchTerm = this.value.toLowerCase(); // Get the search term
+        const rows = document.querySelectorAll('#tableBody tr'); // Get all table rows
+
+        rows.forEach(row => {
+            const subject = row.querySelector('td:nth-child(2)').textContent.toLowerCase(); // Get the subject (2nd column)
+            const result = row.querySelector('td:nth-child(3)').textContent.toLowerCase(); // Get the prediction result (3rd column)
+
+            // Show or hide the row based on the search term
+            if (subject.includes(searchTerm) || result.includes(searchTerm)) {
+                row.style.display = ''; // Show the row
+            } else {
+                row.style.display = 'none'; // Hide the row
+            }
+        });
+    });
+
     // Open the modal
     function openModal(imageId) {
         document.getElementById('adviceModal').classList.remove('hidden');
