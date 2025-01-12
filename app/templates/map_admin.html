@@ -11,7 +11,7 @@
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
     <style>
-        #map { height: 500px; width: 100%; margin-top: 20px; }
+        #map { height: 380px; width: 99%; margin-top: 20px;}
         
         body {
             margin: 0;
@@ -30,7 +30,7 @@
         <div class="w-full lg:w-1/6 bg-white shadow-lg">
             <div class="flex flex-col items-center py-8">
                 <img alt="User  avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
-                <h2 class="text-lg font-semibold"> {{ username }}</h2>
+                <h2 class="text-lg font-semibold">{{ user.fname }} {{ user.lname }}</h2>
             </div>
             <nav class="mt-3">
                 <ul>
@@ -40,7 +40,7 @@
                     <li class="px-6 py-4 hover:bg-gray-200">บันทึกผลการวิเคราะห์ดิน</li>
                 </ul>
             </nav>
-            <br style = "line-height:10;">
+            <br style="line-height:10;">
             <nav class="mt3">
                 <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ย้อนกลับ</li></ul>
             </nav>
@@ -52,7 +52,7 @@
             </header>
             <br>
             
-            <main class="p-6">
+            <main class="p-2">
                 <h2 class="text-2xl font-semibold mb-6">สวนของเกษตรกร</h2>
                 <div class="bg-white shadow-md rounded-lg overflow-hidden">
                     <table class="min-w-full bg-white">
@@ -68,9 +68,17 @@
                             </tr>
                         </thead>
                         <tbody id="farm-data-table-body" class="bg-green-100">
-                            <!-- ตารางแสดงสวนของ user -->
+                            <tr>
+                                <td class="py-4 px-4">{{ user.fname }} {{ user.lname }}</td>
+                                <td class="py-4 px-4">{{ farm.FarmName }}</td>
+                                <td class="py-4 px-4">{{ farm.village }} {{ farm.home_no }} {{ farm.moo }} {{ farm.street }} {{ farm.soi }} {{ farm.location }}</td>
+                                <td class="py-4 px-4">{{ user.email }}</td>
+                                <td class="py-4 px-4">{{ user.phone }}</td>
+                                <td class="py-4 px-4">{{ farm.Lat }}, {{ farm.Lng }}</td>
+                            </tr>
                         </tbody>
                     </table>
+
                     <div class="bg-white shadow-md rounded-lg overflow-hidden mt-6">
                         <h3 class="text-lg font-bold text-gray-800 px-6 py-4 border-b">แผนที่สวนของเกษตรกร</h3>
                         <div id="map" class="rounded-b-lg"></div>
@@ -82,46 +90,47 @@
 
     <script>
         let map;
-    
+        
         function initMap() {
-            map = L.map('map').setView([13.736717, 100.523186], 6); // Default center: Bangkok
+            // Start map with coordinates from the farm and a higher zoom level (e.g., 14 for closer view)
+            map = L.map('map').setView([{{ farm.Lat | default(13.736717) }}, {{ farm.Lng | default(100.523186) }}], 10);
+            
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
             }).addTo(map);
+
+            const marker = L.marker([{{ farm.Lat }}, {{ farm.Lng }}]).addTo(map);
+
+            const popupContent = `
+                <strong>{{ farm.FarmName }}</strong><br>
+                เจ้าของฟาร์ม: {{ user.fname }} {{ user.lname }}<br>
+                ที่อยู่: {{ farm.village }} {{ farm.home_no }} {{ farm.moo }} {{ farm.street }} {{ farm.soi }}<br>
+                โทร: {{ user.phone }}<br>
+                อีเมล์: {{ user.email }}<br>
+                พิกัด: ${farm.Lat}, ${farm.Lng}<br>
+                <a href="/some-action/{{ farm.id }}" class="text-blue-500" target="_blank">ดูรายละเอียดเพิ่มเติม</a>
+            `;
+
+            marker.bindPopup(popupContent).openPopup();
         }
     
-        async function fetchFarmData() {
+        async function fetchFarmData(farmId) {
             try {
-                const response = await axios.get('/api/user_data_map');
-                const farmsData = response.data.farms_data;
-    
-                let farmRows = '';
-                farmsData.forEach(user => {
-                    user.farms.forEach(farm => {
-                        const { latitude, longitude } = farm;
-    
-                        // Add rows to the table
-                        farmRows += `
-                            <tr>
-                                <td class="py-4 px-4">${user.fname} ${user.lname}</td>
-                                <td class="py-4 px-4">${farm.FarmName}</td>
-                                <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
-                                <td class="py-4 px-4">${user.email}</td>
-                                <td class="py-4 px-4">${user.phone}</td>
-                                <td class="py-4 px-4">${latitude}, ${longitude}</td>
-                            </tr>
-                        `;
-    
-                        // Add a marker to the map for each farm
-                        if (latitude && longitude) {
-                            L.marker([latitude, longitude])
-                                .addTo(map)
-                                .bindPopup(`<strong>${farm.FarmName}</strong><br>${farm.village} ${farm.home_no}`);
-                        }
-                    });
-                });
-    
-                document.getElementById('farm-data-table-body').innerHTML = farmRows;
+                const response = await axios.get(`/api/map_admin/${farmId}`);
+                const farmData = response.data.farm;
+                const userData = response.data.user;
+
+                // Update the table with the farm and user data
+                document.getElementById('farm-data-table-body').innerHTML = `
+                    <tr>
+                        <td class="py-4 px-4">${userData.fname} ${userData.lname}</td>
+                        <td class="py-4 px-4">${farmData.FarmName}</td>
+                        <td class="py-4 px-4">${farmData.village} ${farmData.home_no} ${farmData.moo} ${farmData.street} ${farmData.soi} ${farmData.location}</td>
+                        <td class="py-4 px-4">${userData.email}</td>
+                        <td class="py-4 px-4">${userData.phone}</td>
+                        <td class="py-4 px-4">${farmData.Lat}, ${farmData.lng}</td>
+                    </tr>
+                `;
             } catch (error) {
                 console.error('Error fetching farm data:', error);
             }
@@ -134,9 +143,7 @@
         function navigateToCollectSoil() {
             window.location.href = '/collect_soil_admin'
         }
-    
         initMap();
-        fetchFarmData();
     </script>
     
 </body>

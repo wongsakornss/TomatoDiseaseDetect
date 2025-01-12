@@ -271,46 +271,6 @@ def save_farm():
 
     return jsonify({'message': 'Farm location saved successfully!'}), 201
 
-# API USER DATA for map_admin
-@app.route('/api/user_data_map', methods=['GET'])
-def get_user_data_map():
-    # Retrieve all users from database
-    users = User.query.all()
-    user_list = [{
-        'id': user.id,
-        'fname': user.fname,
-        'lname': user.lname,
-        'email': user.email,
-        'phone': user.phone
-    } for user in users]
-
-    # Retrieve all farms for each user
-    farms_data = []
-    for user in users:
-        farms = Farms.query.filter_by(OwnerID=user.id).all()
-        farm_list = [{
-            'FarmID': farm.FarmID,
-            'FarmName': farm.FarmName,
-            'village': farm.village,
-            'home_no': farm.home_no,
-            'moo': farm.moo,
-            'street': farm.street,
-            'soi': farm.soi,
-            'location': farm.Location,
-            'latitude': float(farm.Lat),
-            'longitude': float(farm.Lng)
-        } for farm in farms]
-        farms_data.append({
-            'id': user.id,
-            'fname': user.fname,
-            'lname': user.lname,
-            'email': user.email,
-            'phone': user.phone,
-            'farms': farm_list
-        })
-
-    return jsonify({'users': user_list, 'farms_data': farms_data})
-
 # API USER DATA for soil_admin
 @app.route('/api/user_data_soil', methods=['GET'])
 def get_user_data_soil():
@@ -433,7 +393,11 @@ def soil_admin():
 def map_admin(farm_id):
     farm = Farms.query.get(farm_id)
     user = User.query.get(farm.OwnerID)
-    return render_template('map_admin.html', farm=farm_id, user=user)
+    # Convert Decimal to float for Lat and Lng
+    farm.Lat = float(farm.Lat)
+    farm.Lng = float(farm.Lng)
+
+    return render_template('map_admin.html', farm=farm, user=user)
 
 # Admin ส่งคำขอลงพื้นที่เก็บตัวอย่างดิน
 @app.route('/collect_soil_admin')
