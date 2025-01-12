@@ -414,24 +414,43 @@ def soil_sample_request():
     return render_template('collect_soil_admin.html', notifications=notify_list)
 
 # บันทึกผลตรวจดิน
-@app.route('/api/save_soil_data/<int:farm_id>')
+@app.route('/api/save_soil_data/<int:farm_id>', methods=['POST'])
 def save_soil_data(farm_id):
-    soil_data = request.json
-    farm = Farms.query.get(farm_id)
-    soil_analysis = SoilAnalysis.query.filter_by(FarmID=farm_id).first()
-    new_soil_analysis = SoilAnalysis(
-        pH_buffer=soil_data['pH'],  # pH (buffer)
-        pH_acidity=soil_data['pH2'],  # ความเป็นกรด-ด่าง (pH)
-        EC=soil_data['EC'],  # ค่าการนำไฟฟ้า (EC)
-        Ca=soil_data['Ca'],  # แคลเซียม (Ca)
-        soil_texture=soil_data['soilType'],  # เนื้อดิน
-        K=soil_data['K'],  # โพแทสเซียม (K)
-        P=soil_data['P'],  # ฟอสฟอรัส (P)
-        Mg=soil_data['Mg'],  # แมกนีเซียม (Mg)
-        OM=soil_data['OM'],  # อินทรียวัตถุ (OM)
-        user_id=user_id,  # User ID
-        farm_id=farm_id  # Farm ID
-    )
+    data = request.get_json()
+    admin_id = session.get('admin_id')
+    farm = Farms.query.filter_by(FarmID=farm_id).first()
+    OwnerID = farm.OwnerID
+    # หา user_id จาก OwnerID
+    user = User.query.filter_by(id=OwnerID).first()
+    user_id = user.id
+
+    pH_buffer = data.get('pH')
+    pH_general = data.get('pH2')
+    EC = data.get('EC')
+    Ca = data.get('Ca')
+    soil_texture = data.get('soil_texture')
+    K = data.get('K')
+    P = data.get('P')
+    Mg = data.get('Mg')
+    OM = data.get('OM')
+
+    notification = Notification.query.filter_by(farm_id=farm_id, status='กำลังดำเนินการ').first()
+    if notification:
+        notification.status = 'เสร็จสิ้น'
+
+    # Create a new SoilData object and add it to the database
+    soil_data = SoilAnalysis(admin_id = admin_id, user_id=user_id, farm_id=farm_id, pH_buffer=pH_buffer, pH_general=pH_general, EC=EC, Ca=Ca, soil_texture=soil_texture,
+                         K=K, P=P, Mg=Mg, OM=OM)
+    db.session.add(soil_data)
+
+    notification = Notification.query.filter_by(user_id=user_id, farm_id=farm_id, status='รอการตรวจสอบ').first()
+    if notification:
+        notification.status = 'เสร็จสิ้น'  # Update status to "เสร็จสิ้น"
+        db.session.commit() #Commit Notify
+
+    db.session.commit()
+
+    return jsonify({'message': 'Soil data saved successfully!'}), 201
 
 
 # บันทึกการใช้สารเคมี

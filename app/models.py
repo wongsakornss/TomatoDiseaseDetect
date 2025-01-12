@@ -143,10 +143,12 @@ class SoilAnalysis(db.Model):
     admin = db.relationship('Admin', backref=db.backref('soil_analysis_tasks', lazy=True))  # เชื่อมกับแอดมิน
     notification = db.relationship('Notification', backref=db.backref('soil_analysis_records', lazy=True))  # เชื่อมกับการแจ้งเตือน
 
-    def __init__(self, pH_buffer, EC, Ca, K, P, Mg, OM, user_id, farm_id, admin_id=None, notification_id=None):
+    def __init__(self, pH_buffer,pH_general, EC, Ca, soil_texture, K, P, Mg, OM, user_id, farm_id, admin_id=None, notification_id=None):
         self.pH_buffer = pH_buffer
+        self.pH_general = pH_general
         self.EC = EC
         self.Ca = Ca
+        self.soil_texture = soil_texture
         self.K = K
         self.P = P
         self.Mg = Mg

@@ -122,8 +122,8 @@
                             <td class="py-4 px-4 text-blue-500">${status}</td>
                             <td class="py-4 px-4">
                                 <button class="text-sm/[12px] bg-yellow-400 text-white py-2 px-1 rounded-lg hover:bg-yellow-600 transition duration-300"
-                                    onclick="openPopup(${farm.FarmID})">ผลตรวจดิน</button>
-                                <button class="text-sm/[12px] bg-blue-400 text-white py-2 px-1 rounded-lg hover:bg-blue-600 transition duration-300"> รายละเอียด </button>
+                                    onclick="openPopup(${farm.FarmID})" ${status === 'ไม่ยินยอม' ? 'disabled' : ''}>ผลตรวจดิน</button>
+                                <button class="text-sm/[12px] bg-blue-400 text-white py-2 px-1 rounded-lg hover:bg-blue-600 transition duration-300" ${status === 'ไม่ยินยอม' ? 'disabled' : ''}> รายละเอียด </button>
                             </td>
                         `;
                         tableBody.appendChild(row);
@@ -212,8 +212,23 @@
                                 <input type="text" id="Ca" name="Ca" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
                             </div>
                             <div class="flex items-center mb-4">
-                                <label for="soilType" class="text-sm font-medium text-gray-700 w-1/2">เนื้อดิน</label>
-                                <input type="text" id="soilType" name="soilType" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <label for="soil_texture" class="text-sm font-medium text-gray-700 w-1/2">เนื้อดิน</label>
+                                <select id="soil_texture" name="soil_texture" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md">
+                                    <option value="ดินร่วน">ดินร่วน</option>
+                                    <option value="ดินเหนียว">ดินเหนียว</option>
+                                    <option value="ดินทราย">ดินทราย</option>
+                                    <option value="ดินปนทราย">ดินปนทราย</option>
+                                    <option value="ดินร่วนปนทราย">ดินร่วนปนทราย</option>
+                                    <option value="ดินร่วนเหนียว">ดินร่วนเหนียว</option>
+                                    <option value="ดินเหนียวปนทราย">ดินเหนียวปนทราย</option>
+                                    <option value="ดินปนดินเหนียว">ดินปนดินเหนียว</option>
+                                    <option value="ดินชื้น">ดินชื้น</option>
+                                    <option value="ดินปูน">ดินปูน</option>
+                                    <option value="ดินตะกอน">ดินตะกอน</option>
+                                    <option value="ดินผสม">ดินผสม</option>
+                                    <option value="ดินเปรี้ยว">ดินเปรี้ยว</option>
+                                    <option value="ดินแห้ง">ดินแห้ง</option>
+                                </select>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="K" class="text-sm font-medium text-gray-700 w-1/2">โพแทสเซียม (K) mg/kg</label>

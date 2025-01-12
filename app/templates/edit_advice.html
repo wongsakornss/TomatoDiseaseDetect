@@ -39,6 +39,7 @@
 
             <!-- Search Bar -->
             <input type="text" id="searchInput"  placeholder="ค้นหา..." class="mx-20 py-4 px-10 text-right border rounded p-3 w-5/6"/>
+            
 
             <main class="p-6 overflow-x-auto">
                 <h2 class="text-2xl font-semibold mb-6">แก้ไขคำแนะนำเกี่ยวกับโรค</h2>
@@ -48,11 +49,12 @@
                             <tr class="text-gray-600">
                                 <th class="px-6 py-4 border-b">รูปภาพ</th>
                                 <th class="px-6 py-4 border-b">หัวข้อ</th>
+                                <th class="px-6 py-4 border-b">รายละเอียด</th>
                                 <th class="px-6 py-4 border-b">ผลการวินิจฉัย</th>
                                 <th class="px-6 py-4 border-b">อัตราความมั่นใจ</th>
                                 <th class="px-6 py-4 border-b">วันที่ขอคำแนะนำ</th>
                                 <th class="px-6 py-4 border-b">สถานะ</th>
-                                <th class="px-6 py-4 border-b">คำแนะนำจากเจ้าหน้าที่</th>
+                                <th class="px-6 py-4 border-b">เพิ่มคำแนะนำ</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -62,15 +64,16 @@
                                         <img src="{{ image.image_url }}" alt="Prediction Image" width="100" class="rounded-md">
                                     </td>
                                     <td class="px-6 py-4">{{ image.request_subject }}</td>
+                                    <td class="px-6 py-4">{{ image.request_msg }}</td>
                                     <td class="px-6 py-4">{{ image.prediction_result }}</td>
-                                    <td class="px-6 py-4">{{ image.confidence_rate }}%</td>
-                                    <td class="px-6 py-4">{{ image.request_date }}</td>
-                                    <td class="px-6 py-4">{{ image.status }}</td>
+                                    <td class="px-6 py-4 text-sm">{{ image.confidence_rate }}%</td>
+                                    <td class="px-6 py-4 text-sm">{{ image.request_date }}</td>
+                                    <td class="px-6 py-4 text-sm">{{ image.status }}</td>
                                     <td class="px-6 py-4">
                                         {% if image.advice %}
-                                            {{ image.advice }}
+                                            <button class="bg-yellow-400 text-white py-1 px-2 rounded-lg hover:bg-yellow-600 transition duration-300 ml-2" onclick="openEditModal('{{ image.id }}', '{{ image.advice }}')"> แก้ไขคำแนะนำ</button>
                                         {% else %}
-                                        <button class="bg-green-400 text-white py-1 px-2 rounded-lg hover:bg-green-600 transition duration-300" onclick="openModal('{{ image.id }}')"> เพิ่มคำแนะนำ</button>
+                                            <button class="bg-green-400 text-white py-1 px-2 rounded-lg hover:bg-green-600 transition duration-300" onclick="openModal('{{ image.id }}')"> เพิ่มคำแนะนำ</button>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -81,16 +84,16 @@
             </main>
         </div>
     </div>
-<!-- Modal for adding advice -->
+<!-- Modal for adding/editing advice -->
 <div id="adviceModal" class="fixed inset-0 bg-gray-500 bg-opacity-50 flex items-center justify-center hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-1/2">
-        <h3 class="text-xl font-semibold mb-4">เพิ่มคำแนะนำ</h3>
+        <h3 class="text-xl font-semibold mb-4">เพิ่ม/แก้ไขคำแนะนำ</h3>
         <form id="adviceForm">
             <input type="hidden" id="imageId" name="image_id" value="">
             <textarea id="adviceText" name="advice" class="w-full p-2 border border-gray-300 rounded-lg mb-4" rows="4" placeholder="กรุณากรอกคำแนะนำ"></textarea>
             <div class="flex justify-end">
                 <button type="button" onclick="closeModal()" class="bg-gray-400 text-white py-2 px-4 rounded-md mr-2">ยกเลิก</button>
-                <button type="submit" class="bg-blue-500 text-white py-2 px-4 rounded-md" >บันทึกคำแนะนำ</button>
+                <button type="submit" class="bg-blue-500 text-white py-2 px-4 rounded-md">บันทึกคำแนะนำ</button>
             </div>
         </form>
     </div>
@@ -115,35 +118,46 @@
         });
     });
 
-    // Open the modal
-    function openModal(imageId) {
-        document.getElementById('adviceModal').classList.remove('hidden');
-        document.getElementById('imageId').value = imageId;
-    }
+    // Open the modal for adding new advice
+function openModal(imageId) {
+    document.getElementById('adviceModal').classList.remove('hidden');
+    document.getElementById('imageId').value = imageId;
+    document.getElementById('adviceText').value = ''; // Clear the textarea
+}
 
+// Open the modal for editing existing advice
+function openEditModal(imageId, advice) {
+    document.getElementById('adviceModal').classList.remove('hidden');
+    document.getElementById('imageId').value = imageId;
+    document.getElementById('adviceText').value = advice; // Load existing advice
+}
 
-    function closeModal() {
-        document.getElementById('adviceModal').classList.add('hidden');
-    }
+// Close the modal
+function closeModal() {
+    document.getElementById('adviceModal').classList.add('hidden');
+    document.getElementById('imageId').value = '';
+    document.getElementById('adviceText').value = ''; // Clear the textarea
+}
 
+// Handle form submission
+document.getElementById('adviceForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const imageId = document.getElementById('imageId').value;
+    const advice = document.getElementById('adviceText').value;
 
-    document.getElementById('adviceForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const imageId = document.getElementById('imageId').value;
-        const advice = document.getElementById('adviceText').value;
-
-        axios.post('/save_advice', {
-            image_id: imageId,
-            advice: advice
-        })
-        .then(function (response) {
-            alert('คำแนะนำถูกบันทึกเรียบร้อย');
-            closeModal();
-        })
-        .catch(function (error) {
-            console.error('Error saving advice:', error);
-        });
+    axios.post('/save_advice', {
+        image_id: imageId,
+        advice: advice
+    })
+    .then(function (response) {
+        alert('คำแนะนำถูกบันทึกเรียบร้อย');
+        closeModal();
+        location.reload(); // Reload the page to reflect changes
+    })
+    .catch(function (error) {
+        console.error('Error saving advice:', error);
     });
+});
 
     document.getElementById('adviceForm').addEventListener('submit', function (e) {
     e.preventDefault();
