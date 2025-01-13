@@ -20,7 +20,7 @@
                     <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ค้นหาสวนของเกษตรกร</li>
                     <li class="px-6 py-4 hover:bg-gray-200">เข้าถึงประวัติการใช้สารเคมี</li>
                     <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
-                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToHistory()">บันทึกผลการวิเคราะห์ดิน</li>
                     <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500" onclick="navigateToEditAdvice()">เกษตรกรขอคำแนะนำ</li>
                 </ul>
             </nav>
@@ -45,7 +45,7 @@
                 <h2 class="text-2xl font-semibold mb-6">แก้ไขคำแนะนำเกี่ยวกับโรค</h2>
                 <div class="bg-white shadow-md rounded-lg overflow-hidden">
                     <table class="min-w-full table-auto text-left">
-                        <thead class="bg-blue-100">
+                        <thead class="bg-blue-200">
                             <tr class="text-gray-600">
                                 <th class="px-6 py-4 border-b">รูปภาพ</th>
                                 <th class="px-6 py-4 border-b">หัวข้อ</th>
@@ -188,6 +188,9 @@ document.getElementById('adviceForm').addEventListener('submit', function (e) {
 
         function navigateToCollectSoil() {
             window.location.href = '/collect_soil_admin'
+        }
+        function navigateToHistory(){
+            window.location.href = '/soil_analysis_history'
         }
 </script>
 </body>
