@@ -18,14 +18,10 @@
     </style>
 
     <script>
-        function toggleDetails(row) {
-            var details = row.nextElementSibling; // หารายละเอียดถัดไป
-            if (details.style.display === "none") {
-                details.style.display = "table-row"; // แสดงรายละเอียด
-            } else {
-                details.style.display = "none"; // ซ่อนรายละเอียด
-            }
-        }
+        $(document).ready(function() {
+            // Add cursor pointer for clickable rows
+            $('.clickable').css('cursor', 'pointer');
+        });
     </script>
 
 </head>
@@ -104,28 +100,47 @@
         </div>
       </nav>
 
-    <header>
-        <h1>ประวัติการส่งตัวอย่างดิน</h1>
-    </header>
-
-    <div class="container mt-4">
-        <table class="min-w-full bg-white shadow">
-            <thead>
-                <tr class="w-full bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal">
-                    <th class="py-4 px-4">ชื่อเจ้าของฟาร์ม</th>
-                    <th class="py-4 px-4">ชื่อฟาร์ม</th>
-                    <th class="py-4 px-4">ที่อยู่ของฟาร์ม</th>
-                    <th class="py-4 px-4">อีเมล์</th>
-                    <th class="py-4 px-4">เบอร์โทรติดต่อ</th>
-                    <th class="py-4 px-4">สถานะการเก็บตัวอย่างดิน</th>
-                    <th class="py-4 px-4">ตรวจสอบรายละเอียด</th>
-                    <th class="py-4 px-4"></th> 
+      <div class="container mt-5">
+        <h4 class="mb-4">ประวัติการเก็บตัวอย่างดิน</h4>
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>ชื่อฟาร์ม</th>
+                    <th>เจ้าของฟาร์ม</th>
+                    <th>วันที่ตรวจสอบ</th>
+                    <th>เวลาตรวจสอบ</th>
+                    <th>เนื้อดิน</th>
+                    <th>pH (buffer)</th>
+                    <th>pH (general)</th>
+                    <th>EC</th>
+                    <th>Ca</th>
+                    <th>K</th>
+                    <th>P</th>
+                    <th>Mg</th>
+                    <th>OM</th>
                 </tr>
-            </thead>                          
-            <tbody id="user-farm-table-body" class="bg-grey-100">
-                <!-- ตารางแสดงสวนของ user -->
-        </tbody>
+            </thead>
+            <tbody>
+                {% for soil_analysis, farm, user in records %}
+                <tr>
+                    <td>{{ farm.FarmName }}</td>
+                    <td>{{ user.fname }} {{ user.lname }}</td>
+                    <td>{{ soil_analysis.sample_date.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ soil_analysis.sample_date.strftime('%H:%M') }}</td>
+                    <td>{{ soil_analysis.soil_texture }}</td>
+                    <td>{{ soil_analysis.pH_buffer }}</td>
+                    <td>{{ soil_analysis.pH_general }}</td>
+                    <td>{{ soil_analysis.EC }}</td>
+                    <td>{{ soil_analysis.Ca }}</td>
+                    <td>{{ soil_analysis.K }}</td>
+                    <td>{{ soil_analysis.P }}</td>
+                    <td>{{ soil_analysis.Mg }}</td>
+                    <td>{{ soil_analysis.OM }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
+    </div>
 </div>
 </body>
 <script>

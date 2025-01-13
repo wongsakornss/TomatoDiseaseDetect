@@ -81,6 +81,7 @@
                     </div>
                     
 
+
                 </div>
             </main>
         </div>
@@ -123,7 +124,11 @@
                             <td class="py-4 px-4">
                                 <button class="text-sm/[12px] bg-yellow-400 text-white py-2 px-1 rounded-lg hover:bg-yellow-600 transition duration-300"
                                     onclick="openPopup(${farm.FarmID})" ${status === 'ไม่ยินยอม' ? 'disabled' : ''}>ผลตรวจดิน</button>
-                                <button class="text-sm/[12px] bg-blue-400 text-white py-2 px-1 rounded-lg hover:bg-blue-600 transition duration-300" ${status === 'ไม่ยินยอม' ? 'disabled' : ''}> รายละเอียด </button>
+                                <button class="text-sm/[12px] bg-blue-400 text-white py-2 px-1 rounded-lg hover:bg-blue-600 transition duration-300"
+                                    ${status === 'ไม่ยินยอม' ? 'disabled' : ''}
+                                    id="showDetailsButton" data-farm-id="${farm.FarmID}">
+                                    รายละเอียด
+                                </button>
                             </td>
                         `;
                         tableBody.appendChild(row);
@@ -281,6 +286,40 @@
                 popup.remove();
             }
         }
+
+        document.getElementById('showDetailsButton').addEventListener('click', function() {
+            const farmId = this.getAttribute('data-farm-id');  // Get farmId dynamically from the button's data attribute
+
+            // Make AJAX request to fetch the saved soil data for this farm
+            fetch(`/api/get_soil_data/${farmId}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Populate the modal with the data
+                    const soilDataContainer = document.getElementById('soilData');
+                    soilDataContainer.innerHTML = `
+                        <p><strong>pH (Buffer):</strong> ${data.pH_buffer}</p>
+                        <p><strong>pH (General):</strong> ${data.pH_general}</p>
+                        <p><strong>Electrical Conductivity (EC):</strong> ${data.EC}</p>
+                        <p><strong>Calcium (Ca):</strong> ${data.Ca}</p>
+                        <p><strong>Soil Texture:</strong> ${data.soil_texture}</p>
+                        <p><strong>Potassium (K):</strong> ${data.K}</p>
+                        <p><strong>Phosphorus (P):</strong> ${data.P}</p>
+                        <p><strong>Magnesium (Mg):</strong> ${data.Mg}</p>
+                        <p><strong>Organic Matter (OM):</strong> ${data.OM}</p>
+                    `;
+
+                    // Show the modal
+                    document.getElementById('modal').classList.remove('hidden');
+                })
+                .catch(error => console.error('Error fetching soil data:', error));
+        });
+
+        // Close the modal when the close button is clicked
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('modal').classList.add('hidden');
+        });
+
+
 
 
 </script>

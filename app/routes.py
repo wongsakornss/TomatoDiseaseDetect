@@ -452,6 +452,28 @@ def save_soil_data(farm_id):
 
     return jsonify({'message': 'Soil data saved successfully!'}), 201
 
+# เรียกดูดินที่บันทึก
+@app.route('/api/get_soil_data/<int:farm_id>', methods=['GET'])
+def get_soil_data(farm_id):
+    # Fetch the soil data for the given farm_id
+    soil_data = SoilAnalysis.query.filter_by(farm_id=farm_id).first()
+
+    if soil_data:
+        # Return the soil data as JSON
+        return jsonify({
+            'pH_buffer': soil_data.pH_buffer,
+            'pH_general': soil_data.pH_general,
+            'EC': soil_data.EC,
+            'Ca': soil_data.Ca,
+            'soil_texture': soil_data.soil_texture,
+            'K': soil_data.K,
+            'P': soil_data.P,
+            'Mg': soil_data.Mg,
+            'OM': soil_data.OM
+        })
+    else:
+        return jsonify({'message': 'No soil data found for this farm.'}), 404
+
 
 # บันทึกการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])
@@ -463,7 +485,16 @@ def chem_record():
 @app.route('/soil_record',methods=['GET','POST'])
 def soil_record():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
-    return render_template('soil_record.html',logged_in=logged_in)
+    user_id = session['user_id']  # เก็บ user_id จาก session
+
+    # ดึงข้อมูล SoilAnalysis สำหรับฟาร์มที่เจ้าของเป็นผู้ใช้คนนี้
+    records = db.session.query(SoilAnalysis, Farms, User) \
+        .join(Farms, Farms.FarmID == SoilAnalysis.farm_id) \
+        .join(User, User.id == Farms.OwnerID) \
+        .filter(Farms.OwnerID == user_id) \
+        .all()
+
+    return render_template('soil_record.html',logged_in=logged_in, records=records)
 
 #โรคและแมลงศัตรูพืชสำคัญ
 @app.route("/diseasesinfo")
@@ -667,4 +698,12 @@ def save_advice():
         return jsonify({"message": "ไม่พบข้อมูลของภาพ"}), 404
 
 
+# บันทึกผลการวิเคราะห์ดิน
+@app.route('/soil_analysis_history',methods=['GET','POST'])
+def soil_analysis_history():
+    
+    
+    records = db.session.query(SoilAnalysis, Farms, User).join(Farms, Farms.FarmID == SoilAnalysis.farm_id).join(User, User.id == Farms.OwnerID).all()
+    print(records)
 
+    return render_template('soil_record.html', records=records)
