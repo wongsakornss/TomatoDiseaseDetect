@@ -19,8 +19,9 @@
                 <ul>
                     <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ค้นหาสวนของเกษตรกร</li>
                     <li class="px-6 py-4 hover:bg-gray-200">เข้าถึงประวัติการใช้สารเคมี</li>
-                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500">การเก็บตัวอย่างดิน</li>
-                    <li class="px-6 py-4 hover:bg-gray-200">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
+                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500" onclick="navigateToHistory()">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToEditAdvice()">เกษตรกรขอคำแนะนำ</li>
                 </ul>
             </nav>
             <br style = "line-height:10;">
@@ -44,41 +45,44 @@
                 <div class="bg-white shadow-md rounded-lg overflow-hidden">
                     <table class="min-w-full bg-white">
                         <thead>
-                            <tr class="w-full bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal">
-                                <th class="py-4 px-4">ชื่อเจ้าของฟาร์ม</th>
-                                <th class="py-4 px-4">ชื่อฟาร์ม</th>
-                                <th class="py-4 px-4">ที่อยู่ของฟาร์ม</th>
-                                <th class="py-4 px-4">วันที่ตรวจสอบ</th>
-                                <th class="py-4 px-4">เวลาตรวจสอบ</th>
+                            <tr class="bg-blue-600 text-left text-white text-sm leading-normal">
+                                <th class="py-4 px-6">ชื่อเจ้าของฟาร์ม</th>
+                                <th class="py-4 px-6">ชื่อฟาร์ม</th>
+                                <th class="py-4 px-10">ที่อยู่ของฟาร์ม</th>
+                                <th class="py-4 px-6">วัน เวลา ที่บันทึก</th>
                                 <th class="py-4 px-4">เนื้อดิน</th>
-                                <th class="py-4 px-4">pH (buffer)</th>
-                                <th class="py-4 px-4">pH (general)</th>
-                                <th class="py-4 px-4">EC</th>
-                                <th class="py-4 px-4">Ca</th>
-                                <th class="py-4 px-4">K</th>
-                                <th class="py-4 px-4">P</th>
-                                <th class="py-4 px-4">Mg</th>
-                                <th class="py-4 px-4">OM</th> 
+                                <th class="py-2 px-4">pH(buffer)</th>
+                                <th class="py-2 px-4">pH(general)</th>
+                                <th class="py-2 px-4">EC</th>
+                                <th class="py-2 px-4">Ca</th>
+                                <th class="py-2 px-4">K</th>
+                                <th class="py-2 px-4">P</th>
+                                <th class="py-2 px-4">Mg</th>
+                                <th class="py-2 px-4">OM</th> 
                             </tr>
-                        </thead>                          
-                        <tbody>
-                        {% for soil_analysis, farm, user in records %}
-                        <tr>
-                            <td>{{ farm.FarmName }}</td>
-                            <td>{{ user.fname }} {{ user.lname }}</td>
-                            <td>{{ soil_analysis.sample_date.strftime('%d/%m/%Y') }}</td>
-                            <td>{{ soil_analysis.sample_date.strftime('%H:%M') }}</td>
-                            <td>{{ soil_analysis.soil_texture }}</td>
-                            <td>{{ soil_analysis.pH_buffer }}</td>
-                            <td>{{ soil_analysis.pH_general }}</td>
-                            <td>{{ soil_analysis.EC }}</td>
-                            <td>{{ soil_analysis.Ca }}</td>
-                            <td>{{ soil_analysis.K }}</td>
-                            <td>{{ soil_analysis.P }}</td>
-                            <td>{{ soil_analysis.Mg }}</td>
-                            <td>{{ soil_analysis.OM }}</td>
-                        </tr>
-                        {% endfor %}
+                        </thead>
+                        <tbody id='user-soil-analysis-table-body'>
+                            {% for soil_analysis, farm, user in records %}
+                            <tr class="hover:bg-gray-100 border-b">
+                                <td class="py-2 px-10 text-sm border-r">{{ user.fname }} {{ user.lname }}</td>
+                                <td class="py-2 px-10 border-r">{{ farm.FarmName }}</td>
+                                <td class="py-6 px-10 text-sm border-r">{{ farm.village }} {{ farm.home_no }} {{ farm.moo }} {{ farm.street }} {{ farm.soi }} {{ farm.Location }}</td>
+                                <td class="py-2 px-10 text-sm border-r">
+                                    {{ soil_analysis.sample_date.strftime('%d/%m/%Y') }}
+                                    <p>{{ soil_analysis.sample_date.strftime('%H:%M') }}</p>
+                                </td>
+                                <td class="py-2 px-6 text-sm border-r">{{ soil_analysis.soil_texture }}</td>
+                                <td class="py-1 px-1 border-r text-center">{{ soil_analysis.pH_buffer }}</td>
+                                <td class="py-1 px-1 border-r text-center">{{ soil_analysis.pH_general }}</td>
+                                <td class="py-1 px-1 border-r text-center">{{ soil_analysis.EC }}</td>
+                                <td class="py-1 px-1 border-r text-center">{{ soil_analysis.Ca }}</td>
+                                <td class="py-1 px-1 border-r text-center">{{ soil_analysis.K }}</td>
+                                <td class="py-1 px-1 border-r text-center">{{ soil_analysis.P }}</td>
+                                <td class="py-1 px-1 border-r text-center">{{ soil_analysis.Mg }}</td>
+                                <td class="py-1 px-1 text-center">{{ soil_analysis.OM }}</td>
+                            </tr>
+                            {% endfor %}
+                            
                     </tbody>
                     </table>
                 </div>
@@ -87,7 +91,44 @@
     </div>
     
 <script>
+        function searchTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const tableBody = document.getElementById('user-soil-analysis-table-body');
+            const rows = tableBody.getElementsByTagName('tr');
 
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName('td');
+                let rowVisible = false;
+
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j]) {
+                        const cellValue = cells[j].textContent || cells[j].innerText;
+                        if (cellValue.toLowerCase().indexOf(filter) > -1) {
+                            rowVisible = true;
+                            break;
+                        }
+                    }
+                }
+                rows[i].style.display = rowVisible ? '' : 'none';
+            }
+        }
+
+        function navigateToLogout() {
+            window.location.href = '/logout';
+        }
+
+        function navigateToSoil() {
+            window.location.href = `/soil_admin`;
+        }
+
+        function navigateToMap(farmId) {
+            window.location.href = `/api/map_admin/${farmId}`;
+        }
+
+        function navigateToEditAdvice() {
+            window.location.href = '/edit_advice'
+        }
 </script>
 </body>
 </html>

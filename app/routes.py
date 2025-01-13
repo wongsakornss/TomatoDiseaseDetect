@@ -702,8 +702,7 @@ def save_advice():
 @app.route('/soil_analysis_history',methods=['GET','POST'])
 def soil_analysis_history():
     
-    
     records = db.session.query(SoilAnalysis, Farms, User).join(Farms, Farms.FarmID == SoilAnalysis.farm_id).join(User, User.id == Farms.OwnerID).all()
     print(records)
 
-    return render_template('soil_record.html', records=records)
+    return render_template('soil_analysis_history.html', records=records)
