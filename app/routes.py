@@ -674,9 +674,10 @@ def submit_advice():
 # ตรวจสอบผลการวินิจฉัย
 @app.route('/disease_advice', methods=['GET'])
 def disease_advice():
+    logged_in = session.get("logged_in", False)
     user_id = session.get('user_id')
     predict_images = PredictImage.query.filter_by(user_id=user_id).all()
-    return render_template('disease_advice.html', predict_images=predict_images)
+    return render_template('disease_advice.html', predict_images=predict_images, logged_in=logged_in)
 
 # แก้ไขผลการวินิจฉัยสำหรับ admin
 @app.route('/edit_advice')
