@@ -518,23 +518,29 @@ def get_disease(diseaseID):
         "symptoms": disease.symptoms,
         "prevention": disease.prevention,
         "treatment": disease.treatment,
-        "image_url": disease.image_url
+        "image_url": disease.image_url,
     })
     
 # ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ
 @app.route('/generalinfo')
 def generalinfo():
-    return render_template('generalinfo.html')
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    user_id = session.get("user_id")  # ดึง user_id จาก session
+    return render_template('generalinfo.html', logged_in=logged_in,user_id=user_id)
 
 # ลักษณะของมะเขือเทศ
 @app.route('/tomatochar')
 def tomatochar():
-    return render_template('tomatochar.html')
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    user_id = session.get("user_id")  # ดึง user_id จาก session
+    return render_template('tomatochar.html', logged_in=logged_in,user_id=user_id)
 
 # วิะีการเพาะปลูกมะเขือเทศ
 @app.route('/howtogrow')
 def howtogrow():
-    return render_template('howtogrow.html')
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    user_id = session.get("user_id")  # ดึง user_id จาก session
+    return render_template('howtogrow.html', logged_in=logged_in,user_id=user_id)
 
 # ส่ง Notification ไปยัง User
 @app.route('/api/notify/<int:farm_id>', methods=['POST'])
