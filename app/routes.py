@@ -31,21 +31,26 @@ def allowed_file(filename):
 #หน้า result
 @app.route('/result', methods=['GET','POST'])
 def result():
-    user_id = session.get('user_id')
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    user_id = session.get('user_id')
+    
     # Get uploaded file
     upload_file = request.files['image_name']
     filename = secure_filename(upload_file.filename)
     file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-    
+     
     # Save file to upload folder
     upload_file.save(file_path)
 
     # Read image
     image = Image.open(upload_file.stream)
     image = image.resize((224, 224))  # Resize Image
-    image_arr = img_to_array(image) / 255.0  # Normalize
-    image_arr = image_arr.reshape(1, 224, 224, 3)  # Reshape model input
+    try:
+        image_arr = img_to_array(image) / 255.0  # Normalize
+        image_arr = image_arr.reshape(1, 224, 224, 3)  # Reshape model input
+    except ValueError as e:
+        flash(f"ไม่สามารถประมวลผลรูปภาพได้: {str(e)}", "error")
+        return render_template("predict.html")
 
     # Make predictions
     predictions = model.predict(image_arr)
@@ -107,18 +112,22 @@ def result():
 
 @app.route('/predict', methods=['GET'])
 def predict():
-    user_id = session.get("user_id")
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    user_id = session.get("user_id")
     return render_template('predict.html', logged_in=logged_in, user_id=user_id)
 
 # Context processor ให้ fname และ lname สามารถเข้าถึงได้ในทุก template
 @app.context_processor
-def inject_user():
-    return dict(user_id=session.get('user_id'), fname=session.get('user_fname'), lname=session.get('user_lname'))
+def inject_session_data():
+    return {
+        'logged_in': session.get("logged_in", False),
+        'user_id': session.get("user_id"),
+        'fname': session.get('user_fname'),
+        'lname': session.get('user_lname'),
+        'admin_id': session.get('admin_id'),
+        'username': session.get('admin_username'),
+    }
 
-@app.context_processor
-def inject_admin():
-    return dict(admin_id=session.get('admin_id'), username=session.get('admin_username'))
 
 # หน้าหลัก
 @app.route('/')
@@ -168,6 +177,7 @@ def login():
         user = User.query.filter((User .email == login_input) | (User .phone == login_input)).first()
         
         if user and bcrypt.checkpw(password.encode('utf-8'), user.password.encode('utf-8')):  # ตรวจสอบรหัสผ่าน
+            session.permanent = True
             session['user_id'] = user.id  # เก็บ ID ของผู้ใช้ใน session
             session['user_fname'] = user.fname  # เก็บชื่อของผู้ใช้ใน session
             session['user_lname'] = user.lname  # เก็บนามสกุลของผู้ใช้ใน session
@@ -206,7 +216,8 @@ def login_admin():
 @app.route('/logout')
 def logout():
     session.clear()  # Clear the session
-    session['user_id'] = None
+    session.pop('user',None)
+    session.pop('admin',None)
     flash('You have been logged out successfully.', 'success') 
     return redirect(url_for('login'))
 
@@ -360,7 +371,7 @@ def map_page():
             'longitude': data.get('longitude'),
             'OwnerID': OwnerID,
             'province_id': data.get('province_id'),
-            'district_id': data.get('district_id'),
+            'district_id': data.get('district_id'),  
             'subdistrict_id': data.get('subdistrict_id'),
         }
         # Call API to save farm data
