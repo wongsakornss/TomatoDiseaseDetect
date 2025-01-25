@@ -71,11 +71,11 @@ def result():
     print("Class index ", predicted_class)
     print(predicted_label)
     
-    # Query disease information from the database
+    # Query disease information from database
     disease_info = DiseaseInfo.query.filter_by(name=predicted_label).first()
 
     if disease_info:
-        # Pass disease information to the result page
+        # result page
         return render_template(
             'result.html',
             prediction=predicted_label,
@@ -90,7 +90,7 @@ def result():
             user_id=user_id
         )
     else:
-        # Handle the case where no disease information is found
+        # No disease information found
         return render_template(
             'result.html',
             prediction=predicted_label,
@@ -200,6 +200,7 @@ def login_admin():
             flash('Invalid username or password')
 
     return render_template('login_admin.html')
+
 
 
 @app.route('/logout')
