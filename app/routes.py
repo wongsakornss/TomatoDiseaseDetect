@@ -321,7 +321,8 @@ def get_user_data_soil():
             'admin_id': noti.admin_id,
             'user_id': noti.user_id,
             'farm_id': noti.farm_id,
-            'status' : noti.status
+            'status' : noti.status,
+            'subject': noti.subject
             } for noti in notify]
 
     return jsonify({'users': user_list, 'farms_data': farms_data, 'notify': notify_list})
@@ -414,7 +415,8 @@ def map_admin(farm_id):
 # Admin ส่งคำขอลงพื้นที่เก็บตัวอย่างดิน
 @app.route('/collect_soil_admin')
 def soil_sample_request():
-    notifications = Notification.query.all()  # Fetch notifications
+    # ดึงข้อมูล Notification ที่มี subject ตรงกับ 'เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน'
+    notifications = Notification.query.filter_by(subject='เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน').all()
     notify_list = [{
         'id': noti.id,
         'admin_id': noti.admin_id,
@@ -547,7 +549,7 @@ def tomatochar():
     user_id = session.get("user_id")  # ดึง user_id จาก session
     return render_template('tomatochar.html', logged_in=logged_in,user_id=user_id)
 
-# วิะีการเพาะปลูกมะเขือเทศ
+# วิธีการเพาะปลูกมะเขือเทศ
 @app.route('/howtogrow')
 def howtogrow():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
@@ -583,6 +585,12 @@ def send_notification(farm_id):
         current_datetime = datetime.now()
         notification_date = current_datetime.strftime('%Y-%m-%d')  # แปลงเป็นรูปแบบวันที่
         notification_time = current_datetime.strftime('%H:%M:%S')  # แปลงเป็นรูปแบบเวลา 
+        
+    # กำหนดสถานะตามหัวข้อ
+    if subject == "ข้อความจากเจ้าหน้าที่":
+        status = "เสร็จสิ้น"  # กำหนดสถานะอื่นที่ไม่ใช่ "รอการยืนยัน"
+    else:
+        status = "รอการยืนยัน"  # ใช้ค่า default
 
     try:
         # Save notification
