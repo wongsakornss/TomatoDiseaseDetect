@@ -90,57 +90,62 @@
     
 <script>
     async function fetchData() {
-    try {
-        const response = await axios.get('/api/user_data_soil');
-        if (response.status === 200) {
-            const users = response.data.users;
-            const farmsData = response.data.farms_data;
-            const notifyList = response.data.notify;
-
-            // สถานะที่ต้องการกรอง
-            const allowedStatuses = ['ไม่ยินยอม', 'กำลังดำเนินการ', 'เสร็จสิ้น'];
-
-            const tableBody = document.getElementById('user-farm-table-body');
-            tableBody.innerHTML = ''; // ลบแถวเก่าออก
-
-            farmsData.forEach(farmData => {
-                farmData.farms.forEach(farm => {
-                    // ค้นหาผู้ใช้ที่เกี่ยวข้อง
-                    const user = users.find(user => user.id === farmData.user_id);
-                    const notify = notifyList.find(n => n.farm_id === farm.FarmID); // ค้นหาสถานะจาก notify โดยตรงกับ farm_id
-
-                    if (user && farm && notify && allowedStatuses.includes(notify.status)) {
-                        // แสดงสถานะจาก notify
-                        const status = notify ? notify.status : 'กำลังดำเนินการ';
-
-                        // เพิ่มแถวลงในตาราง
-                        const row = document.createElement('tr');
-                        row.innerHTML = `
-                            <td class="py-4 px-4">${user.fname} ${user.lname}</td>
-                            <td class="py-4 px-4">${farm.FarmName}</td>
-                            <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
-                            <td class="py-4 px-4">${user.email}</td>
-                            <td class="py-4 px-4">${user.phone}</td>
-                            <td class="py-4 px-4 text-blue-500">${status}</td>
-                            <td class="py-4 px-4">
-                                <button class="text-sm/[12px] bg-yellow-400 text-white py-2 px-1 rounded-lg hover:bg-yellow-600 transition duration-300"
-                                    onclick="openPopup(${farm.FarmID})" ${status === 'ไม่ยินยอม' ? 'disabled' : ''}>ผลตรวจดิน</button>
-                                <button class="text-sm/[12px] bg-blue-400 text-white py-2 px-1 rounded-lg hover:bg-blue-600 transition duration-300"
-                                    ${status === 'ไม่ยินยอม' ? 'disabled' : ''}
-                                    id="showDetailsButton" data-farm-id="${farm.FarmID}">
-                                    รายละเอียด
-                                </button>
-                            </td>
-                        `;
-                        tableBody.appendChild(row);
-                    }
+        try {
+            const response = await axios.get('/api/user_data_soil');
+            if (response.status === 200) {
+                const users = response.data.users;
+                const farmsData = response.data.farms_data;
+                const notifyList = response.data.notify;
+    
+                // กรอง Notification ที่มีหัวข้อไม่ใช่ "ส่งข้อความไปยังเกษตรกร"
+                const filteredNotifyList = notifyList.filter(noti => noti.subject !== "ส่งข้อความไปยังเกษตรกร");
+    
+                // สถานะที่ต้องการกรอง
+                const allowedStatuses = ['รอการยืนยัน','ไม่ยินยอม', 'กำลังดำเนินการ', 'เสร็จสิ้น'];
+    
+                const tableBody = document.getElementById('user-farm-table-body');
+                tableBody.innerHTML = ''; // ลบแถวเก่าออก
+    
+                farmsData.forEach(farmData => {
+                    farmData.farms.forEach(farm => {
+                        // ค้นหาผู้ใช้ที่เกี่ยวข้อง
+                        const user = users.find(user => user.id === farmData.user_id);
+                        const notify = notifyList.filter(n => n.farm_id === farm.FarmID && n.subject === 'เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน'); // ใช้ filter แทน find
+    
+                        if (user && farm && notify.length > 0) {
+                            notify.forEach(notification => {
+                                const status = notification.status;
+                                if (allowedStatuses.includes(status)) {
+                                    // เพิ่มแถวลงในตาราง
+                                    const row = document.createElement('tr');
+                                    row.innerHTML = `
+                                        <td class="py-4 px-4">${user.fname} ${user.lname}</td>
+                                        <td class="py-4 px-4">${farm.FarmName}</td>
+                                        <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
+                                        <td class="py-4 px-4">${user.email}</td>
+                                        <td class="py-4 px-4">${user.phone}</td>
+                                        <td class="py-4 px-4 text-blue-500">${status}</td>
+                                        <td class="py-4 px-4">
+                                            <button class="text-sm/[12px] bg-yellow-400 text-white py-2 px-1 rounded-lg hover:bg-yellow-600 transition duration-300"
+                                                onclick="openPopup(${farm.FarmID})" ${status === 'ไม่ยินยอม' ? 'disabled' : ''}>ผลตรวจดิน</button>
+                                            <button class="text-sm/[12px] bg-blue-400 text-white py-2 px-1 rounded-lg hover:bg-blue-600 transition duration-300"
+                                                ${status === 'ไม่ยินยอม' ? 'disabled' : ''}
+                                                id="showDetailsButton" data-farm-id="${farm.FarmID}">
+                                                รายละเอียด
+                                            </button>
+                                        </td>
+                                    `;
+                                    tableBody.appendChild(row);
+                                }
+                            });
+                        }
+                    });
                 });
-            });
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
         }
-    } catch (error) {
-        console.error('Error fetching data:', error);
     }
-}
 
 
 

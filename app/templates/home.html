@@ -190,7 +190,7 @@
             if (notification.subject === 'ข้อความจากเจ้าหน้าที่') {
                 return '';
             }
-            if (notification.status === 'ยินยอม') {
+            if (notification.status === 'กำลังดำเนินการ') {
                 return `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
             } else if (notification.status === 'ไม่ยินยอม') {
                 return `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
