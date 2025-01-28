@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+</head>
+<body>
+    <h1>User Profile</h1>
+    <form method="POST">
+        <label for="fname">First Name:</label>
+        <input type="text" id="fname" name="fname" value="{{ user.fname }}" required>
+        <br>
+        <label for="lname">Last Name:</label>
+        <input type="text" id="lname" name="lname" value="{{ user.lname }}" required>
+        <br>
+        <label for="phone">Phone Number:</label>
+        <input type="text" id="phone" name="phone" value="{{ user.phone }}" required>
+        <br>
+        <label for="password">New Password (ถ้าไม่ต้องการเปลี่ยนให้เว้นว่าง):</label>
+        <input type="password" id="password" name="password">
+        <br>
+        <button type="submit">Update Profile</button>
+    </form>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</body>
+</html>
