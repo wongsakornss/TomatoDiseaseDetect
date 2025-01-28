@@ -32,7 +32,7 @@
         .card img {
             object-fit: cover;
             width: 100%;
-            height: 150px; /* กำหนดความสูงของภาพ */
+            height: 155px; /* กำหนดความสูงของภาพ */
             border-top-left-radius: 5px;
             border-top-right-radius: 5px;
         }
@@ -102,6 +102,19 @@
             font-weight: bold;
             color: #007bff !important;
         }
+
+        .popup img {
+            display: block;
+            margin: 0 auto;
+            width: 100%; /* กำหนดให้ภาพเต็มความกว้างของ container */
+            max-width: 450px; /* จำกัดความกว้างสูงสุด */
+            height: 320px; /* ปรับความสูงตามสัดส่วน */
+            border-radius: 8px;
+            object-fit: cover; /* ครอบตัดภาพ */
+            margin-bottom: 10px; /*ระยะห่างภาพกับตัวอักษร*/
+        }
+
+
     </style>
 </head>
 <body>
@@ -149,9 +162,9 @@
         <h1 class="mb-4">โรคและแมลงศัตรูที่สำคัญ</h1>
         <div class="row">
             {% for disease in diseases %}
-            <div class="col-md-3">
+            <div class="col-md-3 col-sm-6 col-12">
                 <div class="card" onclick="openPopup({{ disease.diseaseID }})">
-                    <img src="{{ disease.image_url }}" class="card-img-top" alt="{{ disease.name }}">
+                    <img src="{{ disease.image_url }}" alt="{{ disease.name }}">
                     <div class="card-body">
                         <h5 class="card-title">{{ disease.name }}</h5>
                     </div>

@@ -7,12 +7,14 @@ from PIL import Image
 import numpy as np
 import tensorflow as tf
 import bcrypt
+import torch
 from werkzeug.utils import secure_filename
 from keras.preprocessing.image import img_to_array
 from datetime import datetime
 
 # Load model
-model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
+#model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
+model = torch.load('app\static\models\Resnet34.pth', map_location=torch.device('cpu'))
 
 # Directory to save uploaded images
 BASE_PATH = os.getcwd()
