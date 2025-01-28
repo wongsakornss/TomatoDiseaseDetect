@@ -186,7 +186,7 @@ def login():
             print('Session :', session)
             return redirect(url_for('home'))  # Redirect ไปยังหน้า Home
         else:
-            flash('Invalid email or password')
+            flash('Invalid email or password', 'danger')  # แสดงข้อความ error
 
     return render_template('login.html')
 
@@ -733,3 +733,29 @@ def soil_analysis_history():
     print(records)
 
     return render_template('soil_analysis_history.html', records=records)
+
+# User Profile Update
+@app.route('/profile', methods=['GET', 'POST'])
+def profile():
+    if not session.get('logged_in'):  
+        flash('Please login to access this page.', 'danger')
+        return redirect(url_for('login'))
+
+    user_id = session.get('user_id')  
+    user = User.query.get(user_id)  
+
+    if request.method == 'POST':
+        user.fname = request.form['fname']
+        user.lname = request.form['lname']
+        user.phone = request.form['phone']
+        
+        # ตรวจสอบว่ามีการอัปเดตรหัสผ่านหรือไม่
+        new_password = request.form['password']
+        if new_password:
+            user.password = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        
+        db.session.commit()
+        flash('Your profile has been updated!', 'success')
+        return redirect(url_for('profile'))
+    
+    return render_template('profile.html', user=user, logged_in=True)
