@@ -5,57 +5,142 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prediction Result</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>
-        body {
-            background-color: #f8f9fa; 
-            color: #333; 
-            font-family: Arial, sans-serif;
-        }
 
-        .rounded-box {
-            background-color: #ffffff; 
-            border-radius: 15px; 
-            padding: 30px;
-            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); 
-            margin-top: 20px; 
-        }
 
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #5A6C57;
-        }
+<style>
+/* ----------------------- พื้นหลังและฟอนต์หลัก ----------------------- */
+body {
+    background-color: #0D0D0D; /* สีดำสนิท */
+    color: #FFFFFF; /* สีฟอนต์ขาว */
+    font-family: 'Poppins', sans-serif;
+}
 
-        #imagePreview {
-            display: none;
-            max-width: 100%; /* Make image responsive */
-            max-height: 300px;
-            margin-top: 10px;
-            border: 1px solid #ccc;
-            border-radius: 10px;
-        }
+h2 {
+    text-align: center;
+    color: #00FF00;
+}
 
-        button {
-            background-color: #5A6C57; 
-            border: none;
-            color: white; 
-        }
+/* ----------------------- Navbar ----------------------- */
+.navbar {
+    background: linear-gradient(45deg, #003300, #006600); /* เขียวเข้ม Gradient */
+    box-shadow: 0px 4px 15px rgba(0, 255, 0, 0.3); /* เงาสีเขียว */
+}
 
-        button:hover {
-            background-color: #4d5b49; 
-        }
+.navbar .nav-link {
+    color: #00FF00 !important;
+    font-weight: bold;
+    transition: color 0.3s ease-in-out;
+}
 
-        .alert {
-            margin-top: 20px; 
-        }
+.navbar .nav-link:hover {
+    color: #33FF33 !important;
+    text-shadow: 0 0 10px #00FF00;
+}
 
-        .text-red {
-            color: #d9534f;
-        }
+/* ----------------------- ปุ่ม (Buttons) ----------------------- */
+button, .btn {
+    background-color: black;
+    color: #00FF00;
+    border: 2px solid #00FF00;
+    padding: 10px 15px;
+    font-weight: bold;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.6);
+}
 
-        .small-text {
-            font-size: 0.95rem;
-        }
+button:hover, .btn:hover {
+    background-color: #003300;
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.9);
+}
+
+/* ----------------------- กล่องแสดงผลการทำนาย ----------------------- */
+.rounded-box {
+    background-color: #121212;
+    border-radius: 15px;
+    padding: 30px;
+    border: 2px solid #00FF00;
+    box-shadow: 0px 0px 20px rgba(0, 255, 0, 0.5);
+    transition: all 0.3s ease-in-out;
+}
+
+.rounded-box:hover {
+    transform: scale(1.02);
+    box-shadow: 0px 0px 30px rgba(0, 255, 0, 0.7);
+}
+
+/* ----------------------- รูปภาพแสดงผลการทำนาย ----------------------- */
+img[name="image_url"] {
+    width: 340px;
+    height: 260px;
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    border: 2px solid #d4f5d4;
+    box-shadow: 0px 0px 15px rgba(0, 255, 0, 0.6);
+}
+
+/* ----------------------- ข้อความแจ้งเตือน ----------------------- */
+.alert {
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: large;
+    background-color: #222;
+    color: #ffffff;
+    border: 2px solid #00FF00;
+    box-shadow: 0px 0px 10px rgba(0, 255, 0, 0.5);
+}
+
+/* ----------------------- Modal (กล่องคำแนะนำเพิ่มเติม) ----------------------- */
+.modal-content {
+    background-color: #121212;
+    border-radius: 15px;
+    box-shadow: 0px 0px 25px rgba(0, 255, 0, 0.7);
+}
+
+.modal-header {
+    background-color: #003300;
+    color: white;
+    border-radius: 15px 15px 0 0;
+}
+
+/* ----------------------- Footer ----------------------- */
+.footer {
+    text-align: center;
+    padding: 15px;
+    background: linear-gradient(45deg, #003300, #006600);
+    color: white;
+    margin-top: 20px;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0px 0px 15px rgba(0, 255, 0, 0.6);
+}
+
+/* ----------------------- Responsive Design ----------------------- */
+@keyframes neonGlow {
+    0% { box-shadow: 0 0 5px #00FF00; }
+    50% { box-shadow: 0 0 20px #00FF00; }
+    100% { box-shadow: 0 0 5px #00FF00; }
+}
+
+.rounded-box, button, .btn {
+    animation: neonGlow 1.5s infinite alternate;
+}
+
+@media (max-width: 768px) {
+    .rounded-box {
+        padding: 20px;
+    }
+
+    .navbar .navbar-brand {
+        font-size: 18px;
+    }
+
+    button, .btn {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+}
+
     </style>
     <script>
         function previewImage(event) {
@@ -74,7 +159,7 @@
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="/">DTD</a>
+        <a class="navbar-brand" href="/" style="color: #00FF00; font-weight: bold; text-shadow: 0 0 10px #00FF00;">DTD</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -149,9 +234,11 @@
                 {% else %}
                     <a class="btn btn-secondary btn-block menu-box disabled">🔒 ขอคำแนะนำเพิ่มเติม</a>
                 {% endif %}
+                <br>
                 <p class="small-text text-red">*หากไม่มั่นใจในผลการทำนายคุณสามารถส่งคำขอให้เจ้าหน้าที่ตรวจสอบได้ด้วยการกดปุ่ม "ขอคำแนะนำเพิ่มเติม"*</p>                  
                 </div>
         </div>
+        <br>
     </div>
 
 <!-- Modal สำหรับคำแนะนำเพิ่มเติม -->

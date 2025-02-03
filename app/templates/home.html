@@ -13,10 +13,17 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
+
+<style>
+    body {
+        font-size: larger;
+    }
+</style>
+
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <a class="navbar-brand" href="/">DTD</a>
+    <a class="navbar-brand" href="/" style="color: #00FF00; font-weight: bold; text-shadow: 0 0 10px #00FF00;">DTD</a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -92,7 +99,7 @@
   </nav>
 
     <header>
-        <h1>เว็บแอปพลิเคชันสำหรับตรวจจับโรคบนใบมะเขือเทศ</h1>
+        <h2>ระบบจัดการด้านดินและเคมีภัณฑ์ในโรคพืชของมะเขือเทศ</h2>
     </header>
 
     <div class="menu-container">
@@ -138,6 +145,19 @@
         {% else %}
         <div class="menu-box disabled">
             <h3>ผลตรวจดิน</h3>
+            <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
+        </div>
+        {% endif %}
+        {% if logged_in %}
+        <a href="/chem_home">
+            <div class="menu-box">
+                <h3>บันทึกการใช้สารเคมี</h3>
+                <p>บันทึกการใช้สารเคมี ประวัติการใช้สารเคมี</p>
+            </div>
+        </a>
+        {% else %}
+        <div class="menu-box disabled">
+            <h3>บันทึกการใช้สารเคมี</h3>
             <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
         {% endif %}

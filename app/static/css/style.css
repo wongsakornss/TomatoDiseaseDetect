@@ -5,14 +5,8 @@
   margin-top: 10px;
 }
 
-body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-  background-color: #f4f4f4;
-}
 header {
-  background: #35424a;
+  background: #010a00;
   color: #ffffff;
   padding: 20px 0;
   text-align: center;
@@ -111,4 +105,137 @@ a:hover, a:focus, a:active {
   overflow-y: auto; /* เพิ่ม Scroll Bar */
   overflow-x: hidden; /* ป้องกัน Scroll แนวนอน */
   padding-right: 10px; /* เพิ่มระยะห่างเพื่อให้ Scroll Bar ไม่ทับข้อความ */
+}
+
+body {
+  background-image: url('../img/Home.jpeg');
+  height: auto;
+  width: auto;
+}
+
+
+h2 {
+  text-align: center;
+  color: #00FF00;
+}
+
+/* ----------------------- Navbar ----------------------- */
+.navbar {
+  background: linear-gradient(45deg, #003300, #006600); /* เขียวเข้ม Gradient */
+  box-shadow: 0px 4px 15px rgba(0, 255, 0, 0.3); /* เงาสีเขียว */
+}
+
+.navbar .nav-link {
+  color: #00FF00 !important;
+  font-weight: bold;
+  transition: color 0.3s ease-in-out;
+}
+
+.navbar .nav-link:hover {
+  color: #33FF33 !important;
+  text-shadow: 0 0 10px #00FF00;
+}
+
+/* ----------------------- ปุ่ม (Buttons) ----------------------- */
+button, .btn {
+  background-color: black;
+  color: #00FF00;
+  border: 2px solid #00FF00;
+  padding: 10px 15px;
+  font-weight: bold;
+  transition: all 0.3s ease-in-out;
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.6);
+}
+
+button:hover, .btn:hover {
+  background-color: #003300;
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.9);
+}
+
+/* ----------------------- กล่องแสดงผลการทำนาย ----------------------- */
+.rounded-box {
+  background-color: #121212;
+  border-radius: 15px;
+  padding: 30px;
+  border: 2px solid #00FF00;
+  box-shadow: 0px 0px 20px rgba(0, 255, 0, 0.5);
+  transition: all 0.3s ease-in-out;
+}
+
+.rounded-box:hover {
+  transform: scale(1.02);
+  box-shadow: 0px 0px 30px rgba(0, 255, 0, 0.7);
+}
+
+/* ----------------------- รูปภาพแสดงผลการทำนาย ----------------------- */
+img[name="image_url"] {
+  width: 340px;
+  height: 260px;
+  display: block;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 2px solid #d4f5d4;
+  box-shadow: 0px 0px 15px rgba(0, 255, 0, 0.6);
+}
+
+/* ----------------------- ข้อความแจ้งเตือน ----------------------- */
+.alert {
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: large;
+  background-color: #222;
+  color: #ffffff;
+  border: 2px solid #00FF00;
+  box-shadow: 0px 0px 10px rgba(0, 255, 0, 0.5);
+}
+
+/* ----------------------- Modal (กล่องคำแนะนำเพิ่มเติม) ----------------------- */
+.modal-content {
+  background-color: #121212;
+  border-radius: 15px;
+  box-shadow: 0px 0px 25px rgba(0, 255, 0, 0.7);
+}
+
+.modal-header {
+  background-color: #003300;
+  color: white;
+  border-radius: 15px 15px 0 0;
+}
+
+/* ----------------------- Footer ----------------------- */
+.footer {
+  text-align: center;
+  padding: 15px;
+  background: linear-gradient(45deg, #003300, #006600);
+  color: white;
+  margin-top: 20px;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0px 0px 15px rgba(0, 255, 0, 0.6);
+}
+
+/* ----------------------- Responsive Design ----------------------- */
+@keyframes neonGlow {
+  0% { box-shadow: 0 0 5px #00FF00; }
+  50% { box-shadow: 0 0 20px #00FF00; }
+  100% { box-shadow: 0 0 5px #00FF00; }
+}
+
+.rounded-box, .menu-box {
+  animation: neonGlow 1.5s infinite alternate;
+}
+
+@media (max-width: 768px) {
+  .rounded-box {
+      padding: 20px;
+  }
+
+  .navbar .navbar-brand {
+      font-size: 18px;
+  }
+
+  button, .btn {
+      font-size: 14px;
+      padding: 8px 12px;
+  }
 }

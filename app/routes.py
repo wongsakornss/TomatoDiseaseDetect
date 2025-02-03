@@ -14,7 +14,7 @@ from datetime import datetime
 
 # Load model
 #model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
-model = torch.load('app\static\models\Resnet34.pth', map_location=torch.device('cpu'))
+#model = torch.load('app\static\models\Resnet34.pth', map_location=torch.device('cpu'))
 
 # Directory to save uploaded images
 BASE_PATH = os.getcwd()
@@ -471,7 +471,7 @@ def save_soil_data(farm_id):
 # เรียกดูดินที่บันทึก
 @app.route('/api/get_soil_data/<int:farm_id>', methods=['GET'])
 def get_soil_data(farm_id):
-    # Fetch the soil data for the given farm_id
+    # Fetch soil data from farm_id
     soil_data = SoilAnalysis.query.filter_by(farm_id=farm_id).first()
 
     if soil_data:
@@ -490,12 +490,19 @@ def get_soil_data(farm_id):
     else:
         return jsonify({'message': 'No soil data found for this farm.'}), 404
 
+# chem_home
+@app.route('/chem_home', methods=['GET'])
+def chemical_home():
+    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
+    return render_template('chem_home.html',logged_in=logged_in)
 
 # บันทึกการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])
 def chem_record():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
-    return render_template('chem_record.html',logged_in=logged_in)
+    user_id = session.get('user_id')
+    farms = Farms.query.filter_by(OwnerID=user_id).all()
+    return render_template('chem_record.html',logged_in=logged_in, farms=farms)
 
 # ประวัติการส่งตัวอย่างดิน soil_record.html
 @app.route('/soil_record',methods=['GET','POST'])
@@ -725,7 +732,6 @@ def save_advice():
         return jsonify({"message": "คำแนะนำถูกบันทึกเรียบร้อย"}), 200
     else:
         return jsonify({"message": "ไม่พบข้อมูลของภาพ"}), 404
-
 
 # บันทึกผลการวิเคราะห์ดิน
 @app.route('/soil_analysis_history',methods=['GET','POST'])
