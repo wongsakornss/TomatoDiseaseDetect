@@ -10,8 +10,7 @@
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
@@ -19,9 +18,13 @@
         #map { height: 500px; width: 100%; margin-top: 20px; }
         
         body {
+            background-image: url();
+            background-color: black;
             margin: 0;
             padding: 20px;
+            font-size: large;
             box-sizing: border-box;
+            color: rgb(255, 255, 255);
         }
         nav {
             margin-bottom: 20px;
@@ -46,6 +49,15 @@
         .submit-btn:hover {
             background-color: #0056b3;
         }
+
+        .table-bordered {
+            color:#fff;
+        }
+        
+        .farm-table-body {
+            color: #fff;
+        }
+
     </style>
 </head>
 <body>
@@ -202,7 +214,7 @@
                     <th>จัดการฟาร์ม</th>
                 </tr>
             </thead>
-            <tbody id="farm-table-body">
+            <tbody class="farm-table-body" id="farm-table-body">
                 <!-- ตารางแสดงสวน จาก user_id -->
             </tbody>
         </table>
