@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prediction Result</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
 
 <style>
 /* ----------------------- พื้นหลังและฟอนต์หลัก ----------------------- */
@@ -15,9 +15,12 @@ body {
     font-family: 'Poppins', sans-serif;
 }
 
-h2 {
+.col-md-8.rounded-box h2 {
+    font-size: 24px !important;
+}
+
+.col-md-8.rounded-box {
     text-align: center;
-    color: #00FF00;
 }
 
 /* ----------------------- Navbar ----------------------- */
@@ -211,7 +214,7 @@ img[name="image_url"] {
     <div class="container mt-5">
         <div class="row justify-content-center">
             <div class="col-md-8 rounded-box">
-                <h2>ผลการทำนาย</h2>
+                <h2 class="text-center">ผลการทำนาย</h2>
                 <img name="image_url" src="{{ image_url }}" alt="Uploaded Image" class="img-fluid" style="display: block; margin: 0 auto;">
                 <input type="hidden" name="image_url" value="{{ image_url }}">
                 <div class="alert alert-info mt-4" role="alert">
@@ -259,13 +262,11 @@ img[name="image_url"] {
                     <!-- Hidden input to pass the image URL -->
                     <input type="hidden" name="image_url" value="{{ image_url }}">
                     <div class="form-group">
-                        <label for="predictionResult">ผลการทำนาย:</label>
-                        <p id="predictionResult">{{ prediction }}</p>
+                        <label for="predictionResult" id="predictionResult">ผลการทำนาย: {{ prediction }}</label>
                         <input type="hidden" name="prediction_result" value="{{ prediction }}">
                     </div>
                     <div class="form-group">
-                        <label for="confidenceRate">ค่าความเชื่อมั่น:</label>
-                        <p id="confidenceRate">{{ confidence }}</p>
+                        <label for="confidenceRate" id="confidenceRate">ค่าความเชื่อมั่น: {{ confidence }}</label>
                         <input type="hidden" name="confidence_rate" value="{{ confidence }}">
                     </div>
                     <div class="form-group">

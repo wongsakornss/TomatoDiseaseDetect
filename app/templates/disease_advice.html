@@ -175,7 +175,7 @@
                 </tr>
             </thead>
             <tbody>
-                {% for image in predict_images %}
+                {% for image in predict_images | sort(attribute='request_date', reverse=True)%}
                     <tr>
                         <td>
                             <img src="{{ image.image_url }}" alt="Prediction Image" width="100">
