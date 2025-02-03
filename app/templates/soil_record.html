@@ -1,148 +1,121 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tomato Leaf Disease Detection Web Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <style>
         .details {
-            display: none; /* ซ่อนรายละเอียดเริ่มต้น */
+            display: none; /* Hide details by default */
         }
     </style>
-
-    <script>
-        $(document).ready(function() {
-            // Add cursor pointer for clickable rows
-            $('.clickable').css('cursor', 'pointer');
-        });
-    </script>
-
 </head>
-<body>
+<body class="bg-gray-100">
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="/">DTD</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-          <div class="navbar-nav">
-            <ul class="navbar-nav mr-auto">
-                {% if logged_in %}
-                <li class="nav-item">
-                    <a class="nav-item nav-link" href="/">หน้าหลัก</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/predict">ตรวจสอบโรค</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/soil_record">ผลตรวจดิน</a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                      ข้อมูลทั่วไป
-                    </a>
-                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                      <a class="dropdown-item" href="/howtogrow">วิธีการเพาะปลูก</a>
-                      <div class="dropdown-divider"></div>
-                      <a class="dropdown-item" href="/tomatochar">ลักษณะของมะเขือเทศ</a>
-                      <div class="dropdown-divider"></div>
-                      <a class="dropdown-item" href="/diseasesinfo">โรคและแมลงศัตรู</a>
-                      <div class="dropdown-divider"></div>
-                    </div>
-                </li>
-                {% else %}
-                <li class="nav-item">
-                    <a class="nav-item nav-link" href="/">หน้าหลัก</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/predict">ตรวจสอบโรค</a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                      ข้อมูลทั่วไป
-                    </a>
-                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                      <a class="dropdown-item" href="/howtogrow">วิธีการเพาะปลูก</a>
-                      <div class="dropdown-divider"></div>
-                      <a class="dropdown-item" href="/tomatochar">ลักษณะของมะเขือเทศ</a>
-                      <div class="dropdown-divider"></div>
-                      <a class="dropdown-item" href="/diseasesinfo">โรคและแมลงศัตรู</a>
-                      <div class="dropdown-divider"></div>
-                    </div>
-                </li>
-                {% endif %}
-            </ul>
-          </div>
-        </div>
-        <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-2 flex justify-between items-center">
+            <a class="text-xl font-bold text-gray-800" href="/">DTD</a>
+            <button class="text-gray-800 md:hidden" id="navbar-toggle">
+                <i class="fas fa-bars"></i>
             </button>
-            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                {% if logged_in %}
-                    <a class="dropdown-item" href="/profile">Profile</a>
-                    <a class="dropdown-item" href="/logout">Logout</a>
-                {% else %}
-                    <a class="dropdown-item" href="/login">Login</a>
-                {% endif %}
+            <div class="hidden md:flex md:items-center md:space-x-4" id="navbar-menu">
+                <ul class="flex space-x-4">
+                    {% if logged_in %}
+                    <li><a class="text-gray-800 hover:text-gray-600" href="/">หน้าหลัก</a></li>
+                    <li><a class="text-gray-800 hover:text-gray-600" href="/predict">ตรวจสอบโรค</a></li>
+                    <li><a class="text-gray-800 hover:text-gray-600" href="/map">ปักหมุดแผนที่</a></li>
+                    <li><a class="text-gray-800 hover:text-gray-600" href="/soil_record">ผลตรวจดิน</a></li>
+                    <li class="relative group">
+                        <a class="text-gray-800 hover:text-gray-600" href="#">ข้อมูลทั่วไป <i class="fas fa-caret-down"></i></a>
+                        <div class="absolute hidden group-hover:block bg-white shadow-md mt-2 rounded-md">
+                            <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/howtogrow">วิธีการเพาะปลูก</a>
+                            <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/tomatochar">ลักษณะของมะเขือเทศ</a>
+                            <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/diseasesinfo">โรคและแมลงศัตรู</a>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li><a class="text-gray-800 hover:text-gray-600" href="/">หน้าหลัก</a></li>
+                    <li><a class="text-gray-800 hover:text-gray-600" href="/predict">ตรวจสอบโรค</a></li>
+                    <li class="relative group">
+                        <a class="text-gray-800 hover:text-gray-600" href="#">ข้อมูลทั่วไป <i class="fas fa-caret-down"></i></a>
+                        <div class="absolute hidden group-hover:block bg-white shadow-md mt-2 rounded-md">
+                            <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/howtogrow">วิธีการเพาะปลูก</a>
+                            <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/tomatochar">ลักษณะของมะเขือเทศ</a>
+                            <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/diseasesinfo">โรคและแมลงศัตรู</a>
+                        </div>
+                    </li>
+                    {% endif %}
+                </ul>
+                <div class="relative">
+                    <button class="text-gray-800 hover:text-gray-600" id="user-menu-button">
+                        <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
+                    </button>
+                    <div class="absolute hidden bg-white shadow-md mt-2 rounded-md" id="user-menu">
+                        {% if logged_in %}
+                        <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/profile">Profile</a>
+                        <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/logout">Logout</a>
+                        {% else %}
+                        <a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/login">Login</a>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         </div>
-      </nav>
+    </nav>
 
-      <div class="container mt-5">
-        <h4 class="mb-4 text-white">ประวัติการเก็บตัวอย่างดิน</h4>
-        <table class="table table-bordered">
-            <thead class="table-dark">
-                <tr>
-                    <th>ชื่อฟาร์ม</th>
-                    <th>เจ้าของฟาร์ม</th>
-                    <th>วันที่ตรวจสอบ</th>
-                    <th>เวลาตรวจสอบ</th>
-                    <th>เนื้อดิน</th>
-                    <th>pH (buffer)</th>
-                    <th>pH (general)</th>
-                    <th>EC</th>
-                    <th>Ca</th>
-                    <th>K</th>
-                    <th>P</th>
-                    <th>Mg</th>
-                    <th>OM</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for soil_analysis, farm, user in records %}
-                <tr>
-                    <td>{{ farm.FarmName }}</td>
-                    <td>{{ user.fname }} {{ user.lname }}</td>
-                    <td>{{ soil_analysis.sample_date.strftime('%d/%m/%Y') }}</td>
-                    <td>{{ soil_analysis.sample_date.strftime('%H:%M') }}</td>
-                    <td>{{ soil_analysis.soil_texture }}</td>
-                    <td>{{ soil_analysis.pH_buffer }}</td>
-                    <td>{{ soil_analysis.pH_general }}</td>
-                    <td>{{ soil_analysis.EC }}</td>
-                    <td>{{ soil_analysis.Ca }}</td>
-                    <td>{{ soil_analysis.K }}</td>
-                    <td>{{ soil_analysis.P }}</td>
-                    <td>{{ soil_analysis.Mg }}</td>
-                    <td>{{ soil_analysis.OM }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="container mx-auto px-4 py-8">
+        <div class="overflow-x-auto">
+            <table class="min-w-full bg-white border border-gray-200">
+                <thead class="bg-gray-800 text-white">
+                    <tr>
+                        <th class="py-2 px-4 border-b">ชื่อฟาร์ม</th>
+                        <th class="py-2 px-4 border-b">เจ้าของฟาร์ม</th>
+                        <th class="py-2 px-4 border-b">วันที่ตรวจสอบ</th>
+                        <th class="py-2 px-4 border-b">เวลาตรวจสอบ</th>
+                        <th class="py-2 px-4 border-b">เนื้อดิน</th>
+                        <th class="py-2 px-4 border-b">pH (buffer)</th>
+                        <th class="py-2 px-4 border-b">pH (general)</th>
+                        <th class="py-2 px-4 border-b">EC</th>
+                        <th class="py-2 px-4 border-b">Ca</th>
+                        <th class="py-2 px-4 border-b">K</th>
+                        <th class="py-2 px-4 border-b">P</th>
+                        <th class="py-2 px-4 border-b">Mg</th>
+                        <th class="py-2 px-4 border-b">OM</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for soil_analysis, farm, user in records %}
+                    <tr class="hover:bg-gray-100">
+                        <td class="py-2 px-4 border-b">{{ farm.FarmName }}</td>
+                        <td class="py-2 px-4 border-b">{{ user.fname }} {{ user.lname }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.sample_date.strftime('%d/%m/%Y') }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.sample_date.strftime('%H:%M') }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.soil_texture }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.pH_buffer }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.pH_general }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.EC }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.Ca }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.K }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.P }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.Mg }}</td>
+                        <td class="py-2 px-4 border-b">{{ soil_analysis.OM }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
+
+    <script>
+        document.getElementById('navbar-toggle').addEventListener('click', function() {
+            document.getElementById('navbar-menu').classList.toggle('hidden');
+        });
+
+        document.getElementById('user-menu-button').addEventListener('click', function() {
+            document.getElementById('user-menu').classList.toggle('hidden');
+        });
+    </script>
 </body>
-<script>
-</script>
 </html>
