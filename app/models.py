@@ -11,6 +11,10 @@ class User(db.Model):
     email = db.Column(db.String(100), unique=True, nullable=False)
     password = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(10), nullable=False) 
+    details = db.Column(db.String(255), nullable=True)
+    city = db.Column(db.String(255), nullable=True)
+    state = db.Column(db.String(255), nullable=True)
+    zip = db.Column(db.String(5), nullable=True)
 
     def __init__(self,fname,lname,email,password,phone):
         self.fname = fname
