@@ -10,3 +10,10 @@
   
 #Query ข้อมูลโรคลง DB ใช้ไฟล์ diseasedata.py
 - py diseasedata.py
+
+#เพิ่ม Attribute ใน User เพื่อบันทึกที่อยู่ User
+ALTER TABLE users
+ADD COLUMN details VARCHAR(255) DEFAULT NULL,
+ADD COLUMN city VARCHAR(255) DEFAULT NULL,
+ADD COLUMN state VARCHAR(255) DEFAULT NULL,
+ADD COLUMN zip CHAR(5) DEFAULT NULL;
