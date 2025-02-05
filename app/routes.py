@@ -449,6 +449,7 @@ def save_soil_data(farm_id):
     P = data.get('P')
     Mg = data.get('Mg')
     OM = data.get('OM')
+    chemical_residue = data.get('chemical_residue')
 
     notification = Notification.query.filter_by(farm_id=farm_id, status='กำลังดำเนินการ').first()
     if notification:
@@ -456,7 +457,7 @@ def save_soil_data(farm_id):
 
     # Create a new SoilData object and add it to the database
     soil_data = SoilAnalysis(admin_id = admin_id, user_id=user_id, farm_id=farm_id, pH_buffer=pH_buffer, pH_general=pH_general, EC=EC, Ca=Ca, soil_texture=soil_texture,
-                         K=K, P=P, Mg=Mg, OM=OM)
+                         K=K, P=P, Mg=Mg, OM=OM, chemical_residue=chemical_residue)
     db.session.add(soil_data)
 
     notification = Notification.query.filter_by(user_id=user_id, farm_id=farm_id, status='รอการตรวจสอบ').first()
@@ -485,7 +486,8 @@ def get_soil_data(farm_id):
             'K': soil_data.K,
             'P': soil_data.P,
             'Mg': soil_data.Mg,
-            'OM': soil_data.OM
+            'OM': soil_data.OM,
+            'chemical_residue' : soil_data.chemical_residue
         })
     else:
         return jsonify({'message': 'No soil data found for this farm.'}), 404

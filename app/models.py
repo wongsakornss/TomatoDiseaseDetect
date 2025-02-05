@@ -131,6 +131,7 @@ class SoilAnalysis(db.Model):
     Mg = db.Column(db.Float, nullable=True)  # Magnesium (Mg)
     OM = db.Column(db.Float, nullable=True)  # Organic Matter (OM)
     sample_date = db.Column(db.DateTime, default=datetime.utcnow)  # Date of Sample
+    chemical_residue = db.Column(db.String(500), nullable=True)
     
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # ผู้ใช้
     farm_id = db.Column(db.Integer, db.ForeignKey('farms.FarmID'), nullable=False)  # ฟาร์ม
@@ -143,7 +144,7 @@ class SoilAnalysis(db.Model):
     admin = db.relationship('Admin', backref=db.backref('soil_analysis_tasks', lazy=True))  # เชื่อมกับแอดมิน
     notification = db.relationship('Notification', backref=db.backref('soil_analysis_records', lazy=True))  # เชื่อมกับการแจ้งเตือน
 
-    def __init__(self, pH_buffer,pH_general, EC, Ca, soil_texture, K, P, Mg, OM, user_id, farm_id, admin_id=None, notification_id=None):
+    def __init__(self, pH_buffer,pH_general, EC, Ca, soil_texture, K, P, Mg, OM, chemical_residue, user_id, farm_id, admin_id=None, notification_id=None):
         self.pH_buffer = pH_buffer
         self.pH_general = pH_general
         self.EC = EC
@@ -153,6 +154,7 @@ class SoilAnalysis(db.Model):
         self.P = P
         self.Mg = Mg
         self.OM = OM
+        self.chemical_residue = chemical_residue
         self.user_id = user_id
         self.farm_id = farm_id
         self.admin_id = admin_id
@@ -176,3 +178,42 @@ class PredictImage(db.Model):
 
     user = db.relationship('User', backref='predict_images')
     admin = db.relationship('Admin', backref='predict_images')
+
+
+# ตารางสารเคมีที่ใช้ในสวนเกษตรกร
+class Chemical(db.Model):
+    id = db.Column(db.Integer, primary_key=True)  # Primary Key
+    date = db.Column(db.Date, nullable=False, default=datetime.utcnow)  # วันที่ใช้สารเคมี
+    name = db.Column(db.String(255), nullable=False)  # ชื่อสารเคมี
+    quantity = db.Column(db.Float, nullable=False)  # ปริมาณที่ใช้
+    image_path = db.Column(db.String(512), nullable=True)  # เก็บ path ของรูปภาพ
+
+    # หน่วยที่ใช้
+    unit = db.Column(db.Enum(
+            "มิลลิลิตร (ml)",
+            "ลิตร (L)",
+            "กรัม (g)",
+            "กิโลกรัม (kg)",
+            "ลูกบาศก์เซนติเมตร (cc)"
+        ),
+        nullable=False
+    )
+
+    # เชื่อมโยงกับผู้ใช้ (User)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user = db.relationship('User', backref=db.backref('chemicals', lazy=True))
+
+    # เชื่อมโยงกับฟาร์ม (Farms)
+    farm_id = db.Column(db.Integer, db.ForeignKey('farms.FarmID'), nullable=False)
+    farm = db.relationship('Farms', backref=db.backref('chemicals', lazy=True))
+
+    def __init__(self, id, date, name, quantity, image_path, unit, user_id, farm_id):
+        __tablename__ = 'chemical'
+        self.id = id
+        self.date = date
+        self.name = name
+        self.quantity = quantity
+        self.image_path = image_path
+        self.unit = unit
+        self.user_id = user_id
+        self.farm_id = farm_id

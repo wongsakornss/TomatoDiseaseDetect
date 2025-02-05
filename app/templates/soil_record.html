@@ -83,6 +83,7 @@
                         <th class="py-2 px-4 border-b">P</th>
                         <th class="py-2 px-4 border-b">Mg</th>
                         <th class="py-2 px-4 border-b">OM</th>
+                        <th class="py-2 px-6 border-b">สารเคมีตกค้าง</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -101,6 +102,7 @@
                         <td class="py-2 px-4 border-b">{{ soil_analysis.P }}</td>
                         <td class="py-2 px-4 border-b">{{ soil_analysis.Mg }}</td>
                         <td class="py-2 px-4 border-b">{{ soil_analysis.OM }}</td>
+                        <td class="py-1 px-1 text-center">{{ soil_analysis.chemical_residue }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
