@@ -172,23 +172,30 @@ def register():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        login_input = request.form['login_input']
-        password = request.form['password']
+        login_input = request.form.get('login_input', '').strip()  # ดึงค่าจากฟอร์มและตัดช่องว่าง
+        password = request.form.get('password', '').strip()
 
-       # ค้นหาผู้ใช้ตามอีเมลหรือหมายเลขโทรศัพท์
-        user = User.query.filter((User .email == login_input) | (User .phone == login_input)).first()
+        # ตรวจสอบว่าป้อนข้อมูลครบหรือไม่
+        if not login_input or not password:
+            flash('กรุณากรอกอีเมล/เบอร์โทรศัพท์ และรหัสผ่าน', 'warning')
+            return redirect(url_for('login'))
+
+        # ค้นหาผู้ใช้ตามอีเมลหรือหมายเลขโทรศัพท์
+        user = User.query.filter((User.email == login_input) | (User.phone == login_input)).first()
         
-        if user and bcrypt.checkpw(password.encode('utf-8'), user.password.encode('utf-8')):  # ตรวจสอบรหัสผ่าน
-            session.permanent = True
-            session['user_id'] = user.id  # เก็บ ID ของผู้ใช้ใน session
-            session['user_fname'] = user.fname  # เก็บชื่อของผู้ใช้ใน session
-            session['user_lname'] = user.lname  # เก็บนามสกุลของผู้ใช้ใน session
-            session["logged_in"] = True
-            flash('Login successful!', 'success')  # แสดงข้อความ login สำเร็จ
-            print('Session :', session)
-            return redirect(url_for('home'))  # Redirect ไปยังหน้า Home
+        if user:
+            if bcrypt.checkpw(password.encode('utf-8'), user.password.encode('utf-8')):  # ตรวจสอบรหัสผ่าน
+                session.permanent = True
+                session['user_id'] = user.id  
+                session['user_fname'] = user.fname  
+                session['user_lname'] = user.lname  
+                session["logged_in"] = True
+                flash('เข้าสู่ระบบสำเร็จ!', 'success')
+                return redirect(url_for('home'))
+            else:
+                flash('รหัสผ่านไม่ถูกต้อง', 'danger')  # แจ้งเตือนเมื่อรหัสผ่านผิด
         else:
-            flash('Invalid email or password', 'danger')  # แสดงข้อความ error
+            flash('ไม่พบบัญชีผู้ใช้งาน', 'danger')  # แจ้งเตือนเมื่อไม่มีบัญชีในระบบ
 
     return render_template('login.html')
 
@@ -747,25 +754,57 @@ def soil_analysis_history():
 # User Profile Update
 @app.route('/profile', methods=['GET', 'POST'])
 def profile():
-    if not session.get('logged_in'):  
+    if not session.get('logged_in'):
         flash('Please login to access this page.', 'danger')
         return redirect(url_for('login'))
 
-    user_id = session.get('user_id')  
-    user = User.query.get(user_id)  
+    user_id = session.get('user_id')
+    user = User.query.get(user_id)
 
     if request.method == 'POST':
         user.fname = request.form['fname']
         user.lname = request.form['lname']
         user.phone = request.form['phone']
-        
-        # ตรวจสอบว่ามีการอัปเดตรหัสผ่านหรือไม่
-        new_password = request.form['password']
-        if new_password:
-            user.password = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-        
+        user.details = request.form['details']
+        user.city = request.form['city']
+        user.state = request.form['state']
+        user.zip = request.form['zip']
+
         db.session.commit()
         flash('Your profile has been updated!', 'success')
         return redirect(url_for('profile'))
-    
+
     return render_template('profile.html', user=user, logged_in=True)
+
+#Update Password
+@app.route('/update-password', methods=['POST'])
+def update_password():
+    if not session.get('logged_in'):
+        flash('Please login to access this page.', 'danger')
+        return redirect(url_for('login'))
+
+    user_id = session.get('user_id')
+    user = User.query.get(user_id)
+
+    current_password = request.form.get('current_password')
+    new_password = request.form.get('new_password')
+    confirm_password = request.form.get('confirm_password')
+
+    if not current_password or not new_password or not confirm_password:
+        flash('All fields are required.', 'danger')
+        return redirect(url_for('profile'))
+
+    if not bcrypt.checkpw(current_password.encode('utf-8'), user.password.encode('utf-8')):
+        flash('Current password is incorrect.', 'danger')
+        return redirect(url_for('profile'))
+
+    if new_password != confirm_password:
+        flash('New passwords do not match.', 'danger')
+        return redirect(url_for('profile'))
+
+    # อัปเดตรหัสผ่าน
+    user.password = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    db.session.commit()
+
+    flash('Your password has been updated!', 'success')
+    return redirect(url_for('profile'))
