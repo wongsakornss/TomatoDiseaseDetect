@@ -11,10 +11,7 @@ class User(db.Model):
     email = db.Column(db.String(100), unique=True, nullable=False)
     password = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(10), nullable=False) 
-    details = db.Column(db.String(255), nullable=True)
-    city = db.Column(db.String(255), nullable=True)
-    state = db.Column(db.String(255), nullable=True)
-    zip = db.Column(db.String(5), nullable=True)
+
 
     def __init__(self,fname,lname,email,password,phone):
         self.fname = fname
@@ -186,13 +183,11 @@ class PredictImage(db.Model):
 
 # ตารางสารเคมีที่ใช้ในสวนเกษตรกร
 class Chemical(db.Model):
-    id = db.Column(db.Integer, primary_key=True)  # Primary Key
-    date = db.Column(db.Date, nullable=False, default=datetime.utcnow)  # วันที่ใช้สารเคมี
-    name = db.Column(db.String(255), nullable=False)  # ชื่อสารเคมี
-    quantity = db.Column(db.Float, nullable=False)  # ปริมาณที่ใช้
-    image_path = db.Column(db.String(512), nullable=True)  # เก็บ path ของรูปภาพ
+    __tablename__ = 'chemical'
+    id = db.Column(db.Integer, primary_key=True)
+    date = db.Column(db.Date, nullable=False, default=datetime.utcnow)
+    quantity = db.Column(db.Float, nullable=False)
 
-    # หน่วยที่ใช้
     unit = db.Column(db.Enum(
             "มิลลิลิตร (ml)",
             "ลิตร (L)",
@@ -203,21 +198,34 @@ class Chemical(db.Model):
         nullable=False
     )
 
-    # เชื่อมโยงกับผู้ใช้ (User)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     user = db.relationship('User', backref=db.backref('chemicals', lazy=True))
 
-    # เชื่อมโยงกับฟาร์ม (Farms)
     farm_id = db.Column(db.Integer, db.ForeignKey('farms.FarmID'), nullable=False)
     farm = db.relationship('Farms', backref=db.backref('chemicals', lazy=True))
 
-    def __init__(self, id, date, name, quantity, image_path, unit, user_id, farm_id):
-        __tablename__ = 'chemical'
-        self.id = id
+    chemical_id = db.Column(db.Integer, db.ForeignKey('allchemicals.id'), nullable=False)
+    chemical = db.relationship("AllChemicals", back_populates="chemicals") 
+
+    def __init__(self, date, quantity, unit, user_id, farm_id, chemical_id):
         self.date = date
-        self.name = name
         self.quantity = quantity
-        self.image_path = image_path
         self.unit = unit
         self.user_id = user_id
         self.farm_id = farm_id
+        self.chemical_id = chemical_id
+
+
+# สารเคมีทั้งหมดในระบบ
+class AllChemicals(db.Model):
+    __tablename__ = 'allchemicals'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), unique=True, nullable=False)
+    image_path = db.Column(db.String(255), nullable=True)
+
+    chemicals = db.relationship("Chemical", back_populates="chemical")
+
+    def __init__(self, name, image_filename):
+        self.name = name
+        self.image_path = f"img/chemicals/{image_filename}"
+

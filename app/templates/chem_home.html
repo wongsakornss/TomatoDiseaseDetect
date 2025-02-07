@@ -12,10 +12,39 @@
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <style>
+<style>
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
 
+    .modal-content {
+        background-color: white;
+        padding: 20px;
+        border-radius: 5px;
+        width: 400px; /* Set the width as per your requirement */
+        max-height: 80%;
+        overflow-y: auto; /* In case content overflows */
+    }
 
-    </style>
+    #farmList li {
+        list-style: none;
+        margin: 10px 0;
+    }
+
+    #farmList li a {
+        text-decoration: none;
+        color: blue;
+    }
+</style>
+
 
 </head>
 <body>
@@ -107,12 +136,49 @@
         </div>
     </a>
 
-    <a href="/add_chem">
+    <a href="#" id="open-modal">
         <div class="menu-box">
             <h3>บันทึกสารเคมี</h3>
             <p>บันทึกการใช้สารเคมีในพื้นที่สวน</p>
         </div>
     </a>
+    
+    <!-- Modal -->
+    <div id="farmModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>เลือกฟาร์ม</h2>
+            <ul id="farmList">
+                <!-- Farms will be dynamically added here -->
+            </ul>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+    
+    <script>
+        // Function to open the modal
+        document.getElementById('open-modal').addEventListener('click', function(event) {
+            event.preventDefault();
+            fetch('/api/user_farms')  // Fetch farms from Flask
+                .then(response => response.json())
+                .then(farms => {
+                    const farmList = document.getElementById('farmList');
+                    farmList.innerHTML = '';  // Clear the previous list
+                    farms.forEach(farm => {
+                        const listItem = document.createElement('li');
+                        listItem.innerHTML = `<a href="/add_chem/${farm.FarmID}">${farm.FarmName}</a>`;
+                        farmList.appendChild(listItem);
+                    });
+                });
+            document.getElementById('farmModal').style.display = 'block';
+        });
+    
+        // Function to close the modal
+        function closeModal() {
+            document.getElementById('farmModal').style.display = 'none';
+        }
+    </script>
+    
+    
 </div>
 </body>
 </html>

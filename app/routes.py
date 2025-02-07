@@ -1,6 +1,6 @@
 from app import app, db
 from flask import render_template, request, redirect, url_for, session, jsonify, flash
-from app.models import SoilAnalysis, User, Admin, Province, District, Subdistrict, Farms, DiseaseInfo, Notification, PredictImage
+from app.models import AllChemicals, SoilAnalysis, User, Admin, Province, District, Subdistrict, Farms, DiseaseInfo, Notification, PredictImage, Chemical
 import os
 import requests
 from PIL import Image
@@ -11,6 +11,7 @@ import torch
 from werkzeug.utils import secure_filename
 from keras.preprocessing.image import img_to_array
 from datetime import datetime
+from sqlalchemy.orm import joinedload
 
 # Load model
 #model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
@@ -253,12 +254,6 @@ def get_subdistricts(district_id):
 def save_farm():
     data = request.json
     OwnerID = data.get('OwnerID')
-    print("Session Data:", session)
-    print("OwnerID:", OwnerID)
-    print("Received data:", data)  # แสดงข้อมูลที่ได้รับจากฟอร์ม
-    print("Province ID:", data['province_id'])  # ID ของ province
-    print("District ID:", data['district_id'])  # ID ของ district
-    print("Subdistrict ID:", data['subdistrict_id'])  # ID ของ subdistrict
 
     # Retrieve the IDs from the database
     province = Province.query.get(data['province_id'])
@@ -505,13 +500,49 @@ def chemical_home():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     return render_template('chem_home.html',logged_in=logged_in)
 
-# บันทึกการใช้สารเคมี
+# ประวัติการใช้สารเคมี
 @app.route('/chem_record',methods=['GET','POST'])
 def chem_record():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     user_id = session.get('user_id')
     farms = Farms.query.filter_by(OwnerID=user_id).all()
     return render_template('chem_record.html',logged_in=logged_in, farms=farms)
+
+# เพิ่มการใช้สารเคมี
+@app.route('/add_chem/<int:farm_id>', methods=['GET', 'POST'])
+def add_chem(farm_id):
+    user_id = session.get('user_id')
+    farms = Farms.query.filter_by(OwnerID=user_id).all()
+    farm = Farms.query.filter_by(FarmID=farm_id).first()
+    farm_chemicals = Chemical.query.filter_by(farm_id=farm_id).all()
+    all_chemicals = AllChemicals.query.all()
+
+    if request.method == 'POST':
+        data = request.get_json()
+        print(data)
+        chemical_id = data.get("chemical_id")
+        quantity = data.get("quantity")
+        unit = data.get("unit")
+        user_id = session.get('user_id')
+        farm_id = farm_id
+
+        # บันทึกสารเคมีใหม่ลงในฐานข้อมูล
+        new_chemical = Chemical(
+            date=datetime.now(),
+            quantity=quantity,
+            unit=unit,
+            user_id=user_id,
+            farm_id=farm_id,
+            chemical_id=chemical_id
+        )
+        db.session.add(new_chemical)
+        db.session.commit()
+
+        # ส่งข้อความตอบกลับหลังจากบันทึกข้อมูลสำเร็จ
+        return jsonify({"message": "บันทึกสำเร็จ!"}), 200
+    # การทำ GET (การ render หน้า HTML)
+    return render_template('add_chem.html', all_chemicals=all_chemicals, farms=farms, farm=farm, farm_chemicals=farm_chemicals)
+
 
 # ประวัติการส่งตัวอย่างดิน soil_record.html
 @app.route('/soil_record',methods=['GET','POST'])
