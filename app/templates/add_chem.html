@@ -55,7 +55,7 @@
                     <a class="nav-link" href="/soil_chemical">ประวัติการส่งตัวอย่างดิน</a> 
                 </li>
                 <li class="nav-item active">
-                    <a class="nav-link active" href="/chem_chemical">บันทึกการใช้สารเคมี <span class="sr-only">(current)</span></a>
+                    <a class="nav-link active" href="/chem_home">บันทึกการใช้สารเคมี <span class="sr-only">(current)</span></a>
                 </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -114,18 +114,34 @@
     <br>
     <h3 class="text-xl font-bold text-center text-gray-800 mb-6">เพิ่มข้อมูลการใช้สารเคมี</h3>
 
-    <div class="overflow-x-auto">
-        <table class="table-fixed w-full border-collapse border border-gray-300 bg-white shadow-lg rounded-lg mx-auto">
-            <!-- หัวตาราง -->
-            <thead>
-                <tr class="bg-gray-200 text-gray-700">
-                    <th class="py-6 px-4 text-center font-semibold border border-gray-300">ภาพสารเคมี</th>
-                    <th class="py-6 px-4 text-center font-semibold border border-gray-300">ชื่อสารเคมี</th>
-                    <th class="py-6 px-4 text-center font-semibold border border-gray-300">ปริมาณ</th>
-                </tr>
-            </thead>
-        </table>
-    </div>
+    <!-- ตารางที่ใช้แสดงสารเคมี -->
+<div class="overflow-x-auto">
+  <table class="table-fixed w-full border-collapse border border-gray-300 bg-white shadow-lg rounded-lg mx-auto" id="chemicalTable">
+      <thead>
+          <tr class="bg-gray-200 text-gray-700">
+              <th class="py-6 px-4 text-center font-semibold border border-gray-300">ภาพสารเคมี</th>
+              <th class="py-6 px-5 text-center font-semibold border border-gray-300">ชื่อสารเคมี</th>
+              <th class="py-6 px-2 text-center font-semibold border border-gray-300">ปริมาณ</th>
+              <th class="py-6 px-2 text-center font-semibold border border-gray-300"> </th>
+          </tr>
+      </thead>
+      <tbody id="chemicalTableBody">
+        {% for chem in farm_chemicals %}
+            <tr>
+                <td class="py-2 px-2 text-center border border-gray-300">
+                    <img src="{{ url_for('static', filename=chem.chemical.image_path) }}" alt="สารเคมี" class="w-8 h-8 mx-auto" style="width: 35px; height: 35px; object-fit: cover;">
+                </td>
+                <td class="py-1 px-2 text-center border border-gray-300">{{ chem.chemical.name }}</td>
+                <td class="py-1 px-1 text-center border border-gray-300">{{ chem.quantity }} {{ chem.unit }}</td>
+                <td class="py-1 px-1 text-center border border-gray-300">
+                    <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-700" onclick="deleteChemical({{ chem.id }})">ลบ</button>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+  </table>
+</div>
+
     
 <!-- แสดงรายการสารเคมีจาก all_chemicals -->
 <div class="d-flex flex-wrap justify-content-start gap-3">
@@ -172,7 +188,7 @@
                 <option value="ลูกบาศก์เซนติเมตร (cc)">ลูกบาศก์เซนติเมตร (cc)</option>
               </select>
             </div>
-            
+            <input type="hidden" id="farm_id" value="{{ farm.FarmID }}">
           </div>
           <div class="modal-footer">
             <button type="submit" class="btn btn-primary">บันทึก</button>
@@ -183,6 +199,7 @@
   </div>
   
   <script>
+    let farmId = document.getElementById("farm_id").value;  // ดึงค่า farm_id
 
     function openChemicalModal(chemicalId, chemicalName) {
       document.getElementById("chemical_id").value = chemicalId;
@@ -203,7 +220,7 @@
         let unit = $("#unit").val();
 
         $.ajax({
-            url: "/add_chem/${farmId}",  //endpoint
+            url: "/add_chem/" + farmId,  //endpoint
             type: "POST",
             contentType: "application/json",
             data: JSON.stringify({
@@ -222,6 +239,23 @@
             }
         });
     }
+
+    function deleteChemical(chemId) {
+    if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบสารเคมีนี้?")) {
+        fetch(`/delete_chem/${chemId}`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message);
+            location.reload(); // รีโหลดหน้าเพื่ออัปเดตข้อมูล
+        })
+        .catch(error => console.error("Error:", error));
+    }
+}
 </script>
 
 

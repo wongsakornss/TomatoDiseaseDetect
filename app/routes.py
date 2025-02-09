@@ -506,7 +506,8 @@ def chem_record():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     user_id = session.get('user_id')
     farms = Farms.query.filter_by(OwnerID=user_id).all()
-    return render_template('chem_record.html',logged_in=logged_in, farms=farms)
+    chemical = Chemical.query.filter_by(user_id=user_id).first
+    return render_template('chem_record.html',logged_in=logged_in, farms=farms, chemical=chemical)
 
 # เพิ่มการใช้สารเคมี
 @app.route('/add_chem/<int:farm_id>', methods=['GET', 'POST'])
@@ -542,6 +543,16 @@ def add_chem(farm_id):
         return jsonify({"message": "บันทึกสำเร็จ!"}), 200
     # การทำ GET (การ render หน้า HTML)
     return render_template('add_chem.html', all_chemicals=all_chemicals, farms=farms, farm=farm, farm_chemicals=farm_chemicals)
+
+# ลบสารเคมีที่เกษตรกรใช้
+@app.route('/delete_chem/<int:chem_id>', methods=['DELETE'])
+def delete_chem(chem_id):
+    chem = Chemical.query.get(chem_id)
+    if chem:
+        db.session.delete(chem)
+        db.session.commit()
+        return jsonify({"message": "ลบสำเร็จ!"}), 200
+    return jsonify({"message": "ไม่พบสารเคมี!"}), 404
 
 
 # ประวัติการส่งตัวอย่างดิน soil_record.html

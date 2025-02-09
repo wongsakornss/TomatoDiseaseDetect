@@ -137,9 +137,9 @@
                 </tr>
             </thead>
             <tbody id="farm-table-body">
-                {% for farm in farms %}
+                {% for farm in farms % }
                 <tr onclick="toggleDetails(this, {{ farm.id }})" class="clickable-row">
-                    <td>วันเวลาที่บันทึก</td>
+                    <td>{{ chemical.date }}</td>
                     <td>{{ farm.FarmName }}</td>
                     <td>{{ farm.Location }}</td>
                     <td>หมายเหตุ</td>
