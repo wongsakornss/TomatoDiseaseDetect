@@ -129,7 +129,7 @@
         <h2>บันทึกการใช้สารเคมีสำหรับเกษตรกร</h2>
     </header>
 <div class="menu-container">
-    <a href="/chem_record">
+    <a href="#" id="open-modal2">
         <div class="menu-box">
             <h3>ประวัติการใช้สารเคมี</h3>
             <p>ตรวจสอบประวัติการใช้สารเคมี</p>
@@ -175,6 +175,28 @@
         // Function to close the modal
         function closeModal() {
             document.getElementById('farmModal').style.display = 'none';
+        }
+
+        // Function to open the second modal for chem_record (openmodal2)
+        document.getElementById('open-modal2').addEventListener('click', function(event) {
+            event.preventDefault();
+            fetch('/api/user_farms')  // Fetch farms from Flask
+                .then(response => response.json())
+                .then(farms => {
+                    const farmList = document.getElementById('farmList');
+                    farmList.innerHTML = '';  // Clear the previous list
+                    farms.forEach(farm => {
+                        const listItem = document.createElement('li');
+                        listItem.innerHTML = `<a href="/chem_record/${farm.FarmID}">${farm.FarmName}</a>`;
+                        farmList.appendChild(listItem);
+                    });
+                });
+            document.getElementById('farmModal').style.display = 'block';
+        });
+
+        // Function to close the modal
+        function closeModal2() {
+            document.getElementById('farmModal2').style.display = 'none';
         }
     </script>
     
