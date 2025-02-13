@@ -1,0 +1,180 @@
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Disease Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+
+<style>
+    .hover-row {
+        cursor: pointer;  /* เปลี่ยน cursor เป็นแบบกดได้ */
+        transition: background-color 0.3s ease-in-out;
+    }
+
+    .hover-row:hover {
+        background-color: #d1e7fd;
+    }
+</style>
+
+<body class="bg-gray-100">
+    <div class="flex flex-col lg:flex-row h-screen">
+        <!-- Sidebar -->
+        <div class="w-full lg:w-1/6 bg-white shadow-lg">
+            <div class="flex flex-col items-center py-8">
+                <img alt="User avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
+                <h2 class="text-lg font-semibold">{{ username }}</h2>
+            </div>
+            <nav class="mt-3">
+                <ul>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ค้นหาสวนของเกษตรกร</li>
+                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500">เข้าถึงประวัติการใช้สารเคมี</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToHistory()">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToEditAdvice()">เกษตรกรขอคำแนะนำ</li>
+                </ul>
+            </nav>
+            <br style = "line-height:10;">
+            <nav class="mt3">
+                <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToLogout()">ออกจากระบบ</li></ul>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+
+            <header class="bg-blue-600 text-white flex items-center justify-between px-6 py-4">
+                <h1 class="text-xl font-semibold">Tomato Disease Detection System</h1>
+            </header>
+            <br>
+            <div class="mb-4">
+                <input type="text" id="searchInput" placeholder="ค้นหา" class="mx-20 py-4 px-10 text-right border rounded p-3 w-5/6" onkeyup="searchTable()">
+            </div>
+            
+            <main class="p-6 overflow-x-auto">
+                <h2 class="text-2xl font-semibold mb-6">ตรวจสอบสารเคมีที่ใช้ในสวนของเกษตรกร</h2>
+                <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                    <table class="min-w-full bg-white">
+                        <thead>
+                            <tr class="w-full bg-blue-200 text-left text-gray-600 uppercase text-sm leading-normal">
+                                <th class="py-4 px-4">ชื่อเจ้าของฟาร์ม</th>
+                                <th class="py-4 px-4">ชื่อฟาร์ม</th>
+                                <th class="py-4 px-4">ที่อยู่ของฟาร์ม</th>
+                                <th class="py-4 px-4">อีเมล์</th>
+                                <th class="py-4 px-4">เบอร์โทรติดต่อ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-farm-table-body" class="bg-grey-100">
+                                <!-- ตารางแสดงสวนของ user -->
+                        </tbody>
+                    </table>
+
+                </div>
+            </main>
+        </div>
+    </div>
+    
+<script>
+
+async function fetchData() {
+    try {
+        const response = await axios.get('/api/user_data_soil');
+        if (response.status === 200) {
+            const users = response.data.users; // Access the users array
+            const farmsData = response.data.farms_data; // Access the farms data
+
+            const tableBody = document.getElementById('user-farm-table-body');
+            tableBody.innerHTML = ''; // Clear existing rows
+
+            users.forEach((user) => {
+                // Find farms for current user
+                const userFarms = farmsData.find(farmData => farmData.user_id === user.id);
+                
+                if (userFarms && userFarms.farms.length > 0) {
+                    userFarms.farms.forEach((farm) => {
+                        
+                        const row = document.createElement('tr');
+                        row.classList.add("hover-row");  // เพิ่มคลาสสำหรับ hover effect
+                        // click เพื่อไปยังหน้า chem_record2_admin.html
+                        row.onclick = function() {
+                            window.location.href = `/chem_record2_admin/${farm.FarmID}`;
+                        };
+
+                        row.innerHTML = `
+                            <td class="py-4 px-4">${user.fname} ${user.lname}</td>
+                            <td class="py-4 px-4">${farm.FarmName}</td>
+                            <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
+                            <td class="py-4 px-4">${user.email}</td>
+                            <td class="py-4 px-4">${user.phone}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                } else {
+                    // If the user has no farms, still create a row with user info
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="py-4 px-4">${user.fname} ${user.lname}</td>
+                        <td class="py-4 px-4">N/A</td> <!-- No farm available -->
+                        <td class="py-4 px-4">N/A</td> <!-- No address available -->
+                        <td class="py-4 px-4">${user.email}</td>
+                        <td class="py-4 px-4">${user.phone}</td>
+                    `;
+                    tableBody.appendChild(row);
+                }
+            });
+        } else {
+            console.error('Failed to load user data');
+        }
+    } catch (error) {
+        console.error('Error fetching data:', error);
+    }
+}
+
+        function navigateToLogout() {
+            window.location.href = '/logout';
+        }
+
+        function navigateToMap(farmId) {
+            window.location.href = `/api/map_admin/${farmId}`;
+        }
+
+        function navigateToCollectSoil() {
+            window.location.href = '/collect_soil_admin'
+        }
+
+        function navigateToHistory(){
+            window.location.href = '/soil_analysis_history'
+        }
+
+        function navigateToEditAdvice() {
+            window.location.href = '/edit_advice'
+        }
+
+        function navigateToSoil() {
+            window.location.href = `/soil_admin`;
+        }
+
+        function searchTable() {
+        let input = document.getElementById("searchInput").value.toLowerCase();
+        let rows = document.querySelectorAll("#chem-table-body tr");
+        }
+
+        function searchTable() {
+            let input = document.getElementById("searchInput").value.toLowerCase();
+            let rows = document.querySelectorAll("#user-farm-table-body tr");
+
+            rows.forEach(row => {
+                let text = row.innerText.toLowerCase(); // ดึงข้อความทั้งหมดในแถว
+                if (text.includes(input)) {
+                    row.style.display = ""; // แสดงแถวที่ตรงกับคำค้นหา
+                } else {
+                    row.style.display = "none"; // ซ่อนแถวที่ไม่ตรง
+                }
+            });
+        }
+
+        window.onload = fetchData;
+</script>
+</body>
+</html>

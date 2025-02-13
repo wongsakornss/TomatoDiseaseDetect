@@ -1,0 +1,142 @@
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Disease Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+
+<style>
+    .hover-row {
+        cursor: pointer;  /* เปลี่ยน cursor เป็นแบบกดได้ */
+        transition: background-color 0.3s ease-in-out;
+    }
+
+    .hover-row:hover {
+        background-color: #d1e7fd;
+    }
+</style>
+
+<body class="bg-gray-100">
+    <div class="flex flex-col lg:flex-row h-screen">
+        <!-- Sidebar -->
+        <div class="w-full lg:w-1/6 bg-white shadow-lg">
+            <div class="flex flex-col items-center py-8">
+                <img alt="User avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
+                <h2 class="text-lg font-semibold">{{ username }}</h2>
+            </div>
+            <nav class="mt-3">
+                <ul>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ค้นหาสวนของเกษตรกร</li>
+                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500">เข้าถึงประวัติการใช้สารเคมี</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToHistory()">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToEditAdvice()">เกษตรกรขอคำแนะนำ</li>
+                </ul>
+            </nav>
+            <br style = "line-height:10;">
+            <nav class="mt3">
+                <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToBack()">ย้อนกลับ</li></ul>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+
+            <header class="bg-blue-600 text-white flex items-center justify-between px-6 py-4">
+                <h1 class="text-xl font-semibold">Tomato Disease Detection System</h1>
+            </header>
+            <br>
+            <div class="mb-4">
+                <input type="text" id="searchInput" placeholder="ค้นหาจากชื่อสารเคมีหรือวันที่บันทึก" class="mx-20 py-4 px-10 text-right border rounded p-3 w-5/6" onkeyup="searchTable()">
+            </div>
+            
+            <main class="p-6 overflow-x-auto">
+                <h2 class="text-2xl font-semibold mb-6">ตรวจสอบสารเคมี</h2>
+                
+                <label class="text-lg">ชื่อเจ้าของฟาร์ม : {{ user.fname }} {{ user.lname }}   &emsp;
+                ชื่อฟาร์ม :  {{ farm.FarmName }}   &emsp;
+                ที่อยู่ของฟาร์ม :  {{farm.village}} {{farm.home_no}} {{farm.moo}} {{farm.street}} {{farm.soi}} {{farm.location}}</label>
+                <br><br>
+                
+                <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                    <table class="min-w-full bg-white">
+                        <thead>
+                            <tr class="w-full bg-blue-200 text-left text-gray-600 uppercase text-sm leading-normal shadow">
+                                <th class="py-4 px-4">วันที่บันทึก</th>
+                                <th class="py-4 px-4">ภาพสารเคมี</th>
+                                <th class="py-4 px-4">ชื่อสารเคมี</th>
+                                <th class="py-4 px-4">ปริมาณที่ใช้</th>
+                            </tr>
+                        </thead>
+                        <tbody id="chem-table-body">
+                            {% if chemicals %}
+                                {% for chem in chemicals|sort(attribute='date', reverse=True) %}
+                                    <tr class="hover-row">
+                                        <td class="py-4 px-4">{{ chem.date.strftime('%d/%m/%Y') }}</td>
+                                        <td class="py-4 px-4">
+                                            <img src="{{ url_for('static', filename=chem.chemical.image_path) }}" alt="chemical image" width="50">
+                                        </td>
+                                        <td class="py-4 px-4">{{ chem.chemical.name }}</td>
+                                        <td class="py-4 px-4">{{ chem.quantity }} {{ chem.unit }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="py-4 px-4 text-center text-gray-500">เกษตรกรยังไม่ได้ทำการบันทึกสารเคมี</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>                                               
+                    </table>
+
+                </div>
+            </main>
+        </div>
+    </div>
+    
+<script>
+    function searchTable() {
+        let input = document.getElementById("searchInput").value.toLowerCase();
+        let rows = document.querySelectorAll("#chem-table-body tr");
+
+        rows.forEach(row => {
+            let name = row.cells[2].innerText.toLowerCase();  // ชื่อสารเคมี
+            let date = row.cells[0].innerText.toLowerCase();  // วันที่ใช้
+
+            if (name.includes(input) || date.includes(input)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    }
+
+        function navigateToBack() {
+            window.location.href = '/chem_record_admin';
+        }
+
+        function navigateToMap(farmId) {
+            window.location.href = `/api/map_admin/${farmId}`;
+        }
+
+        function navigateToCollectSoil() {
+            window.location.href = '/collect_soil_admin'
+        }
+
+        function navigateToHistory(){
+            window.location.href = '/soil_analysis_history'
+        }
+
+        function navigateToEditAdvice() {
+            window.location.href = '/edit_advice'
+        }
+
+        function navigateToSoil() {
+            window.location.href = `/soil_admin`;
+        }
+
+        window.onload = fetchData;
+</script>
+</body>
+</html>

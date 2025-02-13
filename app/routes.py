@@ -513,7 +513,6 @@ def chem_record(farm_id):
 
     return render_template('chem_record.html', logged_in=logged_in, farms=farms, farm=farm, farm_id=farm_id, chemicals=chemicals)
 
-
 # เพิ่มการใช้สารเคมี
 @app.route('/add_chem/<int:farm_id>', methods=['GET', 'POST'])
 def add_chem(farm_id):
@@ -856,3 +855,25 @@ def update_password():
 
     flash('Your password has been updated!', 'success')
     return redirect(url_for('profile'))
+
+
+# ตรวจสอบสารเคมีที่เกษตรกรใช้
+@app.route('/chem_record_admin', methods=['GET','POST'])
+def chem_record_admin():
+    return render_template('chem_record_admin.html')
+
+@app.route('/chem_record2_admin/<int:farm_id>', methods=['GET', 'POST'])
+def chem_record2_admin(farm_id):
+    farm = Farms.query.get(farm_id)
+    user = User.query.get(farm.OwnerID)
+    chemicals = Chemical.query.filter_by(farm_id=farm_id).all()
+    all_chemicals = AllChemicals.query.all()
+
+    return render_template(
+        'chem_record2_admin.html',
+        farm=farm,
+        farm_id=farm_id,
+        chemicals=chemicals,
+        all_chemicals=all_chemicals,
+        user=user
+    )
