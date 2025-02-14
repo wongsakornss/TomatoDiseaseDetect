@@ -15,20 +15,17 @@
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
     <style>
-        #map { height: 500px; width: 100%; margin-top: 20px; }
+        #map { height: 500px; width: 80%; margin: 20px auto; }
         
         body {
-            background-image: url();
-            background-color: black;
             margin: 0;
             padding: 20px;
-            font-size: large;
             box-sizing: border-box;
-            color: rgb(255, 255, 255);
         }
         nav {
             margin-bottom: 20px;
             margin-left: -20px;
+            margin-right: -20px;
             position: absolute; /* หรือ fixed ขึ้นอยู่กับความต้องการ */
             top: -20px;
             left: 0;
@@ -50,19 +47,14 @@
             background-color: #0056b3;
         }
 
-        .table-bordered {
-            color:#fff;
-        }
         
-        .farm-table-body {
-            color: #fff;
-        }
+
 
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
         <a class="navbar-brand" href="/">DTD</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>

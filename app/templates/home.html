@@ -13,17 +13,10 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
-
-<style>
-    body {
-        font-size: larger;
-    }
-</style>
-
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <a class="navbar-brand" href="/" style="color: #00FF00; font-weight: bold; text-shadow: 0 0 10px #00FF00;">DTD</a>
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <a class="navbar-brand" href="/" style="color: #000000; font-weight: bold;">DTD</a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -272,6 +265,15 @@
         }
 
         fetchNotifications();
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const currentPath = window.location.pathname;
+        const homeLink = document.getElementById('home-link');
+
+        if (currentPath === '/') {
+            homeLink.classList.add('active');
+        }
     });
 </script>
 
