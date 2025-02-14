@@ -10,8 +10,15 @@
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        
+        .menu-container a {
+            text-decoration: none;
+            color : #3CB371;
+        }
+        a:hover {
+            color : #006400;
+        }
     </style>
 </head>
 <body>
@@ -25,18 +32,11 @@
           <div class="navbar-nav">
             <ul class="navbar-nav mr-auto">
                 {% if logged_in %}
-                <li class="nav-item">
-                    <a class="nav-item nav-link" href="/">หน้าหลัก</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/predict">ตรวจสอบโรค</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/soil_record">ผลตรวจดิน</a>
-                </li>
+                <li class="nav-item"><a class="nav-item nav-link" href="/">หน้าหลัก</a></li>
+                <li class="nav-item"><a class="nav-link" href="/predict">ตรวจสอบโรค</a></li>
+                <li class="nav-item"><a class="nav-link" href="/map">ปักหมุดแผนที่</a></li>
+                <li class="nav-item"><a class="nav-link" href="/soil_record">ประวัติการส่งตัวอย่างดิน</a></li>
+                <li class="nav-item "><a class="nav-link" href="/chem_home">บันทึกการใช้สารเคมี</a></li>
                 <li class="nav-item dropdown active">
                     <a class="nav-link dropdown-toggle active" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                       ข้อมูลทั่วไป <span class="sr-only">(current)</span>
@@ -74,6 +74,30 @@
             </ul>
           </div>
         </div>
+        <!-- ปุ่มแจ้งเตือน -->
+        <button class="btn btn-light" id="notificationButton" title="Notifications" data-toggle="modal" data-target="#notificationModal">
+            <i class="fa fa-bell"></i>
+            <span class="badge badge-danger" id="notificationCount">0</span> <!-- จำนวนการแจ้งเตือน -->
+        </button>
+
+        <!-- Modal สำหรับการแจ้งเตือน -->
+        <div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="notificationModalLabel">Notifications</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="notificationsContainer" class="notification-list">
+                            <!-- Notifications -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
@@ -90,7 +114,7 @@
       </nav>
 
     <header>
-        <h1>ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ</h1>
+        <h1 style="color:black;">ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ</h1>
     </header>
 
 <div class="menu-container">
