@@ -124,9 +124,11 @@
                                         <td class="py-4 px-4">${user.email}</td>
                                         <td class="py-4 px-4">${user.phone}</td>
                                         <td class="py-4 px-4 text-blue-500">${status}</td>
-                                        <td class="py-4 px-4 text-center">
-                                            <button class="text-sm bg-blue-400 text-white py-2 px-5 rounded-lg hover:bg-blue-600 transition duration-300"
-                                                onclick="openPopup(${farm.FarmID})" ${status === 'ไม่ยินยอม' ? 'disabled' : ''}>
+                                        <td class="py-4 px-4">
+                                            <button class="text-sm py-2 px-5 rounded-lg transition duration-300 
+                                                        ${status === 'ไม่ยินยอม' ? 'bg-gray-400 text-gray-200 cursor-not-allowed' : 'bg-blue-400 text-white hover:bg-blue-600'}"
+                                                    onclick="openPopup(${farm.FarmID})" 
+                                                    ${status === 'ไม่ยินยอม' ? 'disabled' : ''}>
                                                 บันทึกผล
                                             </button>
                                         </td>
