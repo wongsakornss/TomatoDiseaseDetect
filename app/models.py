@@ -11,14 +11,23 @@ class User(db.Model):
     email = db.Column(db.String(100), unique=True, nullable=False)
     password = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(10), nullable=False) 
+    # คอลัมน์ใหม่
+    details = db.Column(db.String(255), default=None)
+    city = db.Column(db.String(255), default=None)
+    state = db.Column(db.String(255), default=None)
+    zip = db.Column(db.CHAR(5), default=None)
 
 
-    def __init__(self,fname,lname,email,password,phone):
+    def __init__(self,fname,lname,email,password,phone, details=None, city=None, state=None, zip=None):
         self.fname = fname
         self.lname = lname
         self.email = email
         self.password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
         self.phone = phone
+        self.details = details
+        self.city = city
+        self.state = state
+        self.zip = zip
     
     def check_password(self,password):
         return bcrypt.checkpw(password.encode('utf-8'),self.password.encode('utf-8'))
