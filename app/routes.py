@@ -10,7 +10,7 @@ import bcrypt
 import torch
 from werkzeug.utils import secure_filename
 from keras.preprocessing.image import img_to_array
-from datetime import datetime
+from datetime import datetime, date
 from sqlalchemy.orm import joinedload
 
 # Load model
@@ -501,13 +501,17 @@ def chemical_home():
     return render_template('chem_home.html',logged_in=logged_in)
 
 # ประวัติการใช้สารเคมี
-@app.route('/chem_record',methods=['GET','POST'])
-def chem_record():
+@app.route('/chem_record/<int:farm_id>', methods=['GET', 'POST'])
+def chem_record(farm_id):
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     user_id = session.get('user_id')
     farms = Farms.query.filter_by(OwnerID=user_id).all()
-    chemical = Chemical.query.filter_by(user_id=user_id).first
-    return render_template('chem_record.html',logged_in=logged_in, farms=farms, chemical=chemical)
+
+    # ค้นหาฟาร์มที่ตรงกับ farm_id
+    farm = Farms.query.filter_by(FarmID=farm_id, OwnerID=user_id).first()
+    chemicals = Chemical.query.filter_by(farm_id=farm_id).all()
+
+    return render_template('chem_record.html', logged_in=logged_in, farms=farms, farm=farm, farm_id=farm_id, chemicals=chemicals)
 
 # เพิ่มการใช้สารเคมี
 @app.route('/add_chem/<int:farm_id>', methods=['GET', 'POST'])
@@ -515,8 +519,9 @@ def add_chem(farm_id):
     user_id = session.get('user_id')
     farms = Farms.query.filter_by(OwnerID=user_id).all()
     farm = Farms.query.filter_by(FarmID=farm_id).first()
-    farm_chemicals = Chemical.query.filter_by(farm_id=farm_id).all()
     all_chemicals = AllChemicals.query.all()
+    today = date.today()  # รับวันที่ปัจจุบัน
+    farm_chemicals = Chemical.query.filter_by(farm_id=farm_id).filter(Chemical.date == today).all()
 
     if request.method == 'POST':
         data = request.get_json()
@@ -850,3 +855,25 @@ def update_password():
 
     flash('Your password has been updated!', 'success')
     return redirect(url_for('profile'))
+
+
+# ตรวจสอบสารเคมีที่เกษตรกรใช้
+@app.route('/chem_record_admin', methods=['GET','POST'])
+def chem_record_admin():
+    return render_template('chem_record_admin.html')
+
+@app.route('/chem_record2_admin/<int:farm_id>', methods=['GET', 'POST'])
+def chem_record2_admin(farm_id):
+    farm = Farms.query.get(farm_id)
+    user = User.query.get(farm.OwnerID)
+    chemicals = Chemical.query.filter_by(farm_id=farm_id).all()
+    all_chemicals = AllChemicals.query.all()
+
+    return render_template(
+        'chem_record2_admin.html',
+        farm=farm,
+        farm_id=farm_id,
+        chemicals=chemicals,
+        all_chemicals=all_chemicals,
+        user=user
+    )

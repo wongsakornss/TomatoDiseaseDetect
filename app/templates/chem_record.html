@@ -27,19 +27,14 @@
             background-color: limegreen;
         }
 
+        img {
+            width: 50px;
+            height: 50px;
+        }
+
     </style>
 
     <script>
-        function toggleDetails(row) {
-            var details = row.nextElementSibling; // หารายละเอียดถัดไป
-            if (details.style.display === "none") {
-                details.style.display = "table-row"; // แสดงรายละเอียด
-                tr.classList.add("selected");
-            } else {
-                details.style.display = "none"; // ซ่อนรายละเอียด
-                tr.classList.remove("selected");
-            }
-        }
 
     </script>
 
@@ -123,37 +118,34 @@
       </nav>
 
     <header>
-        <h2 class="text-white">ประวัติการใช้สารเคมี</h2>
+        <h2 class="text-white">ประวัติการใช้สารเคมีของฟาร์ม : {{ farm.FarmName }}</h2>
     </header>
 
     <div class="container mt-4">
         <table class="table table-bordered text-white">
             <thead>
                 <tr>
-                    <th>ว/ด/ป</th>
-                    <th>ชื่อสวน</th>
-                    <th>ที่ตั้งสวน</th>
-                    <th>หมายเหตุ</th>
+                    <th>วันที่บันทึก</th>
+                    <th>รูปสารเคมี</th>
+                    <th>ชื่อสารเคมี</th>
+                    <th>ปริมาณ</th>
+                    <th>หน่วย</th>
                 </tr>
             </thead>
-            <tbody id="farm-table-body">
-                {% for farm in farms % }
-                <tr onclick="toggleDetails(this, {{ farm.id }})" class="clickable-row">
-                    <td>{{ chemical.date }}</td>
-                    <td>{{ farm.FarmName }}</td>
-                    <td>{{ farm.Location }}</td>
-                    <td>หมายเหตุ</td>
-                </tr>
-                
-                <tr class="details">
-                    <td>ชื่อสารเคมีที่ใช้...</td>
-                    <td>ปริมาณ...</td>
-                    <td>????????...</td>
-                    <td><button href="/add_chem/${farmId}">แก้ไข</button></td>
+            <tbody>
+                {% for record in chemicals | sort(attribute='date', reverse=True) %}
+                <tr class="clickable-row">
+                    <td>{{ record.date }}</td>
+                    <td><img src="{{ url_for('static', filename=record.chemical.image_path) }}" alt="chemical image"></td>
+                    <td>{{ record.chemical.name }}</td>
+                    <td>{{ record.quantity }}</td>
+                    <td>{{ record.unit }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
-</div>
+    </div>
+    
+    
 </body>
 </html>
