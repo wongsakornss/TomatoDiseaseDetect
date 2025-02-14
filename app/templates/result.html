@@ -6,145 +6,7 @@
     <title>Prediction Result</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
-
-<style>
-/* ----------------------- พื้นหลังและฟอนต์หลัก ----------------------- */
-body {
-    background-color: #0D0D0D; /* สีดำสนิท */
-    color: #FFFFFF; /* สีฟอนต์ขาว */
-    font-family: 'Poppins', sans-serif;
-}
-
-.col-md-8.rounded-box h2 {
-    font-size: 24px !important;
-}
-
-.col-md-8.rounded-box {
-    text-align: center;
-}
-
-/* ----------------------- Navbar ----------------------- */
-.navbar {
-    background: linear-gradient(45deg, #003300, #006600); /* เขียวเข้ม Gradient */
-    box-shadow: 0px 4px 15px rgba(0, 255, 0, 0.3); /* เงาสีเขียว */
-}
-
-.navbar .nav-link {
-    color: #00FF00 !important;
-    font-weight: bold;
-    transition: color 0.3s ease-in-out;
-}
-
-.navbar .nav-link:hover {
-    color: #33FF33 !important;
-    text-shadow: 0 0 10px #00FF00;
-}
-
-/* ----------------------- ปุ่ม (Buttons) ----------------------- */
-button, .btn {
-    background-color: black;
-    color: #00FF00;
-    border: 2px solid #00FF00;
-    padding: 10px 15px;
-    font-weight: bold;
-    transition: all 0.3s ease-in-out;
-    box-shadow: 0 0 10px rgba(0, 255, 0, 0.6);
-}
-
-button:hover, .btn:hover {
-    background-color: #003300;
-    transform: scale(1.05);
-    box-shadow: 0 0 20px rgba(0, 255, 0, 0.9);
-}
-
-/* ----------------------- กล่องแสดงผลการทำนาย ----------------------- */
-.rounded-box {
-    background-color: #121212;
-    border-radius: 15px;
-    padding: 30px;
-    border: 2px solid #00FF00;
-    box-shadow: 0px 0px 20px rgba(0, 255, 0, 0.5);
-    transition: all 0.3s ease-in-out;
-}
-
-.rounded-box:hover {
-    transform: scale(1.02);
-    box-shadow: 0px 0px 30px rgba(0, 255, 0, 0.7);
-}
-
-/* ----------------------- รูปภาพแสดงผลการทำนาย ----------------------- */
-img[name="image_url"] {
-    width: 340px;
-    height: 260px;
-    display: block;
-    margin: 0 auto;
-    border-radius: 10px;
-    border: 2px solid #d4f5d4;
-    box-shadow: 0px 0px 15px rgba(0, 255, 0, 0.6);
-}
-
-/* ----------------------- ข้อความแจ้งเตือน ----------------------- */
-.alert {
-    border-radius: 10px;
-    font-weight: bold;
-    font-size: large;
-    background-color: #222;
-    color: #ffffff;
-    border: 2px solid #00FF00;
-    box-shadow: 0px 0px 10px rgba(0, 255, 0, 0.5);
-}
-
-/* ----------------------- Modal (กล่องคำแนะนำเพิ่มเติม) ----------------------- */
-.modal-content {
-    background-color: #121212;
-    border-radius: 15px;
-    box-shadow: 0px 0px 25px rgba(0, 255, 0, 0.7);
-}
-
-.modal-header {
-    background-color: #003300;
-    color: white;
-    border-radius: 15px 15px 0 0;
-}
-
-/* ----------------------- Footer ----------------------- */
-.footer {
-    text-align: center;
-    padding: 15px;
-    background: linear-gradient(45deg, #003300, #006600);
-    color: white;
-    margin-top: 20px;
-    border-radius: 10px 10px 0 0;
-    box-shadow: 0px 0px 15px rgba(0, 255, 0, 0.6);
-}
-
-/* ----------------------- Responsive Design ----------------------- */
-@keyframes neonGlow {
-    0% { box-shadow: 0 0 5px #00FF00; }
-    50% { box-shadow: 0 0 20px #00FF00; }
-    100% { box-shadow: 0 0 5px #00FF00; }
-}
-
-.rounded-box, button, .btn {
-    animation: neonGlow 1.5s infinite alternate;
-}
-
-@media (max-width: 768px) {
-    .rounded-box {
-        padding: 20px;
-    }
-
-    .navbar .navbar-brand {
-        font-size: 18px;
-    }
-
-    button, .btn {
-        font-size: 14px;
-        padding: 8px 12px;
-    }
-}
-
-    </style>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script>
         function previewImage(event) {
             const imagePreview = document.getElementById('imagePreview');
@@ -162,7 +24,7 @@ img[name="image_url"] {
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="/" style="color: #00FF00; font-weight: bold; text-shadow: 0 0 10px #00FF00;">DTD</a>
+        <a class="navbar-brand" href="/" style="color: #000000; font-weight: bold;">DTD</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -179,8 +41,9 @@ img[name="image_url"] {
                     <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/soil_record">ผลตรวจดิน</a>
+                    <a class="nav-link" href="/soil_record">ประวัติการส่งตัวอย่างดิน</a>
                 </li>
+                <li class="nav-item "><a class="nav-link" href="/chem_home">บันทึกการใช้สารเคมี</a></li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                       ข้อมูลทั่วไป
@@ -197,6 +60,32 @@ img[name="image_url"] {
             </ul>
           </div>
         </div>
+
+        <!-- ปุ่มแจ้งเตือน -->
+        <button class="btn btn-light" id="notificationButton" title="Notifications" data-toggle="modal" data-target="#notificationModal">
+            <i class="fa fa-bell"></i>
+            <span class="badge badge-danger" id="notificationCount">0</span> <!-- จำนวนการแจ้งเตือน -->
+        </button>
+
+        <!-- Modal สำหรับการแจ้งเตือน -->
+        <div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="notificationModalLabel">Notifications</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="notificationsContainer" class="notification-list">
+                            <!-- Notifications -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
@@ -217,7 +106,7 @@ img[name="image_url"] {
                 <h2 class="text-center">ผลการทำนาย</h2>
                 <img name="image_url" src="{{ image_url }}" alt="Uploaded Image" class="img-fluid" style="display: block; margin: 0 auto;">
                 <input type="hidden" name="image_url" value="{{ image_url }}">
-                <div class="alert alert-info mt-4" role="alert">
+                <div class="alert alert-info mt-4" role="alert" id="resultp">
                     <strong>ผลการทำนาย :</strong> {{ prediction }}<br>  <!-- Prediction -->
                     <strong>ค่าความเชื่อมั่น : </strong> {{ confidence }}<br>      <!-- Confidence rate -->
                     {% if disease_description %}
@@ -318,5 +207,6 @@ img[name="image_url"] {
         }
         
     </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

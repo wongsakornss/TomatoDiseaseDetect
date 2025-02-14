@@ -3,25 +3,16 @@
     <title>Tomato Disease Detection System</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        body {
-            font-family: 'Arial', sans-serif;
-        }
         h2 {
             text-align: center;
-        }
-        .navbar {
-            background-color: #1E90FF;
-        }
-        .navbar-brand {
-            color: white;
-            font-weight: bold;
         }
         .navbar-brand img {
             height: 30px;
@@ -46,8 +37,8 @@
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="/">DTD</a>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <a class="navbar-brand" href="/" style="color: #000000; font-weight: bold;">DTD</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -64,9 +55,10 @@
                     <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/chem_record">บันทึกการใช้สารเคมี</a>
+                    <a class="nav-link" href="/soil_record">ประวัติการส่งตัวอย่างดิน</a>
                 </li>
-                <li class="nav-item dropdown">
+                <li class="nav-item "><a class="nav-link" href="/chem_home">บันทึกการใช้สารเคมี</a></li>
+                <li class="nav-item dropdown active">
                     <a class="nav-link dropdown-toggle active" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                       ข้อมูลทั่วไป <span class="sr-only">(current)</span>
                     </a>
@@ -81,6 +73,30 @@
                   </li>
             </ul>
           </div>
+        </div>
+        <!-- ปุ่มแจ้งเตือน -->
+        <button class="btn btn-light" id="notificationButton" title="Notifications" data-toggle="modal" data-target="#notificationModal">
+            <i class="fa fa-bell"></i>
+            <span class="badge badge-danger" id="notificationCount">0</span> <!-- จำนวนการแจ้งเตือน -->
+        </button>
+
+        <!-- Modal สำหรับการแจ้งเตือน -->
+        <div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="notificationModalLabel">Notifications</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="notificationsContainer" class="notification-list">
+                            <!-- Notifications -->
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -112,5 +128,6 @@
         <p><strong>อายุ :</strong> อายุของต้นมะเขือเทศตั้งแต่ปลูกจนถึงเก็บเกี่ยวผลอยู่ในช่วง 0.2-0.5 ปี ขึ้นอยู่กับพันธุ์และสภาพแวดล้อม</p>
         <p><strong>คุณค่าทางโภชนาการ :</strong>มะเขือเทศ (100 กรัม) น้ำ 94% พลังงาน 19.0 แคลอรี่ โปรตีน 0.7 กรัม ไขมัน 0.3 กรัม คาร์โบไฮเดรต 4 กรัม เยื่อใย 4 กรัม โปรตีน 1.7 กรัม ฟอสฟอรัส 31.0 มิลลิกรัม แคลเซียม 9.0 มิลลิกรัม เหล็ก 0.4 มิลลิกรัม โพแทสเซียม 222.0 มิลลิกรัม ไรโบฟลาวิน 0.04 มิลลิกรัม ไทอามีน 0.05 มิลลิกรัม ไนอาซีน 0.7 มิลลิกรัม กรดแอสคอบิก 21.0 มิลลิกรัม วิตามิน เอ 822.0 I.U.</p>
     </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

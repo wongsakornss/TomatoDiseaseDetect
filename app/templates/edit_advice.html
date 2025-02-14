@@ -47,14 +47,14 @@
                     <table class="min-w-full table-auto text-left">
                         <thead class="bg-blue-200">
                             <tr class="text-gray-600">
-                                <th class="px-6 py-4 border-b">รูปภาพ</th>
-                                <th class="px-6 py-4 border-b">หัวข้อ</th>
+                                <th class="px-6 py-4 border-b text-center">รูปภาพ</th>
+                                <th class="px-6 py-4 border-b text-center">หัวข้อ</th>
                                 <th class="px-6 py-4 border-b">รายละเอียด</th>
                                 <th class="px-6 py-4 border-b">ผลการวินิจฉัย</th>
                                 <th class="px-6 py-4 border-b">อัตราความมั่นใจ</th>
                                 <th class="px-6 py-4 border-b">วันที่ขอคำแนะนำ</th>
                                 <th class="px-6 py-4 border-b">สถานะ</th>
-                                <th class="px-6 py-4 border-b">เพิ่มคำแนะนำ</th>
+                                <th class="px-6 py-4 border-b text-center">เพิ่มคำแนะนำ</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -69,11 +69,11 @@
                                     <td class="px-6 py-4 text-sm">{{ image.confidence_rate }}%</td>
                                     <td class="px-6 py-4 text-sm">{{ image.request_date }}</td>
                                     <td class="px-6 py-4 text-sm">{{ image.status }}</td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-6 py-4 text-center">
                                         {% if image.advice %}
-                                            <button class="bg-yellow-400 text-white py-1 px-2 rounded-lg hover:bg-yellow-600 transition duration-300 ml-2" onclick="openEditModal('{{ image.id }}', '{{ image.advice }}')"> แก้ไขคำแนะนำ</button>
+                                            <button class="bg-yellow-400 text-white py-1 px-2 rounded-lg hover:bg-yellow-600 transition duration-300 text-center" onclick="openEditModal('{{ image.id }}', '{{ image.advice }}')"> แก้ไขคำแนะนำ</button>
                                         {% else %}
-                                            <button class="bg-green-400 text-white py-1 px-2 rounded-lg hover:bg-green-600 transition duration-300" onclick="openModal('{{ image.id }}')"> เพิ่มคำแนะนำ</button>
+                                            <button class="bg-green-400 text-white py-1 px-2 rounded-lg hover:bg-green-600 transition duration-300 text-center" onclick="openModal('{{ image.id }}')"> เพิ่มคำแนะนำ</button>
                                         {% endif %}
                                     </td>
                                 </tr>

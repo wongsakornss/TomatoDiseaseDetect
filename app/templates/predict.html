@@ -5,42 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>เว็บแอปพลิเคชันสำหรับตรวจจับโรคบนใบมะเขือเทศ</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
     <style>
         body {
             background-color: #f8f9fa;
-            color: #26c717;
-            font-size: larger;
             font-family: Arial, sans-serif;
         }
 
         h2 {
             text-align: center;
-            font-size: larger;
         }
 
         #imagePreview {
             display: none;
-            max-width: 300px;
-            max-height: 300px;
+            max-width: 500px;
+            max-height: 500px;
             margin-top: 10px;
             border: 1px solid #ccc;
             border-radius: 10px;
             display: block;
             margin-left: auto;
             margin-right: auto;
-        }
-
-        button {
-            background-color: #5A6C57;
-            border: none;
-            color: white;
-        }
-
-        button:hover {
-            background-color: #4d5b49;
         }
 
         .navbar {
@@ -80,8 +73,8 @@
 
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="/" style="color: #00FF00; font-weight: bold; text-shadow: 0 0 10px #00FF00;">DTD</a>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <a class="navbar-brand" href="/" style="color: #000; font-weight: bold;">DTD</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -99,8 +92,9 @@
                     <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/soil_record">ผลตรวจดิน</a>
+                    <a class="nav-link" href="/soil_record">ประวัติการส่งตัวอย่างดิน</a>
                 </li>
+                <li class="nav-item "><a class="nav-link" href="/chem_home">บันทึกการใช้สารเคมี</a></li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                       ข้อมูลทั่วไป
@@ -138,6 +132,32 @@
             </ul>
           </div>
         </div>
+
+        <!-- ปุ่มแจ้งเตือน -->
+        <button class="btn btn-light" id="notificationButton" title="Notifications" data-toggle="modal" data-target="#notificationModal">
+            <i class="fa fa-bell"></i>
+            <span class="badge badge-danger" id="notificationCount">0</span> <!-- จำนวนการแจ้งเตือน -->
+        </button>
+
+        <!-- Modal สำหรับการแจ้งเตือน -->
+        <div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="notificationModalLabel">Notifications</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="notificationsContainer" class="notification-list">
+                            <!-- Notifications -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="dropdown">
             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="fa fa-fw fa-user"></i> {{ fname }} {{ lname }}
@@ -157,14 +177,16 @@
             <h2>ตรวจสอบโรคบนใบมะเขือเทศ</h2>
             <form action="/result" method="POST" enctype="multipart/form-data">
                 <div class="form-group">
+                    <img id="imagePreview"> <!-- เอา Hidden ออกจะแสดงภาพที่ Upload -->
                     <label for="image_name">อัปโหลดรูปภาพ:</label>
                     <input type="file" class="form-control-file" id="image_name" name="image_name" accept="image/*" onchange="previewImage(event)" required>
-                    <img id="imagePreview" alt="Image Preview" hidden> <!-- เอา Hidden ออกจะแสดงภาพที่ Upload -->
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">ตรวจสอบโรค</button>
+                <div class="text-center">
+                    <button type="submit" class="btn btn-outline-success btn-lg" style="width: 60%;">ตรวจสอบโรค</button>
+                </div>
             </form>
         </div>
     </div>
-
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
