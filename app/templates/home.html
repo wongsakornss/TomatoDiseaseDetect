@@ -12,6 +12,15 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        .menu-container a {
+            text-decoration: none;
+            color : #3CB371;
+        }
+        a:hover {
+            color : #006400;
+        }
+    </style>
 </head>
 <body>
 
@@ -26,15 +35,10 @@
             <li class="nav-item active">
                 <a class="nav-item nav-link active" href="/"> หน้าหลัก <span class="sr-only">(current)</span></a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/predict">ตรวจสอบโรค</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/soil_record">ผลตรวจดิน</a>
-            </li>
+            <li class="nav-item"><a class="nav-link" href="/predict">ตรวจสอบโรค</a></li>
+            <li class="nav-item"><a class="nav-link" href="/map">ปักหมุดแผนที่</a></li>
+            <li class="nav-item"><a class="nav-link" href="/soil_record">ประวัติการส่งตัวอย่างดิน</a></li>
+            <li class="nav-item "><a class="nav-link" href="/chem_home">บันทึกการใช้สารเคมี</a></li>
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                   ข้อมูลทั่วไป
@@ -131,13 +135,13 @@
         {% if logged_in %}
         <a href="/soil_record">
             <div class="menu-box">
-                <h3>ผลตรวจดิน</h3>
-                <p>ผลตรวจดิน ประวัติการส่งตัวอย่างดิน</p>
+                <h3>ประวัติการส่งตัวอย่างดิน</h3>
+                <p>ประวัติการส่งตัวอย่างดิน</p>
             </div>
         </a>
         {% else %}
         <div class="menu-box disabled">
-            <h3>ผลตรวจดิน</h3>
+            <h3>ประวัติการส่งตัวอย่างดิน</h3>
             <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
         {% endif %}
