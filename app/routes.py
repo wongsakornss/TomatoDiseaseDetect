@@ -388,7 +388,7 @@ def map_page():
 @app.route('/api/farms/<int:farm_id>', methods=['DELETE'])
 def delete_farm(farm_id):
     user_id = session.get('user_id')
-    print('\n FarmID',farm_id,'\nUser id: ', user_id)
+    print('\n FarmID', farm_id, '\nUser id: ', user_id)
     if not user_id:
         return jsonify({'error': 'Unauthorized'}), 401
 
@@ -396,6 +396,12 @@ def delete_farm(farm_id):
     if not farm:
         return jsonify({'error': 'Farm not found or unauthorized access'}), 404
 
+    # ลบ notifications ที่ตรงกับ farm ที่จะลบ
+    notifications = Notification.query.filter_by(farm_id=farm_id).all()
+    for notification in notifications:
+        db.session.delete(notification)
+
+    # ลบ farm
     db.session.delete(farm)
     db.session.commit()
     return jsonify({'message': 'Farm deleted successfully!'})
