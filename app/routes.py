@@ -12,20 +12,27 @@ from werkzeug.utils import secure_filename
 from keras.preprocessing.image import img_to_array
 from datetime import datetime, date
 from sqlalchemy.orm import joinedload
+from ultralytics import YOLO
 
-# Load model
-#model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
-#model = torch.load('app\static\models\Resnet34.pth', map_location=torch.device('cpu'))
+# ตั้งค่าโฟลเดอร์ Cache สำหรับ YOLOv8
+ultralytics_cache_path = os.path.join(os.getcwd(), "ultralytics_cache")
+os.environ["ULTRALYTICS_CACHE_DIR"] = ultralytics_cache_path
+
+# Create the directory if it does not exist
+if not os.path.exists(ultralytics_cache_path):
+    os.makedirs(ultralytics_cache_path)
+
+
+# Load model ตรวจสอบว่าเป็นใบไม้มั้ย
+model1 = YOLO("app/static/models/model1.pt")
+# Load model 2 ตรวจสอบว่าเป็นโรคมั้ย
+model2 = YOLO("app/static/models/model2.pt")  # แทน Mobilenet
 
 # Directory to save uploaded images
 BASE_PATH = os.getcwd()
 app.config['UPLOAD_FOLDER'] = os.path.join(BASE_PATH, 'app', 'static', 'uploads')
 
-
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
-
-# Load model
-model = tf.keras.models.load_model('app\static\models\mobilenetv2_model.h5')
 
 def allowed_file(filename):
     return '.' in filename and \
@@ -34,31 +41,48 @@ def allowed_file(filename):
 #หน้า result
 @app.route('/result', methods=['GET','POST'])
 def result():
-    logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
-    user_id = session.get('user_id')
-    
-    # Get uploaded file
+    logged_in = session.get("logged_in", False)
+    user_id = session.get("user_id")
+
+    # รับไฟล์ที่อัปโหลด
     upload_file = request.files['image_name']
+
+    if upload_file.filename == '':
+        flash("กรุณาอัปโหลดรูปภาพ", "error")
+        return redirect(url_for('predict'))
+
+    # ตรวจสอบว่าไฟล์ที่อัปโหลดมีชนิดที่อนุญาตหรือไม่
+    if upload_file.filename == '' or not allowed_file(upload_file.filename):
+        flash("กรุณาอัปโหลดไฟล์ที่เป็นรูปภาพ (PNG, JPG, JPEG, GIF)", "error")
+        return redirect(url_for('predict'))
+
     filename = secure_filename(upload_file.filename)
     file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-     
-    # Save file to upload folder
     upload_file.save(file_path)
 
-    # Read image
-    image = Image.open(upload_file.stream)
-    image = image.resize((224, 224))  # Resize Image
-    try:
-        image_arr = img_to_array(image) / 255.0  # Normalize
-        image_arr = image_arr.reshape(1, 224, 224, 3)  # Reshape model input
-    except ValueError as e:
-        flash(f"ไม่สามารถประมวลผลรูปภาพได้: {str(e)}", "error")
-        return render_template("predict.html")
+    # === Step 1: ตรวจจับใบมะเขือเทศด้วย Model1 ===
+    results1 = model1(file_path)  # ใช้ YOLOv8 Detection
+    detections = results1[0].boxes.xyxy  # ดึง bounding boxes (ถ้ามี)
 
-    # Make predictions
-    predictions = model.predict(image_arr)
-    predicted_class = np.argmax(predictions, axis=1)  # Get Highest accuracy index
-    confidence = np.max(predictions) * 100  # Calculate confidence percentage
+    if len(detections) == 0:
+        flash("ไม่พบใบมะเขือเทศในภาพ กรุณาอัปโหลดใหม่!", "error")
+        return redirect(url_for('predict'))
+
+    # === Step 2: ครอปใบมะเขือเทศที่เจอ ===
+    from PIL import Image
+    image = Image.open(file_path)
+    x1, y1, x2, y2 = map(int, detections[0])  # ใช้ใบที่ตรวจเจอ
+    cropped_image = image.crop((x1, y1, x2, y2))
+
+    # บันทึกภาพที่ครอป
+    cropped_filename = f"cropped_{filename}"
+    cropped_path = os.path.join(app.config['UPLOAD_FOLDER'], cropped_filename)
+    cropped_image.save(cropped_path)
+
+    # === Step 3: จำแนกโรคด้วย Model2 ===
+    results2 = model2(cropped_path)  # ใช้ YOLOv8 Classification
+    predicted_class = results2[0].probs.top1  # คลาสที่ทำนายได้
+    confidence = results2[0].probs.top1conf * 100  # ค่าconfidence
 
     # Class labels
     class_labels = [
@@ -74,7 +98,7 @@ def result():
                         'ใบมะเขือเทศของคุณไม่มีโรค (Healthy)',
                         'โรคราแป้ง (Powdery Mildew)'
                     ]
-    predicted_label = class_labels[predicted_class[0]]
+    predicted_label = class_labels[predicted_class]
 
     print("Class index ", predicted_class)
     print(predicted_label)
