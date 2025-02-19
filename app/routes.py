@@ -1,3 +1,4 @@
+import re
 from app import app, db
 from flask import render_template, request, redirect, url_for, session, jsonify, flash
 from app.models import AllChemicals, SoilAnalysis, User, Admin, Province, District, Subdistrict, Farms, DiseaseInfo, Notification, PredictImage, Chemical
@@ -56,7 +57,9 @@ def result():
         flash("กรุณาอัปโหลดไฟล์ที่เป็นรูปภาพ (PNG, JPG, JPEG, GIF)", "error")
         return redirect(url_for('predict'))
 
-    filename = secure_filename(upload_file.filename)
+    #filename = secure_filename(upload_file.filename)
+    filename = upload_file.filename
+    filename = re.sub(r'[\/:*?"<>|]', '', filename)  # ลบอักขระต้องห้าม
     file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
     upload_file.save(file_path)
 
@@ -80,7 +83,7 @@ def result():
     cropped_image.save(cropped_path)
 
     # === Step 3: จำแนกโรคด้วย Model2 ===
-    results2 = model2(cropped_path)  # ใช้ YOLOv8 Classification
+    results2 = model2(cropped_path)  # ใช้ YOLOv8 Classification Model ในการจำแนกโรค
     predicted_class = results2[0].probs.top1  # คลาสที่ทำนายได้
     confidence = results2[0].probs.top1conf * 100  # ค่าconfidence
 
