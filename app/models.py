@@ -233,10 +233,12 @@ class AllChemicals(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255), unique=True, nullable=False)
     image_path = db.Column(db.String(255), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)  # เชื่อมกับ user (อาจเป็น null ได้)
 
     chemicals = db.relationship("Chemical", back_populates="chemical")
 
-    def __init__(self, name, image_filename):
+    def __init__(self, name, image_filename, user_id):
         self.name = name
         self.image_path = f"img/chemicals/{image_filename}"
+        self.user_id = user_id
 

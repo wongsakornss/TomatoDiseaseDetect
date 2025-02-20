@@ -28,13 +28,10 @@
         height: 200px;
     }
 
-    .fixed-bottom {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        z-index: 9999;
-    }
-    
+    .position-fixed {
+    margin-bottom: 20px; /* ปรับระยะห่างจากด้านล่าง */
+    margin-right: 20px; /* ปรับระยะห่างจากด้านขวา */
+    } 
 
 </style>
 </head>
@@ -216,7 +213,7 @@
 </div>
 
 <!-- ปุ่มเพิ่มสารเคมีใหม่ -->
-<div class="position-fixed bottom-0 right-0 m-4">
+<div class="position-fixed" style="bottom: 20px; right: 20px; z-index: 9999;">
     <button class="btn btn-success px-4 py-2" onclick="openNewChemicalModal()">เพิ่มสารเคมีใหม่</button>
 </div>
 
@@ -228,7 +225,7 @@
                 <h5 class="modal-title" id="newChemicalModalLabel">เพิ่มสารเคมีใหม่</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">x</button>
             </div>
-            <form id="newChemicalForm" method="POST" action="/add_new_chem/${farm.FarmID}" onsubmit="submitNewChemicalForm(event)">
+            <form id="newChemicalForm" method="POST" action="/add_new_chem/{{ farm.FarmID }}" onsubmit="submitNewChemicalForm(event)">
                 <div class="modal-body">
                     <input type="hidden" name="farm_id" id="farm_id" value="{{ farm.FarmID }}">
 
@@ -268,7 +265,25 @@
 </div>
   
   <script>
-    let farmId = document.getElementById("farm_id").value;  // ดึงค่า farm_id
+    // ดึง farmId จาก localStorage เมื่อโหลดหน้าใหม่
+    let storedFarmId = localStorage.getItem('farmId');
+    if (storedFarmId) {
+        document.getElementById("farm_id").value = storedFarmId;
+        // เรียกฟังก์ชันเพื่อแสดงปุ่มเพิ่มสารเคมีใหม่
+        showNewChemicalButton();
+    }
+
+    // ฟังก์ชันแสดงปุ่มเพิ่มสารเคมีใหม่
+    function showNewChemicalButton() {
+        var button = document.querySelector('.position-fixed');
+        button.style.display = 'block'; // แสดงปุ่ม
+    }
+
+    // ฟังก์ชันสำหรับเปิด modal เพิ่มสารเคมีใหม่
+    function openNewChemicalModal() {
+        var modal = new bootstrap.Modal(document.getElementById("newChemicalModal"));
+        modal.show();
+    }
 
     function openChemicalModal(chemicalId, chemicalName) {
       document.getElementById("chemical_id").value = chemicalId;
@@ -289,14 +304,16 @@
 
     // ฟังก์ชันส่งข้อมูลการเพิ่มสารเคมีใหม่
     function submitNewChemicalForm(event) {
-        event.preventDefault(); // ป้องกันการ reload หน้าเว็บ
+        event.preventDefault();
+
+        let farmId = document.getElementById("farm_id").value;
         let newChemicalName = $("#new_chemical_name").val();
         let newQuantity = $("#new_quantity").val();
         let newUnit = $("#new_unit").val();
         let newUseDate = $("#new_use_date").val();
 
         $.ajax({
-            url: "/add_new_chem/" + farmId,  //endpoint
+            url: "/add_new_chem/" + farmId,
             type: "POST",
             contentType: "application/json",
             data: JSON.stringify({
@@ -312,10 +329,11 @@
             },
             error: function(xhr, status, error) {
                 console.error("Error:", error);
-                alert("เกิดข้อผิดพลาดในการเพิ่มสารเคมีใหม่");
+                alert(farmId + newChemicalName + newQuantity + newUnit + newUseDate);
             }
         });
     }
+
 
     function submitForm(event) {
         event.preventDefault(); // ป้องกันการ reload หน้าเว็บ

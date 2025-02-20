@@ -552,9 +552,10 @@ def add_chem(farm_id):
     user_id = session.get('user_id')
     farms = Farms.query.filter_by(OwnerID=user_id).all()
     farm = Farms.query.filter_by(FarmID=farm_id).first()
-    all_chemicals = AllChemicals.query.all()
-    today = date.today()  # รับวันที่ปัจจุบัน
-    farm_chemicals = Chemical.query.filter_by(farm_id=farm_id).filter(Chemical.date == today).all()
+    all_chemicals = AllChemicals.query.filter(
+        (AllChemicals.user_id == None) | (AllChemicals.user_id == user_id)
+    ).all()
+
 
     if request.method == 'POST':
         data = request.get_json()
@@ -565,10 +566,6 @@ def add_chem(farm_id):
         farm_id = farm_id
 
         use_date = data.get("use_date")
-
-        chemical_name = data.get('chemical_name')
-        if chemical_name == 'new':
-            new_chemical_name = data.get('new_chemical_name')  # รับชื่อสารเคมีใหม่
 
         # บันทึกสารเคมีใหม่ลงในฐานข้อมูล
         new_chemical = Chemical(
@@ -586,7 +583,54 @@ def add_chem(farm_id):
         # ส่งข้อความตอบกลับหลังจากบันทึกข้อมูลสำเร็จ
         return jsonify({"message": "บันทึกสำเร็จ!"}), 200
     # การทำ GET (การ render หน้า HTML)
-    return render_template('add_chem.html', all_chemicals=all_chemicals, farms=farms, farm=farm, farm_chemicals=farm_chemicals)
+    return render_template('add_chem.html', all_chemicals=all_chemicals, farms=farms, farm=farm)
+
+#เพิ่มสารเคมีที่ไม่มีใน allChemicals
+@app.route('/add_new_chem/<int:farm_id>', methods=['POST'])
+def add_new_chem(farm_id):
+    user_id = session.get('user_id')
+    
+    # รับข้อมูลจากฟอร์มที่ส่งมาจากหน้า HTML
+    data = request.get_json()
+    new_chemical_name = data.get('chemical_name')
+    quantity = data.get('quantity')
+    unit = data.get('unit')
+    use_date = data.get('use_date')
+
+    if not new_chemical_name or not quantity or not unit or not use_date:
+        return jsonify({"message": "ข้อมูลไม่ครบถ้วน"}), 400  # แจ้งข้อผิดพลาดหากข้อมูลไม่ครบ
+
+    try:
+        # สร้างสารเคมีใหม่และบันทึกในฐานข้อมูล
+        new_chemical = AllChemicals(
+            name=new_chemical_name,
+            image_filename='/No_image.png',
+            user_id=user_id  # บันทึก user_id เพื่อเชื่อมโยงกับผู้ใช้งาน
+        )
+        db.session.add(new_chemical)
+        db.session.commit()  # บันทึกสารเคมีใหม่
+        
+        # สร้างรายการบันทึกการใช้สารเคมีในตาราง Chemical
+        new_chemical_record = Chemical(
+            date=datetime.now(),
+            use_date=use_date,
+            quantity=quantity,
+            unit=unit,
+            user_id=user_id,
+            farm_id=farm_id,
+            chemical_id=new_chemical.id  # ใช้ chemical_id จากสารเคมีใหม่
+        )
+        db.session.add(new_chemical_record)
+        db.session.commit()  # บันทึกรายการการใช้สารเคมี
+
+        return jsonify({"message": "สารเคมีใหม่ถูกเพิ่มเรียบร้อย!"}), 200
+    
+    except Exception as e:
+        db.session.rollback()  # ยกเลิกการเปลี่ยนแปลงในกรณีที่เกิดข้อผิดพลาด
+        print(f"Error: {e}")  # แสดงข้อผิดพลาดใน console
+        return jsonify({"message": "เกิดข้อผิดพลาดในการเพิ่มสารเคมี"}), 500
+
+
 
 # ลบสารเคมีที่เกษตรกรใช้
 @app.route('/delete_chem/<int:chem_id>', methods=['DELETE'])
