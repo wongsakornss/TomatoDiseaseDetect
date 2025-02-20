@@ -168,45 +168,45 @@
 
       <div class="container mt-5">
         <h2>ประวัติผลการตรวจสอบโรคบนใบมะเขือเทศ</h2>
-        
-        <table class="table table-bordered">
-            <thead>
-                <tr>
-                    <th scope="col">รูปภาพ</th>
-                    <th scope="col">ผลการวินิจฉัย</th>
-                    <th scope="col">อัตราความมั่นใจ</th>
-                    <th scope="col">วันที่ขอคำแนะนำ</th>
-                    <th scope="col">หัวข้อ</th>
-                    <th scope="col">สถานะ</th>
-                    <th scope="col">วันที่ได้รับคำแนะนำ</th>
-                    <th scope="col">คำแนะนำจากเจ้าหน้าที่</th>
-                    
-                </tr>
-            </thead>
-            <tbody>
-                {% for image in predict_images | sort(attribute='request_date', reverse=True)%}
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
                     <tr>
-                        <td>
-                            <img src="{{ image.image_url }}" alt="Prediction Image" width="100">
-                        </td>
-                        <td>{{ image.prediction_result }}</td>
-                        <td>{{ image.confidence_rate }}%</td>
-                        <td>{{ image.request_date }}</td>
-                        <td>{{ image.request_subject }}</td>
-                        <td>{{ image.status }}</td>
-                        <td>{{ image.advice_date if image.advice_date else 'ยังไม่มีคำแนะนำ' }}</td>
-                        <td>
-                            {% if image.advice %}
-                                {{ image.advice }}
-                            {% else %}
-                                ยังไม่มีคำแนะนำ
-                            {% endif %}
-                        </td>
+                        <th scope="col">รูปภาพ</th>
+                        <th scope="col">ผลการวินิจฉัย</th>
+                        <th scope="col">อัตราความมั่นใจ</th>
+                        <th scope="col">วันที่ขอคำแนะนำ</th>
+                        <th scope="col">หัวข้อ</th>
+                        <th scope="col">สถานะ</th>
+                        <th scope="col">วันที่ได้รับคำแนะนำ</th>
+                        <th scope="col">คำแนะนำจากเจ้าหน้าที่</th>
+                        
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        
+                </thead>
+                <tbody>
+                    {% for image in predict_images | sort(attribute='request_date', reverse=True)%}
+                        <tr>
+                            <td>
+                                <img src="{{ image.image_url }}" alt="Prediction Image" width="100">
+                            </td>
+                            <td>{{ image.prediction_result }}</td>
+                            <td>{{ image.confidence_rate }}%</td>
+                            <td>{{ image.request_date }}</td>
+                            <td>{{ image.request_subject }}</td>
+                            <td>{{ image.status }}</td>
+                            <td>{{ image.advice_date if image.advice_date else 'ยังไม่มีคำแนะนำ' }}</td>
+                            <td>
+                                {% if image.advice %}
+                                    {{ image.advice }}
+                                {% else %}
+                                    ยังไม่มีคำแนะนำ
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
 

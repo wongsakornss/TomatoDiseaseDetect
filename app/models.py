@@ -196,6 +196,7 @@ class Chemical(db.Model):
     __tablename__ = 'chemical'
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, nullable=False, default=datetime.utcnow)
+    use_date = db.Column(db.Date, nullable=False)  # วันที่ใช้สารเคมี
     quantity = db.Column(db.Float, nullable=False)
 
     unit = db.Column(db.Enum(
@@ -217,8 +218,9 @@ class Chemical(db.Model):
     chemical_id = db.Column(db.Integer, db.ForeignKey('allchemicals.id'), nullable=False)
     chemical = db.relationship("AllChemicals", back_populates="chemicals") 
 
-    def __init__(self, date, quantity, unit, user_id, farm_id, chemical_id):
+    def __init__(self, date, use_date, quantity, unit, user_id, farm_id, chemical_id):
         self.date = date
+        self.use_date = use_date
         self.quantity = quantity
         self.unit = unit
         self.user_id = user_id
@@ -232,10 +234,11 @@ class AllChemicals(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255), unique=True, nullable=False)
     image_path = db.Column(db.String(255), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)  # เชื่อมกับ user (อาจเป็น null ได้)
 
     chemicals = db.relationship("Chemical", back_populates="chemical")
 
-    def __init__(self, name, image_filename):
+    def __init__(self, name, image_filename, user_id):
         self.name = name
         self.image_path = f"img/chemicals/{image_filename}"
         
@@ -252,4 +255,4 @@ class AdviceHistory(db.Model):
 
     def __repr__(self):
         return f"<AdviceHistory {self.id}>"    
-
+        self.user_id = user_id
