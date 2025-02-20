@@ -115,23 +115,29 @@
 </div>
 
 <script>
-    // Search functionality
+    // Search
     document.getElementById('searchInput').addEventListener('input', function () {
-        const searchTerm = this.value.toLowerCase(); // Get the search term
-        const rows = document.querySelectorAll('#tableBody tr'); // Get all table rows
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('tbody tr'); // Select all table rows dynamically
 
         rows.forEach(row => {
-            const subject = row.querySelector('td:nth-child(2)').textContent.toLowerCase(); // Get the subject (2nd column)
-            const result = row.querySelector('td:nth-child(3)').textContent.toLowerCase(); // Get the prediction result (3rd column)
+            const cells = row.querySelectorAll('td'); // Get all cells in the row
+            let rowContainsSearchTerm = false; // Flag to check if any cell contains the search term
 
-            // Show or hide the row based on the search term
-            if (subject.includes(searchTerm) || result.includes(searchTerm)) {
+            cells.forEach(cell => {
+                if (cell.textContent.toLowerCase().includes(searchTerm)) {
+                    rowContainsSearchTerm = true;
+                }
+            });
+
+            if (rowContainsSearchTerm) {
                 row.style.display = ''; // Show the row
             } else {
                 row.style.display = 'none'; // Hide the row
             }
         });
     });
+
 
     // เปิด Modal สำหรับเพิ่มคำแนะนำ
     function openModal(imageId) {
