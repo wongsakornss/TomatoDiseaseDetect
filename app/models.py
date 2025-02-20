@@ -1,6 +1,7 @@
 from app import db
 import bcrypt
 from datetime import datetime
+from sqlalchemy.orm import relationship
 
 # บัญชีผู้ใช้
 class User(db.Model):
@@ -237,4 +238,18 @@ class AllChemicals(db.Model):
     def __init__(self, name, image_filename):
         self.name = name
         self.image_path = f"img/chemicals/{image_filename}"
+        
+#ประวัติการให้คำแนะนำ
+class AdviceHistory(db.Model):
+    __tablename__ = 'advice_history'
+    id = db.Column(db.Integer, primary_key=True)
+    image_id = db.Column(db.Integer, db.ForeignKey('predict_image.id'), nullable=False)
+    advice = db.Column(db.Text, nullable=False)
+    advice_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    # กำหนดความสัมพันธ์ไปยัง PredictImage
+    predict_image = relationship('PredictImage', backref='advice_histories')
+
+    def __repr__(self):
+        return f"<AdviceHistory {self.id}>"    
 
