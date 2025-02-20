@@ -195,6 +195,7 @@ class Chemical(db.Model):
     __tablename__ = 'chemical'
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, nullable=False, default=datetime.utcnow)
+    use_date = db.Column(db.Date, nullable=False)  # วันที่ใช้สารเคมี
     quantity = db.Column(db.Float, nullable=False)
 
     unit = db.Column(db.Enum(
@@ -216,8 +217,9 @@ class Chemical(db.Model):
     chemical_id = db.Column(db.Integer, db.ForeignKey('allchemicals.id'), nullable=False)
     chemical = db.relationship("AllChemicals", back_populates="chemicals") 
 
-    def __init__(self, date, quantity, unit, user_id, farm_id, chemical_id):
+    def __init__(self, date, use_date, quantity, unit, user_id, farm_id, chemical_id):
         self.date = date
+        self.use_date = use_date
         self.quantity = quantity
         self.unit = unit
         self.user_id = user_id

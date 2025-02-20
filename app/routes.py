@@ -558,16 +558,22 @@ def add_chem(farm_id):
 
     if request.method == 'POST':
         data = request.get_json()
-        print(data)
         chemical_id = data.get("chemical_id")
         quantity = data.get("quantity")
         unit = data.get("unit")
         user_id = session.get('user_id')
         farm_id = farm_id
 
+        use_date = data.get("use_date")
+
+        chemical_name = data.get('chemical_name')
+        if chemical_name == 'new':
+            new_chemical_name = data.get('new_chemical_name')  # รับชื่อสารเคมีใหม่
+
         # บันทึกสารเคมีใหม่ลงในฐานข้อมูล
         new_chemical = Chemical(
             date=datetime.now(),
+            use_date=use_date,
             quantity=quantity,
             unit=unit,
             user_id=user_id,

@@ -35,9 +35,38 @@
 
     </style>
 
-    <script>
+<script>
 
-    </script>
+let currentChemId = null;  // สร้างตัวแปรสำหรับเก็บ ID ของสารเคมีที่ต้องการลบ
+
+// ฟังก์ชันเปิด Modal สำหรับยืนยันการลบ
+function confirmDelete(chemId) {
+    currentChemId = chemId;  // เก็บ ID ของสารเคมีที่จะลบ
+    console.log("Confirm Delete ID:", currentChemId);  // แสดงค่าของ ID ใน Console เพื่อตรวจสอบ
+    $('#confirmationModal').modal('show');  // เปิด Modal
+}
+
+// ฟังก์ชันลบสารเคมีเมื่อกดยืนยัน
+function deleteChem() {
+    if (currentChemId !== null) {
+        console.log("Deleting chem ID:", currentChemId);  // แสดงค่าของ ID ที่จะลบ
+        axios.delete(`/delete_chem/${currentChemId}`)
+            .then(function(response) {
+                alert(response.data.message);  // แสดงข้อความการลบสำเร็จ
+                // ลบแถวที่เกี่ยวข้องออกจากตาราง
+                var row = document.querySelector(`button[onclick="confirmDelete(${currentChemId})"]`).closest('tr');
+                row.remove();
+                $('#confirmationModal').modal('hide');  // ปิด Modal หลังการลบ
+            })
+            .catch(function(error) {
+                alert("ไม่สามารถลบสารเคมีได้!");  // แสดงข้อความถ้าการลบผิดพลาด
+            });
+    }
+}
+
+</script>
+
+
 
 </head>
 <body>
@@ -64,7 +93,7 @@
                     <a class="nav-link" href="/soil_record">ประวัติการส่งตัวอย่างดิน</a> 
                 </li>
                 <li class="nav-item active">
-                    <a class="nav-link active" href="/chem_record">บันทึกการใช้สารเคมี <span class="sr-only">(current)</span></a>
+                    <a class="nav-link active" href="">บันทึกการใช้สารเคมี <span class="sr-only">(current)</span></a>
                 </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -143,7 +172,7 @@
       </nav>
 
     <header>
-        <h2 class="">ประวัติการใช้สารเคมีของฟาร์ม : {{ farm.FarmName }}</h2>
+        <h4 style="color: black;">ประวัติการใช้สารเคมีของฟาร์ม : {{ farm.FarmName }}</h4>
     </header>
 
     <div class="container mt-4">
@@ -151,26 +180,60 @@
             <thead>
                 <tr>
                     <th>วันที่บันทึก</th>
+                    <th>วันที่ใช้สารเคมี</th>
                     <th>รูปสารเคมี</th>
                     <th>ชื่อสารเคมี</th>
                     <th>ปริมาณ</th>
                     <th>หน่วย</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
                 {% for record in chemicals | sort(attribute='date', reverse=True) %}
                 <tr class="clickable-row">
                     <td>{{ record.date }}</td>
+                    <td>{{ record.use_date }}</td>
                     <td><img src="{{ url_for('static', filename=record.chemical.image_path) }}" alt="chemical image"></td>
                     <td>{{ record.chemical.name }}</td>
                     <td>{{ record.quantity }}</td>
                     <td>{{ record.unit }}</td>
+                    <td>
+                        <!-- ปุ่มลบ -->
+                        <button class="btn btn-danger" onclick="confirmDelete({{ record.id }})">ลบ</button>
+                    </td>
                 </tr>
                 {% endfor %}
-            </tbody>
+            </tbody>            
         </table>
     </div>
+
+<!-- Modal สำหรับการยืนยันการลบ -->
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmationModalLabel">ยืนยันการลบ</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                คุณแน่ใจหรือว่าต้องการลบสารเคมีนี้?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteButton" onclick="deleteChem()">ลบ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     
 </body>
+
 </html>

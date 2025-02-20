@@ -28,6 +28,12 @@
         height: 200px;
     }
 
+    .fixed-bottom {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
     
 
 </style>
@@ -53,7 +59,7 @@
                     <a class="nav-link" href="/map">ปักหมุดแผนที่</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/soil_chemical">ประวัติการส่งตัวอย่างดิน</a> 
+                    <a class="nav-link" href="/soil_record">ประวัติการส่งตัวอย่างดิน</a> 
                 </li>
                 <li class="nav-item active">
                     <a class="nav-link active" href="/chem_home">บันทึกการใช้สารเคมี <span class="sr-only">(current)</span></a>
@@ -139,35 +145,11 @@
     <br>
     <h3 class="text-xl font-bold text-center text-gray-800 mb-6">เพิ่มข้อมูลการใช้สารเคมี</h3>
 
-    <!-- ตารางที่ใช้แสดงสารเคมี -->
-<div class="overflow-x-auto">
-  <table class="table-fixed w-full border-collapse border border-gray-300 bg-white shadow-lg rounded-lg mx-auto" id="chemicalTable">
-      <thead>
-          <tr class="bg-gray-200 text-gray-700">
-              <th class="py-6 px-4 text-center font-semibold border border-gray-300">ภาพสารเคมี</th>
-              <th class="py-6 px-5 text-center font-semibold border border-gray-300">ชื่อสารเคมี</th>
-              <th class="py-6 px-2 text-center font-semibold border border-gray-300">ปริมาณ</th>
-              <th class="py-6 px-2 text-center font-semibold border border-gray-300"> </th>
-          </tr>
-      </thead>
-      <tbody id="chemicalTableBody">
-        {% for chem in farm_chemicals %}
-            <tr>
-                <td class="py-2 px-2 text-center border border-gray-300">
-                    <img src="{{ url_for('static', filename=chem.chemical.image_path) }}" alt="สารเคมี" class="w-8 h-8 mx-auto" style="width: 35px; height: 35px; object-fit: cover;">
-                </td>
-                <td class="py-1 px-2 text-center border border-gray-300">{{ chem.chemical.name }}</td>
-                <td class="py-1 px-1 text-center border border-gray-300">{{ chem.quantity }} {{ chem.unit }}</td>
-                <td class="py-1 px-1 text-center border border-gray-300">
-                    <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-700" onclick="deleteChemical({{ chem.id }})">ลบ</button>
-                </td>
-            </tr>
-        {% endfor %}
-    </tbody>
-  </table>
+<!-- ปุ่มค้นหาสารเคมี -->
+<div class="mb-4 text-center m-3">
+    <input type="text" style="text-align: center;" id="searchChemical" class="form-control w-75 mx-auto d-inline" placeholder="ชื่อของสารเคมีที่ต้องการค้นหา" onkeyup="searchChemical()">
 </div>
 
-    
 <!-- แสดงรายการสารเคมีจาก all_chemicals -->
 <div class="d-flex flex-wrap justify-content-start gap-3">
     {% for chemical in all_chemicals %}
@@ -184,44 +166,106 @@
     {% endfor %}
 </div>
 
-<!-- Modal -->
+<!-- Modal สารเคมีที่มีอยู่ใน DB -->
 <div class="modal fade" id="chemicalModal" tabindex="-1" aria-labelledby="chemicalModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="chemicalModalLabel">เพิ่มข้อมูลสารเคมี</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">x</button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chemicalModalLabel">เพิ่มข้อมูลสารเคมี</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">x</button>
+            </div>
+            <form id="chemicalForm" method="POST" action="/add_chem/${farm.FarmID}" onsubmit="submitForm(event)">
+                <div class="modal-body">
+                    <input type="hidden" name="chemical_id" id="chemical_id">
+                    
+                    <div class="mb-3">
+                        <label for="chemical_name" class="form-label">ชื่อสารเคมี</label>
+                        <input type="text" class="form-control" id="chemical_name" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="use_date" class="form-label">วันที่ใช้สารเคมี</label>
+                        <input type="date" class="form-control" name="use_date" id="use_date" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label">ปริมาณสารเคมีที่ใช้/ไร่</label>
+                        <input type="number" class="form-control" name="quantity" id="quantity" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="unit" class="form-label">หน่วย</label>
+                        <select class="form-select" name="unit" id="unit" required>
+                            <option value="มิลลิลิตร (ml)">มิลลิลิตร (ml)</option>
+                            <option value="ลิตร (L)">ลิตร (L)</option>
+                            <option value="กรัม (g)">กรัม (g)</option>
+                            <option value="กิโลกรัม (kg)">กิโลกรัม (kg)</option>
+                            <option value="ลูกบาศก์เซนติเมตร (cc)">ลูกบาศก์เซนติเมตร (cc)</option>
+                        </select>
+                    </div>
+
+                    <input type="hidden" id="farm_id" value="{{ farm.FarmID }}">
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
         </div>
-        <form id="chemicalForm" method="POST" action="/add_chem/${farm.FarmID}" onsubmit="submitForm(event)">
-          <div class="modal-body">
-            <input type="hidden" name="chemical_id" id="chemical_id">
-            <div class="mb-3">
-              <label for="chemical_name" class="form-label">ชื่อสารเคมี</label>
-              <input type="text" class="form-control" id="chemical_name" disabled>
-            </div>  
-            <div class="mb-3">
-              <label for="quantity" class="form-label">ปริมาณสารเคมีที่ใช้/ไร่</label>
-              <input type="number" class="form-control" name="quantity" id="quantity" min="0" required>
-            </div>
-            <div class="mb-3">
-              <label for="unit" class="form-label">หน่วย</label>
-              <select class="form-select" name="unit" id="unit" required>
-                <option value="มิลลิลิตร (ml)">มิลลิลิตร (ml)</option>
-                <option value="ลิตร (L)">ลิตร (L)</option>
-                <option value="กรัม (g)">กรัม (g)</option>
-                <option value="กิโลกรัม (kg)">กิโลกรัม (kg)</option>
-                <option value="ลูกบาศก์เซนติเมตร (cc)">ลูกบาศก์เซนติเมตร (cc)</option>
-              </select>
-            </div>
-            <input type="hidden" id="farm_id" value="{{ farm.FarmID }}">
-          </div>
-          <div class="modal-footer">
-            <button type="submit" class="btn btn-primary">บันทึก</button>
-          </div>
-        </form>
-      </div>
     </div>
-  </div>
+</div>
+
+<!-- ปุ่มเพิ่มสารเคมีใหม่ -->
+<div class="position-fixed bottom-0 right-0 m-4">
+    <button class="btn btn-success px-4 py-2" onclick="openNewChemicalModal()">เพิ่มสารเคมีใหม่</button>
+</div>
+
+<!-- Modal สำหรับการเพิ่มสารเคมีใหม่ -->
+<div class="modal fade" id="newChemicalModal" tabindex="-1" aria-labelledby="newChemicalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newChemicalModalLabel">เพิ่มสารเคมีใหม่</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">x</button>
+            </div>
+            <form id="newChemicalForm" method="POST" action="/add_new_chem/${farm.FarmID}" onsubmit="submitNewChemicalForm(event)">
+                <div class="modal-body">
+                    <input type="hidden" name="farm_id" id="farm_id" value="{{ farm.FarmID }}">
+
+                    <div class="mb-3">
+                        <label for="new_chemical_name" class="form-label">ชื่อสารเคมีใหม่</label>
+                        <input type="text" class="form-control" name="new_chemical_name" id="new_chemical_name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="new_use_date" class="form-label">วันที่ใช้สารเคมี</label>
+                        <input type="date" class="form-control" name="new_use_date" id="new_use_date" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="new_quantity" class="form-label">ปริมาณสารเคมีที่ใช้/ไร่</label>
+                        <input type="number" class="form-control" name="new_quantity" id="new_quantity" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="new_unit" class="form-label">หน่วย</label>
+                        <select class="form-select" name="new_unit" id="new_unit" required>
+                            <option value="มิลลิลิตร (ml)">มิลลิลิตร (ml)</option>
+                            <option value="ลิตร (L)">ลิตร (L)</option>
+                            <option value="กรัม (g)">กรัม (g)</option>
+                            <option value="กิโลกรัม (kg)">กิโลกรัม (kg)</option>
+                            <option value="ลูกบาศก์เซนติเมตร (cc)">ลูกบาศก์เซนติเมตร (cc)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
   
   <script>
     let farmId = document.getElementById("farm_id").value;  // ดึงค่า farm_id
@@ -237,12 +281,50 @@
     $('#chemicalModal').modal('hide');
     }
 
+    // ฟังก์ชันเปิด Modal สำหรับเพิ่มสารเคมีใหม่
+    function openNewChemicalModal() {
+        var modal = new bootstrap.Modal(document.getElementById("newChemicalModal"));
+        modal.show();
+    }
+
+    // ฟังก์ชันส่งข้อมูลการเพิ่มสารเคมีใหม่
+    function submitNewChemicalForm(event) {
+        event.preventDefault(); // ป้องกันการ reload หน้าเว็บ
+        let newChemicalName = $("#new_chemical_name").val();
+        let newQuantity = $("#new_quantity").val();
+        let newUnit = $("#new_unit").val();
+        let newUseDate = $("#new_use_date").val();
+
+        $.ajax({
+            url: "/add_new_chem/" + farmId,  //endpoint
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({
+                chemical_name: newChemicalName,
+                quantity: newQuantity,
+                unit: newUnit,
+                use_date: newUseDate 
+            }),
+            success: function(response) {
+                alert("สารเคมีใหม่ถูกเพิ่มเรียบร้อย!");
+                $("#newChemicalModal").modal("hide"); // ปิด modal
+                location.reload();
+            },
+            error: function(xhr, status, error) {
+                console.error("Error:", error);
+                alert("เกิดข้อผิดพลาดในการเพิ่มสารเคมีใหม่");
+            }
+        });
+    }
+
     function submitForm(event) {
         event.preventDefault(); // ป้องกันการ reload หน้าเว็บ
         let farmId = $("#farm_id").val();
         let chemicalId = $("#chemical_id").val();
         let quantity = $("#quantity").val();
         let unit = $("#unit").val();
+        let useDate = $("#use_date").val();
+
 
         $.ajax({
             url: "/add_chem/" + farmId,  //endpoint
@@ -251,7 +333,8 @@
             data: JSON.stringify({
                 chemical_id: chemicalId, 
                 quantity: quantity,
-                unit: unit 
+                unit: unit,
+                use_date: useDate 
             }),
             success: function(response) {
                 alert("บันทึกสำเร็จ!");
@@ -265,22 +348,20 @@
         });
     }
 
-    function deleteChemical(chemId) {
-    if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบสารเคมีนี้?")) {
-        fetch(`/delete_chem/${chemId}`, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json"
+    // ฟังก์ชันค้นหาสารเคมี
+    function searchChemical() {
+        let input = document.getElementById("searchChemical").value.toLowerCase();
+        let chemicals = document.querySelectorAll("div.d-flex.flex-wrap.justify-content-start.gap-3 > div.text-center");
+
+        chemicals.forEach(function(chemical) {
+            let name = chemical.querySelector("div.text-gray-800").textContent.toLowerCase();
+            if (name.includes(input)) {
+                chemical.style.display = "";
+            } else {
+                chemical.style.display = "none";
             }
-        })
-        .then(response => response.json())
-        .then(data => {
-            alert(data.message);
-            location.reload(); // รีโหลดหน้าเพื่ออัปเดตข้อมูล
-        })
-        .catch(error => console.error("Error:", error));
+        });
     }
-}
 </script>
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
