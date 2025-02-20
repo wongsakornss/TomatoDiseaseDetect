@@ -22,6 +22,7 @@
                     <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
                     <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToHistory()">บันทึกผลการวิเคราะห์ดิน</li>
                     <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500" onclick="navigateToEditAdvice()">เกษตรกรขอคำแนะนำ</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToAdviceHistory()">ประวัติการให้คำแนะนำโรค</li>
                 </ul>
             </nav>
             <br style="line-height:10;">
@@ -70,11 +71,7 @@
                                     <td class="px-6 py-4 text-sm">{{ image.request_date }}</td>
                                     <td class="px-6 py-4 text-sm">{{ image.status }}</td>
                                     <td class="px-6 py-4 text-center">
-                                        {% if image.advice %}
-                                            <button class="bg-yellow-400 text-white py-1 px-2 rounded-lg hover:bg-yellow-600 transition duration-300 text-center" onclick="openEditModal('{{ image.id }}', '{{ image.advice }}')"> แก้ไขคำแนะนำ</button>
-                                        {% else %}
-                                            <button class="bg-green-400 text-white py-1 px-2 rounded-lg hover:bg-green-600 transition duration-300 text-center" onclick="openModal('{{ image.id }}')"> เพิ่มคำแนะนำ</button>
-                                        {% endif %}
+                                        <button class="bg-yellow-400 text-white py-1 px-2 rounded-lg hover:bg-yellow-600 transition duration-300 text-center" onclick="openModal('{{ image.id }}')"> แก้ไข/เพิ่มคำแนะนำ </button>
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -118,65 +115,38 @@
         });
     });
 
-    // Open the modal for adding new advice
-function openModal(imageId) {
-    document.getElementById('adviceModal').classList.remove('hidden');
-    document.getElementById('imageId').value = imageId;
-    document.getElementById('adviceText').value = ''; // Clear the textarea
-}
+    // เปิด Modal สำหรับเพิ่มคำแนะนำ
+    function openModal(imageId) {
+        document.getElementById('adviceModal').classList.remove('hidden');
+        document.getElementById('imageId').value = imageId;
+        document.getElementById('adviceText').value = ''; // เคลียร์ข้อความ
+    }
+    
+    // ปิด Modal สำหรับเพิ่มคำแนะนำ
+    function closeModal() {
+        document.getElementById('adviceModal').classList.add('hidden');
+        document.getElementById('imageId').value = '';
+        document.getElementById('adviceText').value = ''; // เคลียร์ข้อความ
+    }
 
-// Open the modal for editing existing advice
-function openEditModal(imageId, advice) {
-    document.getElementById('adviceModal').classList.remove('hidden');
-    document.getElementById('imageId').value = imageId;
-    document.getElementById('adviceText').value = advice; // Load existing advice
-}
-
-// Close the modal
-function closeModal() {
-    document.getElementById('adviceModal').classList.add('hidden');
-    document.getElementById('imageId').value = '';
-    document.getElementById('adviceText').value = ''; // Clear the textarea
-}
-
-// Handle form submission
-document.getElementById('adviceForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const imageId = document.getElementById('imageId').value;
-    const advice = document.getElementById('adviceText').value;
-
-    axios.post('/save_advice', {
-        image_id: imageId,
-        advice: advice
-    })
-    .then(function (response) {
-        alert('คำแนะนำถูกบันทึกเรียบร้อย');
-        closeModal();
-        location.reload(); // Reload the page to reflect changes
-    })
-    .catch(function (error) {
-        console.error('Error saving advice:', error);
-    });
-});
-
-    document.getElementById('adviceForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const imageId = document.getElementById('imageId').value;
-    const advice = document.getElementById('adviceText').value;
-
-    axios.post('/save_advice', {
-        image_id: imageId,
-        advice: advice
-    })
-    .then(function (response) {
-        alert('คำแนะนำถูกบันทึกเรียบร้อย');
-        closeModal();
-        location.reload();
-    })
-    .catch(function (error) {
-        console.error('Error saving advice:', error);
-    });
-});
+        document.getElementById('adviceForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const imageId = document.getElementById('imageId').value;
+            const advice = document.getElementById('adviceText').value;
+        
+            axios.post('/save_advice', {
+                image_id: imageId,
+                advice: advice
+            })
+            .then(function (response) {
+                alert('คำแนะนำใหม่ถูกบันทึกเรียบร้อย');
+                closeModal();
+                location.reload(); // รีโหลดหน้าเพื่อแสดงข้อมูลใหม่
+            })
+            .catch(function (error) {
+                console.error('Error saving advice:', error);
+            });
+        });
 
         function navigateToLogout() {
             window.location.href = '/logout';
@@ -196,6 +166,10 @@ document.getElementById('adviceForm').addEventListener('submit', function (e) {
         function chem_record_admin() {
             window.location.href = '/chem_record_admin'
         }
-</script>
+
+        function navigateToAdviceHistory() {
+            window.location.href = '/advice_history'
+        }
+    </script>
 </body>
 </html>
