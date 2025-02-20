@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Disease Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+</head>
+<body class="bg-gray-100">
+    <div class="flex flex-col lg:flex-row h-screen">
+        <!-- Sidebar -->
+        <div class="w-full lg:w-1/6 bg-white shadow-lg">
+            <div class="flex flex-col items-center py-8">
+                <img alt="User avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
+                <h2 class="text-lg font-semibold">{{ username }}</h2>
+            </div>
+            <nav class="mt-3">
+                <ul>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToSoil()">ค้นหาสวนของเกษตรกร</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="chem_record_admin()">เข้าถึงประวัติการใช้สารเคมี</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToCollectSoil()">การเก็บตัวอย่างดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToHistory()">บันทึกผลการวิเคราะห์ดิน</li>
+                    <li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToEditAdvice()">เกษตรกรขอคำแนะนำ</li>
+                    <li class="px-6 py-4 text-blue-500 bg-blue-100 border-l-4 border-blue-500" onclick="navigateToAdviceHistory()">ประวัติการให้คำแนะนำโรค</li>
+                </ul>
+            </nav>
+            <br style="line-height:10;">
+            <nav class="mt3">
+                <ul><li class="px-6 py-4 hover:bg-gray-200" onclick="navigateToLogout()">ออกจากระบบ</li></ul>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+            <header class="bg-blue-600 text-white flex items-center justify-between px-6 py-4">
+                <h1 class="text-xl font-semibold">Tomato Disease Detection System</h1>
+            </header>
+            <br>
+
+            <!-- Search Bar -->
+            <input type="text" id="searchInput" placeholder="ค้นหา..." class="mx-20 py-4 px-10 text-right border rounded p-3 w-5/6"/>
+
+            <main class="p-6 overflow-x-auto">
+                <h2 class="text-2xl font-semibold mb-6">ประวัติการให้คำแนะนำโรค</h2>
+                <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                    <table class="min-w-full table-auto text-left">
+                        <thead class="bg-blue-200">
+                            <tr class="text-gray-600">
+                                <th class="px-6 py-4 border-b text-center">รูปภาพ</th>
+                                <th class="px-6 py-4 border-b text-center">หัวข้อ</th>
+                                <th class="px-6 py-4 border-b">รายละเอียด</th>
+                                <th class="px-6 py-4 border-b">ผลการวินิจฉัย</th>
+                                <th class="px-6 py-4 border-b">อัตราความมั่นใจ</th>
+                                <th class="px-6 py-4 border-b">วันที่ขอคำแนะนำ</th>
+                                <th class="px-6 py-4 border-b">สถานะ</th>
+                                <th class="px-6 py-4 border-b">คำแนะนำ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            {% for history in advice_history %}
+                                <tr class="border-t hover:bg-gray-100">
+                                    <td class="px-6 py-4">
+                                        <img src="{{ history.predict_image.image_url }}" alt="Prediction Image" width="100" class="rounded-md">
+                                    </td>
+                                    <td class="px-6 py-4">{{ history.predict_image.request_subject }}</td>
+                                    <td class="px-6 py-4">{{ history.predict_image.request_msg }}</td>
+                                    <td class="px-6 py-4">{{ history.predict_image.prediction_result }}</td>
+                                    <td class="px-6 py-4 text-sm">{{ history.predict_image.confidence_rate }}%</td>
+                                    <td class="px-6 py-4 text-sm">{{ history.predict_image.request_date }}</td>
+                                    <td class="px-6 py-4 text-sm">{{ history.predict_image.status }}</td>
+                                    <td class="px-6 py-4">{{ history.advice }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function () {
+            const searchTerm = this.value.toLowerCase(); // Get the search term
+            const rows = document.querySelectorAll('#tableBody tr'); // Get all table rows
+
+            rows.forEach(row => {
+                const subject = row.querySelector('td:nth-child(2)').textContent.toLowerCase(); // Get the subject (2nd column)
+                const result = row.querySelector('td:nth-child(3)').textContent.toLowerCase(); // Get the prediction result (3rd column)
+
+                // Show or hide the row based on the search term
+                if (subject.includes(searchTerm) || result.includes(searchTerm)) {
+                    row.style.display = ''; // Show the row
+                } else {
+                    row.style.display = 'none'; // Hide the row
+                }
+            });
+        });
+
+        function navigateToLogout() {
+            window.location.href = '/logout';
+        }
+
+        function navigateToSoil() {
+            window.location.href = `/soil_admin`;
+        }
+
+        function navigateToCollectSoil() {
+            window.location.href = '/collect_soil_admin'
+        }
+
+        function navigateToHistory(){
+            window.location.href = '/soil_analysis_history'
+        }
+
+        function chem_record_admin() {
+            window.location.href = '/chem_record_admin'
+        }
+
+        function navigateToEditAdvice() {
+            window.location.href = '/edit_advice'
+        }
+
+        function navigateToAdviceHistory() {
+            window.location.href = '/advice_history'
+        }
+    </script>
+</body>
+</html>
