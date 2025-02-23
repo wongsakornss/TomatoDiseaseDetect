@@ -11,7 +11,7 @@ import bcrypt
 import torch
 from werkzeug.utils import secure_filename
 from keras.preprocessing.image import img_to_array
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from sqlalchemy.orm import joinedload
 from ultralytics import YOLO
 
@@ -43,28 +43,33 @@ def allowed_file(filename):
 def result():
     logged_in = session.get("logged_in", False)
     user_id = session.get("user_id")
+    
+    if 'image_name' not in request.files:
+        flash("กรุณาอัปโหลดรูปภาพ", "error")
+        return redirect(url_for('predict'))
 
     # รับไฟล์ที่อัปโหลด
     upload_file = request.files['image_name']
 
     if upload_file.filename == '':
-        flash("กรุณาอัปโหลดรูปภาพ", "error")
+        flash("กรุณาเลือกไฟล์ก่อนอัปโหลด", "error")
         return redirect(url_for('predict'))
 
     # ตรวจสอบว่าไฟล์ที่อัปโหลดมีชนิดที่อนุญาตหรือไม่
-    if upload_file.filename == '' or not allowed_file(upload_file.filename):
+    if not allowed_file(upload_file.filename):
         flash("กรุณาอัปโหลดไฟล์ที่เป็นรูปภาพ (PNG, JPG, JPEG, GIF)", "error")
         return redirect(url_for('predict'))
 
     #filename = secure_filename(upload_file.filename)
-    filename = upload_file.filename
-    filename = re.sub(r'[\/:*?"<>|]', '', filename)  # ลบอักขระต้องห้าม
+    # บันทึกไฟล์ที่อัปโหลด
+    filename = re.sub(r'[\/:*?"<>|]', '', upload_file.filename)  # ลบอักขระต้องห้าม
     file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
     upload_file.save(file_path)
     
     # === Step 1: ตรวจจับใบมะเขือเทศด้วย Model1 ===
     results1 = model1(file_path)  # ใช้ YOLOv8 Detection
     detections = results1[0].boxes.xyxy  # ดึง bounding boxes (ถ้ามี)
+    
     if len(detections) == 0:
         flash("ไม่พบใบมะเขือเทศในภาพ กรุณาอัปโหลดใหม่!", "error")
         return redirect(url_for('predict'))
@@ -993,3 +998,4 @@ def chem_record2_admin(farm_id):
         all_chemicals=all_chemicals,
         user=user
     )
+    
