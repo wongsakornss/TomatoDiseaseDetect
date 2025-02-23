@@ -139,9 +139,31 @@
         <br>
     </div>
 
+    <!-- Modal แจ้งเตือนค่าความเชื่อมั่นต่ำ -->
+<div class="modal fade" id="lowConfidenceModal" tabindex="-1" aria-labelledby="lowConfidenceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="lowConfidenceModalLabel">⚠ ค่าความเชื่อมั่นต่ำ</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center">
+                <p>ค่าความเชื่อมั่นของโมเดลที่ทำนายคือ <strong>{{ confidence }}</strong> ซึ่งต่ำกว่า 60%</p>
+                <p>หากไม่มั่นใจในผลการทำนาย คุณสามารถขอคำแนะนำเพิ่มเติมจากเจ้าหน้าที่ได้</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-primary" onclick="openAdviceModal()">ขอคำแนะนำเพิ่มเติม</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal สำหรับคำแนะนำเพิ่มเติม -->
 <div class="modal fade" id="adviceModal" tabindex="-1" aria-labelledby="adviceModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="adviceModalLabel">ขอคำแนะนำเพิ่มเติมจากเจ้าหน้าที่</h5>
@@ -151,18 +173,18 @@
             </div>
             <div class="modal-body">
                 <form action="/result/submit" method="POST">
-                    <div class="form-group">
-                        <img name="image_url" src="{{ image_url }}" alt="Uploaded Image" class="img-fluid" style="border: 1px solid #ccc; border-radius: 10px; margin-bottom: 10px;">
+                    <div class="form-group text-center">
+                        <img src="{{ image_url }}" alt="Uploaded Image" class="img-fluid rounded shadow" style="max-width: 100%; height: auto; margin-bottom: 10px;">
                     </div>
-                    <!-- Hidden input to pass the image URL -->
                     <input type="hidden" name="image_url" value="{{ image_url }}">
+                    
                     <div class="form-group">
-                        <label for="predictionResult" id="predictionResult">ผลการทำนาย: {{ prediction }}</label>
-                        <input type="hidden" name="prediction_result" value="{{ prediction }}">
+                        <label for="predictionResult">ผลการทำนาย</label>
+                        <input type="text" class="form-control" id="predictionResult" name="prediction_result" value="{{ prediction }}" readonly>
                     </div>
                     <div class="form-group">
-                        <label for="confidenceRate" id="confidenceRate">ค่าความเชื่อมั่น: {{ confidence }}</label>
-                        <input type="hidden" name="confidence_rate" value="{{ confidence }}">
+                        <label for="confidenceRate">ค่าความเชื่อมั่น</label>
+                        <input type="text" class="form-control" id="confidenceRate" name="confidence_rate" value="{{ confidence }}" readonly>
                     </div>
                     <div class="form-group">
                         <label for="subject">หัวข้อ</label>
@@ -172,18 +194,28 @@
                     </div>
                     <div class="form-group">
                         <label for="details">รายละเอียดเพิ่มเติม</label>
-                        <input type="text" class="form-control" id="details" name="details" placeholder="กรอกรายละเอียด" required>
+                        <textarea class="form-control" id="details" name="details" placeholder="กรอกรายละเอียด" rows="3" required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary">ส่งคำขอ</button>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary">ส่งคำขอ</button>
+                    </div>
                 </form>
-            </div>            
+            </div>
         </div>
     </div>
+</div>
 
 </div>
 
 
 <script>
+    /*Modal แจ้งเตือนค่า Confident ต่ำกว่า 60%*/
+    document.addEventListener("DOMContentLoaded", function() {
+        var confidenceValue = parseFloat("{{ confidence|replace('%', '') }}"); // แปลงค่าเป็นตัวเลข
+        if (confidenceValue < 90) {
+            $('#lowConfidenceModal').modal('show');  // แสดง Modal อัตโนมัติ
+        }
+    });
 
     $('#adviceModal').on('show.bs.modal', function (event) {
         console.log('Modal กำลังเปิด');
