@@ -45,20 +45,17 @@ def result():
     user_id = session.get("user_id")
     
     if 'image_name' not in request.files:
-        flash("กรุณาอัปโหลดรูปภาพ", "error")
-        return redirect(url_for('predict'))
+        return render_template('predict.html', error_message="กรุณาอัปโหลดรูปภาพ", logged_in=logged_in, user_id=user_id)
 
     # รับไฟล์ที่อัปโหลด
     upload_file = request.files['image_name']
 
     if upload_file.filename == '':
-        flash("กรุณาเลือกไฟล์ก่อนอัปโหลด", "error")
-        return redirect(url_for('predict'))
+        return render_template('predict.html', error_message="กรุณาเลือกไฟล์", logged_in=logged_in, user_id=user_id)
 
     # ตรวจสอบว่าไฟล์ที่อัปโหลดมีชนิดที่อนุญาตหรือไม่
     if not allowed_file(upload_file.filename):
-        flash("กรุณาอัปโหลดไฟล์ที่เป็นรูปภาพ (PNG, JPG, JPEG, GIF)", "error")
-        return redirect(url_for('predict'))
+        return render_template('predict.html', error_message="กรุณาอัปโหลดไฟล์ที่เป็นรูปภาพ (PNG, JPG, JPEG, GIF)", logged_in=logged_in, user_id=user_id)
 
     #filename = secure_filename(upload_file.filename)
     # บันทึกไฟล์ที่อัปโหลด
@@ -71,8 +68,7 @@ def result():
     detections = results1[0].boxes.xyxy  # ดึง bounding boxes (ถ้ามี)
     
     if len(detections) == 0:
-        flash("ไม่พบใบมะเขือเทศในภาพ กรุณาอัปโหลดใหม่!", "error")
-        return redirect(url_for('predict'))
+        return render_template('predict.html', error_message="ไม่พบใบมะเขือเทศในภาพ กรุณาอัปโหลดใหม่!", logged_in=logged_in, user_id=user_id)
     
     # === Step 2: ครอปใบมะเขือเทศที่เจอ ===
     from PIL import Image

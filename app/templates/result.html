@@ -212,7 +212,7 @@
     /*Modal แจ้งเตือนค่า Confident ต่ำกว่า 60%*/
     document.addEventListener("DOMContentLoaded", function() {
         var confidenceValue = parseFloat("{{ confidence|replace('%', '') }}"); // แปลงค่าเป็นตัวเลข
-        if (confidenceValue < 90) {
+        if (confidenceValue < 60) {
             $('#lowConfidenceModal').modal('show');  // แสดง Modal อัตโนมัติ
         }
     });
