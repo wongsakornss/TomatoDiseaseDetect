@@ -24,6 +24,7 @@
         display: none;
         justify-content: center;
         align-items: center;
+        z-index: 1000;
     }
 
     .modal-content {
@@ -33,6 +34,10 @@
         width: 400px; /* Set the width as per your requirement */
         max-height: 80%;
         overflow-y: auto; /* In case content overflows */
+        position: relative; /* Ensure content is positioned correctly */
+        margin: auto; /* Center the modal content */
+        top: 50%; /* Move the modal down by 50% of the viewport height */
+        transform: translateY(-50%); /* Adjust the position to center */
     }
 
     #farmList li {
