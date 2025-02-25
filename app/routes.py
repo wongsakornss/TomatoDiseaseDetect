@@ -68,7 +68,7 @@ def result():
     detections = results1[0].boxes.xyxy  # ดึง bounding boxes (ถ้ามี)
     
     if len(detections) == 0:
-        return render_template('predict.html', error_message="ไม่พบใบมะเขือเทศในภาพ กรุณาอัปโหลดใหม่!", logged_in=logged_in, user_id=user_id)
+        return render_template('predict.html', error_message="กรุณาอัปโหลดภาพใบมะเขือเทศ", logged_in=logged_in, user_id=user_id)
     
     # === Step 2: ครอปใบมะเขือเทศที่เจอ ===
     from PIL import Image
