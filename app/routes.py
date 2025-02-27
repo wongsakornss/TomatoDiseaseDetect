@@ -14,6 +14,12 @@ from keras.preprocessing.image import img_to_array
 from datetime import datetime, date, timedelta
 from sqlalchemy.orm import joinedload
 from ultralytics import YOLO
+from werkzeug.security import generate_password_hash
+from itsdangerous import URLSafeTimedSerializer
+from flask_mail import Mail, Message
+
+from . import mail
+
 
 # ตั้งค่าโฟลเดอร์ Cache สำหรับ YOLOv8
 ultralytics_cache_path = os.path.join(os.getcwd(), "ultralytics_cache")
@@ -995,3 +1001,53 @@ def chem_record2_admin(farm_id):
         user=user
     )
     
+
+from flask import render_template_string
+
+# For sending email securely
+s = URLSafeTimedSerializer(app.config['SECRET_KEY'])
+
+app.config['SECRET_KEY'] = 'your_secret_key'
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'pratya.po@kkumail.com'
+app.config['MAIL_PASSWORD'] = 'o899495766'
+
+# RESET PASSWORD
+@app.route('/reset', methods=['GET', 'POST'])
+def reset_request():
+    if request.method == 'POST':
+        email = request.form['email']
+        token = s.dumps(email, salt='reset-password')
+        reset_url = url_for('reset_token', token=token, _external=True)
+        
+        # ใช้ HTML template ส่งอีเมล
+        email_body = render_template_string(open('reset_password.html').read(), reset_url=reset_url)
+
+        msg = Message('Reset Your Password', sender='noreply@gmail.com', recipients=[email])
+        msg.html = email_body  # ใช้ HTML อีเมล
+        mail.send(msg)
+
+        flash('Reset password link sent to your email', 'info')
+        return redirect(url_for('reset_request'))
+
+    return render_template('reset_request.html')
+
+@app.route('/reset/<token>', methods=['GET', 'POST'])
+def reset_token(token):
+    try:
+        email = s.loads(token, salt='reset-password', max_age=900)  # Token ใช้ได้ 15 นาที
+    except:
+        flash('The reset link is invalid or has expired.', 'danger')
+        return redirect(url_for('reset_request'))
+
+    if request.method == 'POST':
+        new_password = request.form['password']
+        # 🔹 UPDATE PASSWORD ใน DATABASE (ตัวอย่างเท่านั้น)
+        print(f'Password for {email} has been changed to: {new_password}')  # เปลี่ยนเป็นบันทึกลง DB จริง
+
+        flash('Your password has been reset!', 'success')
+        return redirect(url_for('login'))  # เปลี่ยนเส้นทางไปหน้า Login
+
+    return render_template('reset_password.html')
