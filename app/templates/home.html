@@ -12,6 +12,7 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://kit.fontawesome.com/5625178fd1.js" crossorigin="anonymous"></script>
     <style>
         .menu-container a {
             text-decoration: none;
@@ -19,6 +20,11 @@
         }
         a:hover {
             color : #006400;
+        }
+        .menu-box i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color : #3CB371; /* ปรับสีตามต้องการ */
         }
     </style>
 </head>
@@ -102,19 +108,22 @@
     <div class="menu-container">
         <a href="/predict">
             <div class="menu-box">
+                <i class="fas fa-stethoscope"></i>
                 <h3>ตรวจสอบโรค</h3>
                 <p>ตรวจสอบโรค</p>
             </div>
         </a>
         {% if logged_in %}
-        <a href="/map">
+        <a href="/map"> 
             <div class="menu-box">
+                <i class="fas fa-map-marker-alt"></i>  
                 <h3>ปักหมุดแผนที่</h3>
                 <p>ปักหมุดสวนของท่านลงบนแผนที่ เพื่อใช้งานฟังก์ชันอื่น</p>
             </div>
         </a>
         {% else %}
             <div class="menu-box disabled">
+                <i class="fas fa-stethoscope"></i>
                 <h3>ปักหมุดแผนที่</h3>
                 <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
             </div>
@@ -122,12 +131,14 @@
         {% if logged_in %}
         <a href="/disease_advice">
             <div class="menu-box">
+                <i class="fas fa-history"></i>
                 <h3>ประวัติการตรวจสอบโรค</h3>
                 <p>ประวัติร้องขอการตรวจสอบโรคโดยเจ้าหน้าที่</p>
             </div>
         </a>
         {% else %}
         <div class="menu-box disabled">
+            <i class="fas fa-history"></i>
             <h3>ประวัติการตรวจสอบโรค</h3>
             <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
@@ -135,12 +146,14 @@
         {% if logged_in %}
         <a href="/soil_record">
             <div class="menu-box">
+                <i class="fas fa-seedling"></i>
                 <h3>ประวัติการส่งตัวอย่างดิน</h3>
                 <p>ประวัติการส่งตัวอย่างดิน</p>
             </div>
         </a>
         {% else %}
         <div class="menu-box disabled">
+            <i class="fas fa-seedling"></i>
             <h3>ประวัติการส่งตัวอย่างดิน</h3>
             <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
@@ -148,18 +161,21 @@
         {% if logged_in %}
         <a href="/chem_home">
             <div class="menu-box">
+                <i class="fas fa-flask"></i>
                 <h3>บันทึกการใช้สารเคมี</h3>
                 <p>บันทึกการใช้สารเคมี ประวัติการใช้สารเคมี</p>
             </div>
         </a>
         {% else %}
         <div class="menu-box disabled">
+            <i class="fas fa-flask"></i>
             <h3>บันทึกการใช้สารเคมี</h3>
             <p>กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชัน</p>
         </div>
         {% endif %}
         <a href="/generalinfo">
             <div class="menu-box">
+                <i class="fas fa-info-circle"></i>
                 <h3>ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ</h3>
                 <p>ข้อมูลทั่วไปเกี่ยวกับมะเขือเทศ</p>
             </div>
