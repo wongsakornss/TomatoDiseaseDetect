@@ -65,7 +65,7 @@
 <body>
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light shadow">
-        <a class="navbar-brand" href="/" style="color: #000000; font-weight: bold;">DTD</a>
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" height="50">
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -101,7 +101,7 @@
                 <label class="form-label text-white" for="pwd">รหัสผ่าน:</label>
                 <input type="password" class="form-control" id="pwd" required placeholder="กรอกรหัสผ่าน" name="password">
                 </div>
-                <a class="forgot-password" href="/reset_password">
+                <a class="forgot-password" href="/reset">
                     ลืมรหัสผ่าน?
                 </a>
                 <button class="btn btn-light" type="submit">

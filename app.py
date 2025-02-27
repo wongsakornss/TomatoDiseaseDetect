@@ -12,6 +12,7 @@ from tensorflow.keras.preprocessing.image import load_img, img_to_array
 import folium
 from werkzeug.utils import secure_filename
 from datetime import datetime
+from . import routes
 
 app = Flask(__name__)
 # Database Connection

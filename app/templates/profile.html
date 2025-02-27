@@ -162,7 +162,7 @@
                   <div class="row gutters">
                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                       <div class="text-right">
-                        <button type="button" id="cancel" name="cancel" class="btn btn-secondary"> Cancel </button>
+                        <button type="button" id="cancel" name="cancel" class="btn btn-secondary" onclick="Back()"> Cancel </button>
                         <button type="submit" id="submit" name="submit" class="btn btn-primary"> Update </button>
                       </div>
                     </div>
@@ -175,7 +175,11 @@
       </div>
     <script data-cfasync="false" src="/cdn-cgi/scripts/email-decode.min.js-cb/cloudflare-static/email-decode.min.js"></script><script src="https://code.jquery.com/jquery-1.10.2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js"></script>
+    
     <script type="text/javascript">	
+        function Back() {
+            window.location.href = `/`;
+        }
     </script>
   </body>
 </html>

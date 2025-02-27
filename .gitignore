@@ -8,3 +8,5 @@ env/
 
 __init__.py
 .codegpt
+/env
+/env/Lib

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <title>รีเซ็ตรหัสผ่าน</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
+  
+  <style>
+    body {
+        background-color: #f8f9fa;
+    }
+    .reset-container {
+        max-width: 400px;
+        margin: 60px auto;
+        padding: 30px;
+        background-color: #0056D2;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .reset-container h2 {
+        color: #ffffff;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .form-control {
+        border-radius: 20px;
+    }
+    .alert {
+        display: none;
+    }
+    .btn-block {
+        width: 100%;
+        margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow">
+        <div class="container">
+            <a class="navbar-brand" href="/">DTD</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">หน้าหลัก</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Reset Password Form -->
+    <div class="reset-container">
+        <h2>รีเซ็ตรหัสผ่าน</h2>
+
+        <!-- ข้อความแจ้งเตือน -->
+        <div id="alert-box" class="alert alert-warning text-center" role="alert"></div>
+
+        <form id="reset-form">
+            <div class="mb-3">
+                <label class="form-label text-white" for="email">อีเมล:</label>
+                <input class="form-control" type="email" id="email" required placeholder="กรอกอีเมลที่ลงทะเบียนไว้" name="email">
+            </div>
+            <button class="btn btn-light btn-block" type="submit">
+                ส่งคำขอรีเซ็ตรหัสผ่าน
+            </button>
+            <button class="btn btn-secondary btn-block" type="button" onclick="location.href='/'">
+                ย้อนกลับ
+            </button>
+        </form>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $("#reset-form").submit(function(event) {
+                event.preventDefault(); // ป้องกันการโหลดหน้าใหม่
+                let email = $("#email").val();
+                
+                if (email) {
+                    $("#alert-box").removeClass("alert-danger").addClass("alert-success")
+                        .text("✅ คำขอรีเซ็ตรหัสผ่านถูกส่งแล้ว! กรุณาตรวจสอบอีเมลของคุณ")
+                        .fadeIn();
+                    
+                } else {
+                    $("#alert-box").removeClass("alert-success").addClass("alert-danger")
+                        .text("❌ กรุณากรอกอีเมล")
+                        .fadeIn();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

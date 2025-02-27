@@ -27,6 +27,10 @@
     .hover-row:hover {
         background-color: #d1e7fd;
     }
+
+    .Logo {
+        height: 125;
+    }
 </style>
 
 <body class="bg-gray-100">
@@ -34,7 +38,7 @@
         <!-- Sidebar -->
         <div id="sidebar" class="w-full lg:w-1/6 bg-white shadow-lg lg:block hidden">
             <div class="flex flex-col items-center py-8">
-                <img alt="User avatar" class="rounded-full mb-4" height="80" src="https://placehold.co/100x100" width="80"/>
+                <img class="Logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" height="125">
                 <h2 class="text-lg font-semibold">{{ username }}</h2>
             </div>
             <nav class="mt-3">
