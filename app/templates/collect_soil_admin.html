@@ -147,9 +147,9 @@
                                         <td class="py-4 px-4 text-blue-500">${status}</td>
                                         <td class="py-4 px-4">
                                             <button class="text-sm py-2 px-5 rounded-lg transition duration-300 
-                                                        ${status === 'ไม่ยินยอม' ? 'bg-gray-400 text-gray-200 cursor-not-allowed' : 'bg-blue-400 text-white hover:bg-blue-600'}"
+                                                        ${status === 'ไม่ยินยอม' || status === 'รอการยืนยัน' ? 'bg-gray-400 text-gray-200 cursor-not-allowed' : 'bg-blue-400 text-white hover:bg-blue-600'}"
                                                     onclick="openPopup(${farm.FarmID})" 
-                                                    ${status === 'ไม่ยินยอม' ? 'disabled' : ''}>
+                                                    ${status === 'ไม่ยินยอม' || status === 'รอการยืนยัน' ? 'disabled' : ''}>
                                                 บันทึกผล
                                             </button>
                                         </td>
