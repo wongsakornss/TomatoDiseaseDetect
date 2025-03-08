@@ -13,7 +13,8 @@ app.config['STATIC_FOLDER'] = 'static'
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 
 # Database connection
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/detectingapp'
+#app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/detectingapp'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://detectingapp_user:bkAJXX3WY5SrslyveVYZFK1YGDKPR4Ee@dpg-cv66042n91rc73bc183g-a/detectingapp'
 db = SQLAlchemy(app)
 
 # CORS
