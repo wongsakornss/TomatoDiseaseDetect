@@ -4,9 +4,10 @@ venv/
 env/
 /env/Lib
 /env/Lib/site-packages/pip
+/venv/Lib
+/venv/Lib/site-packages/pip
 *.pyc
 
 __init__.py
 .codegpt
-/env
-/env/Lib
+
