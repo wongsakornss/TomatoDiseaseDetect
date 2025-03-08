@@ -1,0 +1,39 @@
+name: Deploy Flask App
+
+on:
+  push:
+    branches:
+      - main  # รัน Workflow เมื่อ push ไปที่ branch main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest  # ใช้ Ubuntu เป็น OS บน GitHub Actions
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3  # ดึงโค้ดจาก GitHub
+
+      - name: Set Up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: "3.10.6"  # เลือกเวอร์ชัน Python
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt  # ติดตั้ง dependencies
+
+      - name: Run Database Migrations
+        env:
+          FLASK_APP: run.py  # ต้องกำหนดก่อนรัน flask db upgrade
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          flask db upgrade  # ถ้าใช้ Flask-Migrate
+
+      - name: Deploy Flask App
+        env:
+          FLASK_APP: run.py
+          FLASK_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}  # อ่านค่าจาก GitHub Secrets
+        run: |
+          gunicorn --workers 4 --bind 0.0.0.0:5000 run:app
