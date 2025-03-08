@@ -7,7 +7,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest  # ใช้ Ubuntu เป็น OS บนเซิร์ฟเวอร์ของ GitHub Actions
+    runs-on: ubuntu-latest  # ใช้ Ubuntu เป็น OS บน GitHub Actions
 
     steps:
       - name: Checkout Repository
@@ -23,8 +23,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt  # ติดตั้ง dependencies
 
-      - name: Run Database Migrations (Optional)
+      - name: Run Database Migrations
         env:
+          FLASK_APP: run.py  # ต้องกำหนดก่อนรัน flask db upgrade
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           flask db upgrade  # ถ้าใช้ Flask-Migrate
@@ -35,4 +36,4 @@ jobs:
           FLASK_ENV: production
           DATABASE_URL: ${{ secrets.DATABASE_URL }}  # อ่านค่าจาก GitHub Secrets
         run: |
-          gunicorn --bind 0.0.0.0:5000 run:app
+          gunicorn --workers 4 --bind 0.0.0.0:5000 run:app
