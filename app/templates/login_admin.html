@@ -26,6 +26,11 @@
     .form-control {
         border-radius: 20px;
     }
+        /* พื้นหลังแบบ Gradient */
+    body {
+        background: linear-gradient(to right, #00c6ff, #0073ffea);
+        height: 100vh;
+    }
   </style>
 </head>
 <body>
@@ -52,6 +57,9 @@
                     <input type="password" class="form-control" id="pwd" placeholder="กรอกรหัสผ่าน" name="password" required>
                 </div>
                    <button type="submit" class="btn btn-dark btn-block">เข้าสู่ระบบ</button>
+                   <button class="btn btn-secondary btn-block" type="button" onclick="location.href='/login'">
+                    ย้อนกลับ
+                </button>
                </form>
            </div>
        </div>
