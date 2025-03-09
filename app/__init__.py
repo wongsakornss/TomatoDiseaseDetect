@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
+from flask_migrate import Migrate
 
 mail = Mail()
 
@@ -14,7 +15,7 @@ app.config['UPLOAD_FOLDER'] = 'static/uploads'
 
 # Database connection
 #app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/detectingapp'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://detectingapp_user:bkAJXX3WY5SrslyveVYZFK1YGDKPR4Ee@dpg-cv66042n91rc73bc183g-a/detectingapp'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://detectingapp_user:bkAJXX3WY5SrslyveVYZFK1YGDKPR4Ee@dpg-cv66042n91rc73bc183g-a.singapore-postgres.render.com/detectingapp'
 db = SQLAlchemy(app)
 
 # CORS
@@ -26,3 +27,7 @@ from .models import *     # Import models หลังจากสร้าง a
 
 
 mail = Mail(app)
+
+
+# Initialize Flask-Migrate
+migrate = Migrate(app, db)

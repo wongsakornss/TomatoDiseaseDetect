@@ -2,6 +2,7 @@ from app import db
 import bcrypt
 from datetime import datetime
 from sqlalchemy.orm import relationship
+from sqlalchemy import Enum
 
 # บัญชีผู้ใช้
 class User(db.Model):
