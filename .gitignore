@@ -11,3 +11,4 @@ env/
 __init__.py
 .codegpt
 
+/app/static/uploads

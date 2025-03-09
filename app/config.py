@@ -1,8 +1,8 @@
 import os
 
 class Config:
-    # SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://root:@localhost/detectingapp'
-    SQLALCHEMY_DATABASE_URI = 'postgresql://detectingapp_user:bkAJXX3WY5SrslyveVYZFK1YGDKPR4Ee@dpg-cv66042n91rc73bc183g-a.singapore-postgres.render.com/detectingapp'
+    SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://root:@localhost/detectingapp'
+    # SQLALCHEMY_DATABASE_URI = 'postgresql://detectingapp_user:bkAJXX3WY5SrslyveVYZFK1YGDKPR4Ee@dpg-cv66042n91rc73bc183g-a.singapore-postgres.render.com/detectingapp'
     SECRET_KEY = 'secret_key'
     UPLOAD_FOLDER = './static/uploads'
 
