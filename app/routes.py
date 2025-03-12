@@ -895,8 +895,10 @@ def save_advice():
         db.session.add(new_advice_history)
 
         # ✅ อัปเดตสถานะของภาพเป็น "เสร็จสิ้น" เพื่อป้องกันการแก้ไขย้อนหลัง
+        predict_image.advice = advice
+        predict_image.advice_date = datetime.now()
         predict_image.status = 'เสร็จสิ้น'
-
+        
         db.session.commit()
 
         return jsonify({"message": "บันทึกคำแนะนำใหม่เรียบร้อย"}), 200
