@@ -63,10 +63,14 @@ $(document).ready(function () {
                     const data = response.data;
                     if (data.status === "success") {
                         let message;
-                        if (status === 'กำลังดำเนินการ') {
+                        if (status === 'กำลังดำเนินการ' || status === 'เสร็จสิ้น') {
                             message = `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
                         } else if (status === 'ไม่ยินยอม') {
                             message = `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
+                        }
+
+                        else {
+                            message = `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
                         }
 
                         // อัปเดตข้อความ

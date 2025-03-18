@@ -2,7 +2,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tomato Disease Detection System</title>
+    <title>ระบบตรวจสอบโรคในมะเขือเทศด้วยปัญญาประดิษฐ์และการจัดการด้านดินและเคมีภัณฑ์</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
@@ -67,10 +67,10 @@
                     <table class="min-w-full bg-white">
                         <thead>
                             <tr class="w-full bg-blue-500 text-left text-white uppercase text-sm leading-normal">
+                                <th class="py-4 px-4">วันที่</th>
                                 <th class="py-4 px-4">ชื่อเจ้าของฟาร์ม</th>
                                 <th class="py-4 px-4">ชื่อฟาร์ม</th>
                                 <th class="py-4 px-4">ที่อยู่ของฟาร์ม</th>
-                                <th class="py-4 px-4">อีเมล์</th>
                                 <th class="py-4 px-4">เบอร์โทรติดต่อ</th>
                                 <th class="py-4 px-4">สถานะการเก็บตัวอย่างดิน</th>
                                 <th class="py-4 px-6">บันทึกผลการวิเคราะห์ดิน</th>
@@ -139,17 +139,17 @@
                                     // เพิ่มแถวลงในตาราง
                                     const row = document.createElement('tr');
                                     row.innerHTML = `
+                                        <td class="py-4 px-4">${notification.inspection_date}</td>
                                         <td class="py-4 px-4">${user.fname} ${user.lname}</td>
                                         <td class="py-4 px-4">${farm.FarmName}</td>
                                         <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>
-                                        <td class="py-4 px-4">${user.email}</td>
-                                        <td class="py-4 px-4">${user.phone}</td>
+                                        <td class="py-4 px-4">${user.email}  <br> ${user.phone}</td>
                                         <td class="py-4 px-4 text-blue-500">${status}</td>
                                         <td class="py-4 px-4">
                                             <button class="text-sm py-2 px-5 rounded-lg transition duration-300 
-                                                        ${status === 'ไม่ยินยอม' || status === 'รอการยืนยัน' ? 'bg-gray-400 text-gray-200 cursor-not-allowed' : 'bg-blue-400 text-white hover:bg-blue-600'}"
+                                                        ${status === 'ไม่ยินยอม' || status === 'รอการยืนยัน' || status === 'เสร็จสิ้น' ? 'bg-gray-400 text-gray-200 cursor-not-allowed' : 'bg-blue-400 text-white hover:bg-blue-600'}"
                                                     onclick="openPopup(${farm.FarmID})" 
-                                                    ${status === 'ไม่ยินยอม' || status === 'รอการยืนยัน' ? 'disabled' : ''}>
+                                                    ${status === 'ไม่ยินยอม' || status === 'รอการยืนยัน' || status === 'เสร็จสิ้น' ? 'disabled' : ''}>
                                                 บันทึกผล
                                             </button>
                                         </td>
@@ -227,19 +227,20 @@
                             <!-- ตัวอย่างสำหรับรายการเดียว -->
                             <div class="flex items-center mb-4">
                                 <label for="pH" class="text-sm font-medium text-gray-700 w-1/2">pH (buffer)</label>
-                                <input type="text" id="pH" name="pH" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="number" id="pH" name="pH" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" min="1" max="14" step="0.1" required/>
+
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="pH2" class="text-sm font-medium text-gray-700 w-1/2">ความเป็นกรด-ด่าง (pH)</label>
-                                <input type="text" id="pH2" name="pH2" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="text" id="pH2" name="pH2" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" required/>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="EC" class="text-sm font-medium text-gray-700 w-1/2">ค่าการนำไฟฟ้า (EC) dS/m</label>
-                                <input type="text" id="EC" name="EC" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="number" id="EC" name="EC" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" required/>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="Ca" class="text-sm font-medium text-gray-700 w-1/2">แคลเซียม (Ca) mg/kg</label>
-                                <input type="text" id="Ca" name="Ca" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="number" id="Ca" name="Ca" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" required/>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="soil_texture" class="text-sm font-medium text-gray-700 w-1/2">เนื้อดิน</label>
@@ -262,19 +263,19 @@
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="K" class="text-sm font-medium text-gray-700 w-1/2">โพแทสเซียม (K) mg/kg</label>
-                                <input type="text" id="K" name="K" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="number" id="K" name="K" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" required/>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="P" class="text-sm font-medium text-gray-700 w-1/2">ฟอสฟอรัส (P) mg/kg</label>
-                                <input type="text" id="P" name="P" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="number" id="P" name="P" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" required/>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="Mg" class="text-sm font-medium text-gray-700 w-1/2">แมกนีเซียม (Mg) mg/kg</label>
-                                <input type="text" id="Mg" name="Mg" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="number" id="Mg" name="Mg" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" required/>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="OM" class="text-sm font-medium text-gray-700 w-1/2">อินทรียวัตถุ (OM) %</label>
-                                <input type="text" id="OM" name="OM" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right"/>
+                                <input type="number" id="OM" name="OM" class="ml-4 p-2 w-1/2 border border-gray-300 rounded-md text-right" required/>
                             </div>
                             <div class="flex items-center mb-4">
                                 <label for="chemical_residue" class="text-sm font-medium text-gray-700 w-1/2">สารเคมีตกค้าง (Chemical Residue)</label>

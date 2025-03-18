@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เว็บแอปพลิเคชันสำหรับตรวจจับโรคบนใบมะเขือเทศ</title>
+    <title>ระบบตรวจสอบโรคในมะเขือเทศด้วยปัญญาประดิษฐ์และการจัดการด้านดินและเคมีภัณฑ์</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
@@ -195,7 +195,7 @@
                             <td>{{ image.request_subject }}</td>
                             <td>{{ image.status }}</td>
                             <td>{{ image.advice_date if image.advice_date else 'ยังไม่มีคำแนะนำ' }}</td>
-                            <td>
+                            <td> 
                                 {% if image.advice %}
                                     {{ image.advice }}
                                 {% else %}
