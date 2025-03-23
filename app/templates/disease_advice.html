@@ -184,25 +184,35 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for image in predict_images | sort(attribute='request_date', reverse=True)%}
-                        <tr>
-                            <td>
-                                <img src="{{ image.image_url }}" alt="Prediction Image" width="100">
-                            </td>
-                            <td>{{ image.prediction_result }}</td>
-                            <td>{{ image.confidence_rate }}%</td>
-                            <td>{{ image.request_date }}</td>
-                            <td>{{ image.request_subject }}</td>
-                            <td>{{ image.status }}</td>
-                            <td>{{ image.advice_date if image.advice_date else 'ยังไม่มีคำแนะนำ' }}</td>
-                            <td> 
-                                {% if image.advice %}
-                                    {{ image.advice }}
-                                {% else %}
-                                    ยังไม่มีคำแนะนำ
-                                {% endif %}
-                            </td>
-                        </tr>
+                    {% for image in predict_images | sort(attribute='request_date', reverse=True) %}
+                    <tr>
+                        <td>
+                            <img src="{{ image.image_url }}" alt="Prediction Image" width="100">
+                        </td>
+                        <td>{{ image.prediction_result }}</td>
+                        <td>{{ image.confidence_rate }}%</td>
+                        <td>{{ image.request_date }}</td>
+                        <td>{{ image.request_subject }}</td>
+                        <td>{{ image.status }}</td>
+                        <td>
+                            {% if image.advice_histories %}
+                                {% for advice in image.advice_histories %}
+                                    <li>{{ advice.advice_date }}</li><br>
+                                {% endfor %}
+                            {% else %}
+                                ยังไม่มีคำแนะนำ
+                            {% endif %}
+                        </td>
+                        <td> 
+                            {% if image.advice_histories %}
+                                    {% for advice in image.advice_histories %}
+                                        <li>{{ advice.advice }}</li><br>
+                                    {% endfor %}
+                            {% else %}
+                                ยังไม่มีคำแนะนำ
+                            {% endif %}
+                        </td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>

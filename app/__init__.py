@@ -30,4 +30,4 @@ mail = Mail(app)
 
 
 # Initialize Flask-Migrate
-migrate = Migrate(app, db)
+# migrate = Migrate(app, db)

@@ -343,44 +343,55 @@ def save_farm():
 def get_user_data_soil():
     # Retrieve all users from database
     users = User.query.all()
-    user_list = [{
-        'id': user.id,
-        'fname': user.fname,
-        'lname': user.lname,
-        'email': user.email,
-        'phone': user.phone
-    } for user in users]
-    # Retrieve all farms for each user
+    user_list = []
     farms_data = []
-    for user in users:
-        farms = Farms.query.filter_by(OwnerID=user.id).all()
-        farm_list = [{
-            'FarmID': farm.FarmID,
-            'FarmName': farm.FarmName,
-            'village': farm.village,
-            'home_no': farm.home_no,
-            'moo': farm.moo,
-            'street': farm.street,
-            'soi': farm.soi,
-            'location': farm.Location,
-            'latitude': float(farm.Lat),
-            'longitude': float(farm.Lng)
-        } for farm in farms]
-        farms_data.append({
-            'user_id': user.id,
-            'farms': farm_list
-        })
-        notify = Notification.query.filter_by(subject='เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน').all()
-        notify_list = [{
-            'id': noti.id,
-            'admin_id': noti.admin_id,
-            'user_id': noti.user_id,
-            'farm_id': noti.farm_id,
-            'status' : noti.status,
-            'subject': noti.subject
-            } for noti in notify]
 
+    for user in users:
+        # Retrieve farms for the current user
+        farms = Farms.query.filter_by(OwnerID=user.id).all()
+
+        if farms:  # Only add users who have farms
+            user_data = {
+                'id': user.id,
+                'fname': user.fname,
+                'lname': user.lname,
+                'email': user.email,
+                'phone': user.phone
+            }
+            user_list.append(user_data)
+
+            farm_list = [{
+                'FarmID': farm.FarmID,
+                'FarmName': farm.FarmName,
+                'village': farm.village,
+                'home_no': farm.home_no,
+                'moo': farm.moo,
+                'street': farm.street,
+                'soi': farm.soi,
+                'location': farm.Location,
+                'latitude': float(farm.Lat),
+                'longitude': float(farm.Lng)
+            } for farm in farms]
+
+            farms_data.append({
+                'user_id': user.id,
+                'farms': farm_list
+            })
+
+            # Retrieve notifications for this user
+            notify = Notification.query.filter_by(subject='เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน').all()
+            notify_list = [{
+                'inspection_date': noti.inspection_date.strftime('%Y-%m-%d') if noti.inspection_date else "ไม่ระบุ",
+                'id': noti.id,
+                'admin_id': noti.admin_id,
+                'user_id': noti.user_id,
+                'farm_id': noti.farm_id,
+                'status': noti.status,
+                'subject': noti.subject
+            } for noti in notify]
+    
     return jsonify({'users': user_list, 'farms_data': farms_data, 'notify': notify_list})
+
 
 # ดึง Table จาก user id มาแสดง
 @app.route('/api/user_farms', methods=['GET'])
@@ -411,8 +422,11 @@ def get_user_farms():
 def map_page():
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
     # ตรวจสอบว่าผู้ใช้ล็อกอินแล้วหรือยัง
-    if not session.get("logged_in"):
-        return redirect(url_for("login"))  # หากยังไม่ได้ล็อกอิน ให้เปลี่ยนไปหน้าล็อกอิน
+
+    user_id = session.get('user_id')
+    
+    if user_id is None:  # ถ้าผู้ใช้ยังไม่ได้ล็อกอิน
+        return redirect(url_for('login'))  # ส่งไปหน้า login
     if request.method == 'POST':
         data = request.form
         OwnerID = session.get('user_id')
@@ -479,6 +493,7 @@ def soil_sample_request():
     # ดึงข้อมูล Notification ที่มี subject ตรงกับ 'เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน'
     notifications = Notification.query.filter_by(subject='เจ้าหน้าที่ต้องการเก็บตัวอย่างดินในสวนของท่าน').all()
     notify_list = [{
+        'inspection_date': noti.inspection_date.strftime('%Y-%m-%d') if noti.inspection_date else "ไม่ระบุ",
         'id': noti.id,
         'admin_id': noti.admin_id,
         'user_id': noti.user_id,
@@ -670,8 +685,13 @@ def delete_chem(chem_id):
 # ประวัติการส่งตัวอย่างดิน soil_record.html
 @app.route('/soil_record',methods=['GET','POST'])
 def soil_record():
+    
+    user_id = session.get('user_id')  # ใช้ .get() เพื่อป้องกัน KeyError
+
+    if user_id is None:  # ถ้าผู้ใช้ยังไม่ได้ล็อกอิน
+        return redirect(url_for('login'))  # ส่งไปหน้า login
+    
     logged_in = session.get("logged_in", False)  # ตรวจสอบสถานะล็อกอิน
-    user_id = session['user_id']  # เก็บ user_id จาก session
 
     # ดึงข้อมูล SoilAnalysis สำหรับฟาร์มที่เจ้าของเป็นผู้ใช้คนนี้
     records = db.session.query(SoilAnalysis, Farms, User) \
@@ -869,7 +889,15 @@ def disease_advice():
     logged_in = session.get("logged_in", False)
     user_id = session.get('user_id')
     predict_images = PredictImage.query.filter_by(user_id=user_id).all()
-    return render_template('disease_advice.html', predict_images=predict_images, logged_in=logged_in)
+
+    predict_image_ids = [img.id for img in predict_images]  # ดึง id ของ predict_images
+    
+    # ดึงเฉพาะคำแนะนำที่ตรงกับ predict_image_ids เท่านั้น
+    advice_history = AdviceHistory.query.options(joinedload(AdviceHistory.predict_image))\
+        .filter(AdviceHistory.image_id.in_(predict_image_ids))\
+        .order_by(AdviceHistory.advice_date.desc()).all()
+    
+    return render_template('disease_advice.html', predict_images=predict_images, logged_in=logged_in, advice_history=advice_history)
 
 # แก้ไขผลการวินิจฉัยสำหรับ admin
 @app.route('/edit_advice')

@@ -137,9 +137,10 @@
                                 const status = notification.status;
                                 if (allowedStatuses.includes(status)) {
                                     // เพิ่มแถวลงในตาราง
+                                    const inspectionDate = notification.inspection_date ? new Date(notification.inspection_date).toLocaleDateString('th-TH'): 'ไม่ระบุ';
                                     const row = document.createElement('tr');
                                     row.innerHTML = `
-                                        <td class="py-4 px-4">${notification.inspection_date}</td>
+                                        <td class="py-4 px-4">${inspectionDate}</td>
                                         <td class="py-4 px-4">${user.fname} ${user.lname}</td>
                                         <td class="py-4 px-4">${farm.FarmName}</td>
                                         <td class="py-4 px-4">${farm.village} ${farm.home_no} ${farm.moo} ${farm.street} ${farm.soi} ${farm.location}</td>

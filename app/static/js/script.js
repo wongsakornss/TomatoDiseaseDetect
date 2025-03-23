@@ -13,6 +13,7 @@ $(document).ready(function () {
                         notifications.forEach(notification => {
                             const item = `
                                 <div class="notification-item" id="notification-${notification.id}">
+                                    <p>${notification.inspection_date}</p>
                                     <p><strong>${notification.subject}</strong> (ฟาร์ม: ${notification.farm_id})</p>
                                     <p>${notification.message}</p>
                                     <div class="mt-2">
@@ -36,7 +37,7 @@ $(document).ready(function () {
             if (notification.subject === 'ข้อความจากเจ้าหน้าที่') {
                 return '';
             }
-            if (notification.status === 'กำลังดำเนินการ') {
+            if (notification.status === 'กำลังดำเนินการ' || notification.status === 'เสร็จสิ้น') {
                 return `<p class="text-success">คุณได้ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
             } else if (notification.status === 'ไม่ยินยอม') {
                 return `<p class="text-danger">คุณไม่ยินยอมให้เจ้าหน้าที่เก็บตัวอย่างดินในสวนของท่าน</p>`;
