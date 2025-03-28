@@ -10,5 +10,5 @@ class Config:
     MAIL_SERVER = 'smtp.gmail.com'
     MAIL_PORT = 465
     MAIL_USE_SSL = True
-    MAIL_USERNAME = "pratya.po@kkumail.com"
-    MAIL_PASSWORD = "o899495766"
+    MAIL_USERNAME = "admin@gmail.com"
+    MAIL_PASSWORD = "admin"
